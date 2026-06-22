@@ -1,0 +1,9 @@
+nssm get PCH01_Monitor_v2 Application
+nssm get PCH01_Monitor_v2 AppDirectory
+nssm get PCH01_Monitor_v2 AppParameters
+nssm get PCH01_Monitor_v2 AppStdout
+nssm get PCH01_Monitor_v2 AppStderr
+
+
+
+PCH01_PLCMonitor_v2

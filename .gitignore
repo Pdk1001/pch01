@@ -1,0 +1,31 @@
+# Compiled Go binaries
+*.exe
+*.exe~
+
+# Go build artifacts
+/source/*/vendor/
+
+# Go module download cache (not workspace-level)
+# go.sum files ARE committed (reproducible builds)
+
+# Logs — runtime output, not source
+**/logs/*.log
+**/logs/*.log.*
+
+# SQLite databases (runtime data)
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Exported reports (runtime output)
+**/exports/
+
+# Backup files
+*.bak
+
+# Editor / OS artifacts
+.vscode/
+*.tmp
+*~
+Thumbs.db
+desktop.ini

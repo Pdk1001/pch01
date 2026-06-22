@@ -1,0 +1,53 @@
+# 1. Start PostgreSQL service
+Start-Service postgresql-x64-15
+Set-Service postgresql-x64-15 -StartupType Automatic
+
+# 2. Create database and user (full path since psql is not in PATH)
+$psql = "C:\Program Files\PostgreSQL\15\bin\psql.exe"
+& $psql -U postgres -c "CREATE USER hmps WITH PASSWORD 'hmps_secure_2026';"
+& $psql -U postgres -c "CREATE DATABASE hmps_production OWNER hmps;"
+& $psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE hmps_production TO hmps;"
+
+# 3. Open firewall port 5432 for dev machine access
+netsh advfirewall firewall add rule name="PostgreSQL" dir=in action=allow protocol=TCP localport=5432
+
+# 4. Test connection from server
+& $psql -U hmps -d hmps_production -c "SELECT version();"
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+# Check the Windows Event Log for PostgreSQL errors
+Get-EventLog -LogName Application -Source "*postgresql*" -Newest 10 | Select-Object TimeGenerated, Message | Format-List
+
+# Also check PostgreSQL's own log file
+$pgLogDir = "C:\Program Files\PostgreSQL\15\data\log"
+if (Test-Path $pgLogDir) {
+    Get-ChildItem $pgLogDir | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | Get-Content -Tail 30
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+$psql = "C:\Program Files\PostgreSQL\15\bin\psql.exe"
+
+# Create user and database (you'll be prompted for the postgres password)
+& $psql -U postgres -h localhost -c "CREATE USER hmps WITH PASSWORD 'hmps_secure_2026';"
+& $psql -U postgres -h localhost -c "CREATE DATABASE hmps_production OWNER hmps;"
+& $psql -U postgres -h localhost -c "GRANT ALL PRIVILEGES ON DATABASE hmps_production TO hmps;"
+
+# Verify the hmps user can connect
+& $psql -U hmps -h localhost -d hmps_production -c "SELECT version();"
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+$dest = "\\10.109.10.8\C$\Services\hmps"
+Copy-Item "d:\Software Projects\opc_server\deployment_package\hmps\downtime_tracker_hmps.exe" "$dest\downtime_tracker_hmps.exe" -Force
+Copy-Item "d:\Software Projects\opc_server\deployment_package\hmps\hmps_config.json" "$dest\hmps_config.json" -Force
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+# On the server
+nssm stop HMPS_DowntimeTracker
+# copy downtime_tracker_hmps.exe to wherever it's installed (check with:)
+nssm get HMPS_DowntimeTracker Application
+# then replace it, then:
+nssm start HMPS_DowntimeTracker

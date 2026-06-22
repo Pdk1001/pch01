@@ -1,0 +1,26 @@
+category,reason,description,display_order
+Mechanical,Jam/Blockage,Pouch or product stuck in equipment,1
+Mechanical,Mechanical Failure,Bearing belt motor or mechanical component failure,2
+Mechanical,Sensor Malfunction,Sensor not detecting properly,3
+Mechanical,Pneumatic Issue,Air pressure or pneumatic system problem,4
+Mechanical,Lubrication Required,Equipment needs lubrication,5
+Material,Raw Material Shortage,Out of pouches film labels or product,10
+Material,Material Quality Issue,Defective or poor quality material,11
+Material,Material Changeover,Changing to different material or product,12
+Material,Wrong Material Loaded,Incorrect material loaded by mistake,13
+Operational,Planned Maintenance,Scheduled maintenance or cleaning,20
+Operational,Batch Completion,Completed production batch,21
+Operational,Shift Change,Equipment stopped for shift handover,22
+Operational,Break Time,Scheduled break period,23
+Operational,Training/Testing,Operator training or equipment testing,24
+Quality,Product Quality Failure,Product not meeting quality standards,30
+Quality,Seal Integrity Issue,Pouch sealing problems,31
+Quality,Weight/Fill Variation,Incorrect product weight or fill level,32
+Quality,Contamination Detected,Foreign material or contamination found,33
+External,Power Outage,Electrical power loss or fluctuation,40
+External,Utility Failure,Compressed air water or other utility failure,41
+External,Upstream Equipment Stopped,Previous equipment in line stopped,42
+External,Downstream Equipment Issue,Next equipment full or blocked,43
+Other,Emergency Stop Activated,E-stop button pressed,50
+Other,Safety Issue,Safety concern requiring stoppage,51
+Other,Unknown/Other,Reason not listed or unknown,99

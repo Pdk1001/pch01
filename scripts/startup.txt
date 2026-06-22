@@ -1,0 +1,774 @@
+# ?? PCH01 Production Monitoring System - Cheat Sheet
+
+## ?? System Overview
+Complete real-time production monitoring system for PCH01 production line with web dashboard, automated reporting, and live PLC data integration.
+
+---
+
+## ?? System Components
+
+| Component | Executable | Purpose |
+|-----------|------------|---------|
+| **PLC Monitor** | `plc_monitor_new.exe` | Reads live data from PCH01 PLC and publishes to NATS |
+| **Alarm Manager** | `alarm_manager_production.exe` | Processes alarm conditions and manages notifications |
+| **Production Monitor** | `production_monitor_v2.exe` | Captures production data and generates reports (V2 with array tag support) |
+| **Downtime Tracker** | `downtime_tracker_production.exe` | Tracks equipment stoppages with operator reasons (Port 8083) |
+| **Web Dashboard** | `dashboard_deployment_package/dashboard.exe` | Web interface for monitoring, reporting, and downtime tracking |
+| **HMPS Publisher** | `hmps_publisher/hmps_publisher.exe` | Reads HMPS machine data via OPC UA and publishes to NATS `plc.HMPS` |
+| **HMPS Downtime Tracker** | `downtime_tracker/downtime_tracker_production.exe` | Second instance in `hmps_auto_reason` mode — auto-assigns fault reasons (Port 8084) |
+
+---
+
+## ?? Current Operating Model
+
+### Server at `10.109.10.8`
+
+These are the commissioned backend services that should run on the server during semi-commissioning:
+
+1. `PLC Monitor`
+2. `Production Monitor`
+3. `Reporting API`
+
+Important:
+
+- `PLC Monitor` is deployed on the server and managed as the Windows service `PCH01_PLC_Monitor`.
+- `Production Monitor` and `Reporting API` are started by the existing server-side start/stop script.
+- The old server-side `Downtime Tracker` should be stopped when the development machine is running the active downtime workflow.
+
+### Development machine
+
+These services are currently run locally during active development:
+
+1. `Alarm Manager`
+2. `Dashboard`
+3. `Downtime Tracker`
+4. `HMPS Publisher`
+5. `HMPS Downtime Tracker`
+
+Important:
+
+- The local `Dashboard` and local `Downtime Tracker` connect back to the server at `10.109.10.8`.
+- Do not run the old server-side `Downtime Tracker` at the same time as the development-machine `Downtime Tracker`.
+- Do not run the local `HMPS Downtime Tracker` on the server while `Reporting API` is using port `8084`.
+
+---
+
+## ?? Startup Sequence
+
+### Current semi-commissioning startup order
+
+### A. On the server
+
+1. Ensure `PLC Monitor` service is running.
+2. Run the existing server-side core-services script for:
+  - `Production Monitor`
+  - `Reporting API`
+3. Make sure the old server-side `Downtime Tracker` is stopped.
+
+### B. On the development machine
+
+1. Start `Alarm Manager`
+2. Start local `Downtime Tracker`
+3. Start `Dashboard`
+4. Start `HMPS Publisher` if needed
+5. Start local `HMPS Downtime Tracker` only if port `8084` is not already owned by a required local process
+
+### Legacy single-machine startup order
+
+The sequence below is the older all-local workflow. Keep it for reference only.
+
+### 1. Start PLC Monitor
+```powershell
+cd "d:\Software Projects\opc_server"
+.\plc_monitor_new.exe
+```
+**Expected Output:**
+- Connected to PCH01 PLC (10.109.99.120)
+- Publishing 68 tags to NATS every second
+- Live tag values: VP1_Running, VP2_Running, Shift_Day
+
+### 2. Start Alarm Manager
+```powershell
+cd "d:\Software Projects\opc_server\alarm_manager"
+.\alarm_manager_production.exe
+```
+**Expected Output:**
+- Connected to NATS for alarm subscriptions
+- Database initialized (alarm_data.db)
+- Processing alarm conditions
+
+### 3. Start Production Monitor
+```powershell
+cd "d:\Software Projects\opc_server\production_monitor"
+.\production_monitor_v2.exe -nats nats://10.109.10.8:4222 -port 8082
+```
+**Expected Output:**
+- Loaded configuration from PCH01.csv
+- Connected to NATS at 10.109.10.8:4222
+- Subscribed to plc.PCH01 for production monitoring
+- API server starting on port 8082
+- "PRODUCTION SNAPSHOT: Saved data for Shift_Day X" every 5 minutes
+- Uses array tags with Shift_Day index for historical data
+- VP2 runtime/downtime from timer tags (ms?seconds conversion)
+
+### 4. Start Downtime Tracker (NEW)
+```powershell
+cd "d:\Software Projects\opc_server\downtime_tracker"
+.\downtime_tracker_production.exe
+```
+**Expected Output:**
+- Starting Downtime Tracker Service v1.0.0
+- Database initialized successfully (downtime_tracker.db)
+- Loaded 22 coded downtime reasons (CSV-driven)
+- Connected to NATS server at nats://10.109.10.8:4222
+- Stoppage monitoring started - watching VP1_Stopped and VP2_Stopped
+- HMI acknowledgment path active for VP1/VP2 tags
+- API server starting on port 8083
+- REST API available at http://localhost:8083
+
+### 5. Start Web Dashboard
+```powershell
+cd "d:\Software Projects\opc_server\dashboard_deployment_package"
+.\dashboard.exe
+```
+**Expected Output:**
+- Connected to alarm database
+- Connected to production database
+- Web server starting on http://localhost:8081
+- WebSocket endpoint available
+- Dashboard includes Downtime Tracking page
+
+### 6. Start HMPS Publisher
+```powershell
+cd "d:\Software Projects\opc_server\hmps_publisher"
+.\hmps_publisher.exe
+```
+**Expected Output:**
+- Connecting to OPC UA endpoint opc.tcp://10.109.10.8:49320
+- Loaded 75 tags from config/tags.csv
+- Connected. Starting publish loop...
+- Publishing plc.HMPS to NATS every 1s
+
+### 7. Start HMPS Downtime Tracker
+```powershell
+cd "d:\Software Projects\opc_server\downtime_tracker"
+.\downtime_tracker_production.exe -config ./hmps_config.json
+```
+**Expected Output:**
+- Starting Downtime Tracker Service v1.0.0
+- downtime_mode: hmps_auto_reason, machine_id: HMPS
+- Database initialized (hmps_downtime.db)
+- Connected to NATS, subscribed to plc.HMPS
+- API server starting on port 8084
+- REST API available at http://localhost:8084
+
+### Quick Binary Check (before starting)
+```powershell
+cd "d:\Software Projects\opc_server"
+ls plc_monitor_new.exe, alarm_manager\alarm_manager_production.exe, production_monitor\production_monitor_v2.exe, downtime_tracker\downtime_tracker_production.exe, dashboard_deployment_package\dashboard.exe, hmps_publisher\hmps_publisher.exe
+```
+**Expected Output:** All six executables listed with non-zero file sizes. If any are missing, rebuild with the commands in "Quick Build Commands." 
+
+---
+
+## ??? Server Service Commands
+
+### PLC Monitor Windows service (`PCH01_PLC_Monitor`)
+
+#### NSSM commands
+```powershell
+# Status
+nssm status PCH01_PLC_Monitor
+
+# Stop
+nssm stop PCH01_PLC_Monitor
+
+# Start
+nssm start PCH01_PLC_Monitor
+
+# Restart
+nssm restart PCH01_PLC_Monitor
+```
+
+#### Windows service commands
+```powershell
+# Status
+sc query PCH01_PLC_Monitor
+Get-Service PCH01_PLC_Monitor
+
+# Stop
+sc stop PCH01_PLC_Monitor
+Stop-Service PCH01_PLC_Monitor
+
+# Start
+sc start PCH01_PLC_Monitor
+Start-Service PCH01_PLC_Monitor
+
+# Reset = stop, pause briefly, then start
+Stop-Service PCH01_PLC_Monitor -Force
+Start-Sleep -Seconds 2
+Start-Service PCH01_PLC_Monitor
+```
+
+#### Log verification after restart
+```powershell
+Get-Content C:\PCH01_PLC_Monitor\logs\plc_monitor.log -Tail 50
+Get-Content C:\PCH01_PLC_Monitor\logs\plc_monitor_error.log -Tail 50
+
+# Live tail
+Get-Content C:\PCH01_PLC_Monitor\logs\plc_monitor.log -Tail 50 -Wait
+```
+
+Look for these lines:
+
+- `Connected to PLC PCH01`
+- `Successfully connected to NATS server`
+- `Published data for PCH01 to NATS subject: plc.PCH01`
+
+### Stop the old server-side Downtime Tracker
+
+Use this when the active `Downtime Tracker` is running on the development machine instead.
+
+```powershell
+# Find any server-side downtime tracker processes
+Get-Process | Where-Object {$_.ProcessName -match "downtime_tracker"} | Select-Object ProcessName, Id, StartTime
+
+# Stop by name
+Stop-Process -Name "downtime_tracker_production" -Force -ErrorAction SilentlyContinue
+
+# Or stop by PID
+Stop-Process -Id <PROCESS_ID> -Force
+
+# Confirm port 8083 is free on the server
+netstat -ano | findstr :8083
+```
+
+### Check commissioned server APIs
+
+```powershell
+curl http://localhost:8082/api/health
+curl http://localhost:8084/api/health
+```
+
+### Verify PLC Monitor is publishing to NATS
+
+From any machine that can reach the NATS server:
+
+```powershell
+cd "d:\Software Projects\opc_server\clients\nats"
+go run nats_client.go -nats nats://10.109.10.8:4222 -topic plc.PCH01
+```
+
+### Quick recovery sequence after a server reboot
+
+```powershell
+# 1. Confirm PLC Monitor service state
+nssm status PCH01_PLC_Monitor
+
+# 2. Restart PLC Monitor if needed
+nssm restart PCH01_PLC_Monitor
+
+# 3. Verify logs
+Get-Content C:\PCH01_PLC_Monitor\logs\plc_monitor.log -Tail 50
+
+# 4. Make sure old server-side downtime tracker is not running
+Stop-Process -Name "downtime_tracker_production" -Force -ErrorAction SilentlyContinue
+
+# 5. Verify commissioned APIs
+curl http://localhost:8082/api/health
+curl http://localhost:8084/api/health
+```
+
+---
+
+## ?? Access Points
+
+### Web Dashboard
+- **Local Access**: http://localhost:8081
+- **Network Access**: http://10.109.10.197:8081
+- **Alternative IPs**: 
+  - http://192.168.0.199:8081
+  - http://10.109.97.197:8081
+  - http://10.109.99.197:8081
+- **Pages**:
+  - ?? **Overview**: Equipment status overview
+  - ?? **Production**: Real-time production monitoring
+  - ?? **Reports**: Daily/weekly production reports
+  - ?? **Alarms**: Alarm management interface
+  - ?? **Volpak 1/2**: Individual equipment details with shift performance
+  - ?? **Downtime Tracking**: Stoppage tracking with operator reason entry (VP1/VP2)
+  - ?? **HMPS Downtime**: Auto-reason HMPS fault tracking (read-only, no manual entry)
+
+### API Endpoints
+
+#### Dashboard API (Port 8081)
+```bash
+# System Health
+GET http://localhost:8081/api/v1/status
+
+# Production Data
+GET http://localhost:8081/api/v1/production/summary
+GET http://localhost:8081/api/v1/production/snapshots?limit=10
+GET http://localhost:8081/api/v1/production/days?limit=7
+
+# Reports
+GET http://localhost:8081/api/v1/production/reports/daily?date=2025-10-28
+GET http://localhost:8081/api/v1/production/reports/weekly
+
+# Alarms
+GET http://localhost:8081/api/v1/alarms/active
+GET http://localhost:8081/api/v1/alarms/history
+```
+
+#### Downtime Tracker API (Port 8083) - NEW
+```bash
+# Health Check
+GET http://localhost:8083/api/downtime/health
+
+# Active Stoppages
+GET http://localhost:8083/api/downtime/active
+
+# Downtime Reasons (22 coded reasons)
+GET http://localhost:8083/api/downtime/reasons
+
+# Recent Downtime History
+GET http://localhost:8083/api/downtime/recent?hours=24&equipment=VP1
+
+# Acknowledge Stoppage (POST)
+POST http://localhost:8083/api/downtime/acknowledge
+Content-Type: application/json
+{
+  "event_id": 1,
+  "reason_category": "Mechanical",
+  "reason_detail": "Jam/Blockage",
+  "operator_name": "John Smith",
+  "comment": "Packaging material jam cleared"
+}
+
+# Current Shift Summary
+GET http://localhost:8083/api/downtime/summary/shift
+```
+
+#### HMPS Downtime Tracker API (Port 8084) - NEW
+```bash
+# Health Check
+GET http://localhost:8084/api/health
+
+# Active HMPS Stoppages (auto-reason – no manual entry needed)
+GET http://localhost:8084/api/downtime/active
+
+# Recent HMPS Downtime History
+GET http://localhost:8084/api/downtime/recent?hours=24&equipment=HMPS
+
+# Current Shift Summary (HMPS)
+GET http://localhost:8084/api/downtime/summary/shift
+```
+
+---
+
+## ?? API Endpoints
+
+### Production Monitor API (Port 8082)
+
+#### Health Check
+```bash
+GET http://localhost:8082/api/health
+```
+**Response**:
+```json
+{
+  "status": "ok",
+  "service": "production_monitor",
+  "version": "2.0",
+  "database": "connected",
+  "latest_shift_day": 3
+}
+```
+
+#### Get Current Production Snapshot
+```bash
+GET http://localhost:8082/api/production/current
+```
+**Returns**: Latest 5-minute snapshot with VP1/VP2 metrics
+
+**Response Fields**:
+- `shift_day_index`: Current Shift_Day (0-6)
+- `vp1_day_shift_pouches`, `vp1_night_shift_pouches`: Pouch counts
+- `vp1_day_shift_runtime`, `vp1_day_shift_downtime`: Time in seconds
+- `vp1_running`, `vp1_stopped`, `vp2_running`, `vp2_stopped`: Equipment states
+
+#### Get Recent Snapshots
+```bash
+GET http://localhost:8082/api/production/snapshots?hours=24
+```
+**Query Parameters**:
+- `hours` (optional): Number of hours to retrieve (default: 24, max: 168)
+
+**Response**:
+```json
+{
+  "hours": 24,
+  "count": 288,
+  "snapshots": [...]
+}
+```
+
+#### Get Daily Reports
+```bash
+GET http://localhost:8082/api/production/days?limit=30
+```
+**Query Parameters**:
+- `limit` (optional): Number of days to retrieve (default: 30, max: 365)
+
+**Response**:
+```json
+{
+  "limit": 30,
+  "count": 15,
+  "days": [
+    {
+      "date": "2025-10-28",
+      "shift_day_index": 2,
+      "vp1_day_shift_pouches": 24500,
+      "total_pouches": 105433,
+      "efficiency_percent": 79.1,
+      "pouches_per_hour": 4393.0
+    }
+  ]
+}
+```
+
+### Dashboard API (Port 8081)
+```bash
+# System Health
+GET http://localhost:8081/api/v1/status
+
+# Production Data
+GET http://localhost:8081/api/v1/production/summary
+GET http://localhost:8081/api/v1/production/snapshots?limit=10
+GET http://localhost:8081/api/v1/production/days?limit=7
+
+# Reports
+GET http://localhost:8081/api/v1/production/reports/daily?date=2025-10-28
+GET http://localhost:8081/api/v1/production/reports/weekly
+
+# Alarms
+GET http://localhost:8081/api/v1/alarms/active
+GET http://localhost:8081/api/v1/alarms/history
+```
+
+---
+
+## ?? Health Check Commands
+
+### Verify PLC Data Flow
+```powershell
+cd "d:\Software Projects\opc_server\production_monitor"
+.\debug_nats.exe
+```
+**Should Show**: Live NATS messages with 68 tags including Shift_Day
+
+### Check Production Database
+```powershell
+cd "d:\Software Projects\opc_server\production_monitor"
+go run check_schema.go
+```
+**Should Show**: Recent production snapshots with timestamps
+
+### Test API Response
+```bash
+# Dashboard API
+curl http://localhost:8081/api/v1/production/summary
+
+# Production Monitor API (New in V2)
+curl http://localhost:8082/api/health
+curl http://localhost:8082/api/production/current
+curl http://localhost:8082/api/production/snapshots?hours=24
+curl http://localhost:8082/api/production/days?limit=7
+```
+**Should Return**: JSON with current production status
+
+---
+
+## ?? Quick Build Commands
+
+### Rebuild All Executables
+```powershell
+# PLC Monitor
+cd "d:\Software Projects\opc_server"
+go build -buildvcs=false -o plc_monitor_new.exe main.go
+
+# Alarm Manager
+cd "d:\Software Projects\opc_server\alarm_manager"
+go build -buildvcs=false -o alarm_manager_production.exe .
+
+# Production Monitor
+cd "d:\Software Projects\opc_server\production_monitor"
+go build -buildvcs=false -o production_monitor_v2.exe main.go
+
+# Downtime Tracker (NEW)
+cd "d:\Software Projects\opc_server\downtime_tracker"
+go build -buildvcs=false -o downtime_tracker_production.exe .
+
+# Dashboard
+cd "d:\Software Projects\opc_server\dashboard"
+go build -buildvcs=false -o dashboard_v8_production_removed.exe .
+copy dashboard_v8_production_removed.exe "..\dashboard_deployment_package\dashboard.exe" -Force
+
+# HMPS Publisher (NEW)
+cd "d:\Software Projects\opc_server\hmps_publisher"
+go build -buildvcs=false -o hmps_publisher.exe .
+```
+
+---
+
+## ? Process Management
+
+### Find Running Processes
+```powershell
+# Find all system components
+Get-Process | Where-Object {$_.ProcessName -match "plc_monitor|alarm_manager|production_monitor|downtime_tracker|dashboard|hmps_publisher"} | Select-Object ProcessName, Id, StartTime, @{Name='Memory(MB)';Expression={[math]::Round($_.WorkingSet64/1MB,2)}}
+
+# Find specific process
+Get-Process | Where-Object {$_.ProcessName -eq "downtime_tracker"} | Select-Object ProcessName, Id, StartTime
+```
+
+### Kill a Process
+```powershell
+# Kill by Process ID
+Stop-Process -Id <PROCESS_ID> -Force
+
+# Kill by name (kills all matching)
+Stop-Process -Name "downtime_tracker" -Force
+
+# Example: Kill old dashboard
+Get-Process | Where-Object {$_.ProcessName -eq "dashboard"} | Stop-Process -Force
+```
+
+### Kill All System Processes
+```powershell
+# Stop all PCH01 system components
+Get-Process | Where-Object {$_.ProcessName -match "plc_monitor|alarm_manager|production_monitor|downtime_tracker|dashboard|hmps_publisher"} | Stop-Process -Force
+```
+
+### Restart a Single Component
+```powershell
+# Example: Restart Downtime Tracker (current binary)
+Stop-Process -Name "downtime_tracker_production" -Force -ErrorAction SilentlyContinue
+cd "d:\Software Projects\opc_server\downtime_tracker"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'd:\Software Projects\opc_server\downtime_tracker' ; .\downtime_tracker_production.exe"
+```
+
+---
+
+## ??? Troubleshooting
+
+### Connection Issues
+```powershell
+# Check NATS server connectivity
+ping 10.109.10.8
+
+# Check PLC connectivity  
+ping 10.109.99.120
+
+# Check if port 8081 is listening on all interfaces
+netstat -ano | findstr :8081
+
+# Test network access from another PC
+# From another PC on the network:
+curl http://10.109.10.197:8081/api/v1/status
+```
+
+### Firewall Configuration
+```powershell
+# Add Windows Firewall rule to allow incoming connections on port 8081
+netsh advfirewall firewall add rule name="PCH01 Dashboard" dir=in action=allow protocol=TCP localport=8081
+
+# Verify firewall rule
+netsh advfirewall firewall show rule name="PCH01 Dashboard"
+
+# Remove rule (if needed)
+netsh advfirewall firewall delete rule name="PCH01 Dashboard"
+```
+
+### Database Issues
+```powershell
+# Reset production database (V2)
+cd "d:\Software Projects\opc_server\production_monitor"
+rm production_v2.db
+# Restart production monitor to recreate
+```
+
+### Common Error Solutions
+| Error | Solution |
+|-------|----------|
+| `NATS connection refused` | Verify NATS server running on 10.109.10.8:4222 |
+| `PLC connection timeout` | Check PCH01 PLC accessibility at 10.109.99.120 |
+| `Port 8081 in use` | Kill existing processes or change dashboard port |
+| `Database locked` | Stop production monitor, delete .db file, restart |
+| `0 tags received` | Check JSON field mapping in production monitor |
+| `Multiple versions running` | Use `Get-Process` to find old processes and kill them with `Stop-Process -Id <ID> -Force` |
+| `Process won't stop` | Use `Stop-Process -Id <ID> -Force` (force flag required) |
+
+---
+
+## ?? System Status Indicators
+
+### Healthy System ?
+- **PLC Monitor**: 68 tags streaming every second
+- **Production Monitor**: Snapshots saved every 5 minutes, API server on port 8082
+- **Dashboard**: Web interface loads at localhost:8081
+- **Live Data**: VP1/VP2 status showing correctly
+- **Database**: Production snapshots accumulating in production_v2.db
+- **APIs**: Production Monitor API responding at localhost:8082
+
+### Data Flow Verification
+1. **PLC ? NATS**: Check with debug_nats.exe
+2. **NATS ? Production Monitor**: Look for "PRODUCTION SNAPSHOT saved"
+3. **Database ? Dashboard**: Web interface shows live data
+4. **Dashboard ? Browser**: Real-time WebSocket updates
+
+---
+
+## ? One-Click Startup Script
+
+Create `start_production_system.bat`:
+```batch
+@echo off
+echo Starting PCH01 Production Monitoring System...
+
+start "PLC Monitor" cmd /k "cd /d "d:\Software Projects\opc_server" && .\plc_monitor_new.exe"
+timeout /t 5
+
+start "Alarm Manager" cmd /k "cd /d "d:\Software Projects\opc_server\alarm_manager" && .\alarm_manager_production.exe"
+timeout /t 5
+
+start "Production Monitor" cmd /k "cd /d "d:\Software Projects\opc_server\production_monitor" && .\production_monitor_v2.exe -nats nats://10.109.10.8:4222 -port 8082"
+timeout /t 5
+
+start "Downtime Tracker" cmd /k "cd /d "d:\Software Projects\opc_server\downtime_tracker" && .\downtime_tracker_production.exe"
+timeout /t 5
+
+start "Dashboard" cmd /k "cd /d "d:\Software Projects\opc_server\dashboard_deployment_package" && .\dashboard.exe"
+timeout /t 3
+
+start "HMPS Publisher" cmd /k "cd /d "d:\Software Projects\opc_server\hmps_publisher" && .\hmps_publisher.exe"
+timeout /t 3
+
+start "HMPS Downtime Tracker" cmd /k "cd /d "d:\Software Projects\opc_server\downtime_tracker" && .\downtime_tracker_production.exe -config ./hmps_config.json"
+
+echo System startup complete. Access: http://localhost:8081
+echo PCH01 Downtime Tracker: http://localhost:8083
+echo HMPS Downtime Tracker:  http://localhost:8084
+pause
+```
+
+---
+
+## ?? Production Data Structure
+
+### Key Tags Monitored
+- **Equipment Status**: VP1_Running, VP1_Stopped, VP2_Running, VP2_Stopped
+- **Production Counts**: VP1/VP2 Day/Night shift pouch arrays
+- **Timing**: Runtime and downtime accumulators
+- **Shift Control**: Shift_Day index for production cycles
+
+### Database Tables
+- **current_production**: Real-time snapshots (every 5 minutes)
+- **production_days**: Daily summaries and reports
+- **downtime_events**: Equipment downtime tracking (NEW)
+- **downtime_reasons**: 22 coded stoppage reasons (NEW)
+- **downtime_acknowledgments**: Operator reason entries (NEW)
+
+### Report Types Available
+- **Daily Reports**: Equipment status, production totals, efficiency metrics
+- **Weekly Reports**: Trend analysis, daily breakdown, performance summaries
+- **Real-time**: Live equipment status and production counts
+
+---
+
+## ?? Quick Verification Checklist
+
+- [ ] PLC Monitor: Connected to PCH01, streaming 68 tags
+- [ ] Alarm Manager: Processing alarms, database active
+- [ ] Production Monitor: Receiving NATS, saving snapshots, API on port 8082
+- [ ] Downtime Tracker: Monitoring VP1/VP2 stoppages, API on port 8083
+- [ ] Dashboard: Web interface accessible, showing live data
+- [ ] Production Page: VP1/VP2 status updates in real-time
+- [ ] Downtime Page: Stoppage tracking, reason entry modal working
+- [ ] Reports Page: Generating daily/weekly summaries
+- [ ] API Endpoints: Returning valid JSON responses
+- [ ] HMPS Publisher: Connected to OPC UA (10.109.10.8:49320), publishing plc.HMPS to NATS
+- [ ] HMPS Downtime Tracker: Running in hmps_auto_reason mode, API on port 8084
+- [ ] HMPS Downtime Page: Visible in dashboard sidebar, loading active stoppages and history
+
+**System Ready**: All components show green status in dashboard! ??
+
+---
+
+## ?? Support Information
+
+### File Locations
+- **Config**: `plc_monitor/bin/plc_data/PCH01.csv`
+- **Production DB**: `production_monitor/production_v2.db` (V2 with array tag support)
+- **Alarm DB**: `alarm_manager/alarm_data.db`
+- **Downtime DB**: `downtime_tracker/data/downtime_tracker.db` (NEW)
+- **Web Files**: `dashboard/static/`
+
+### Log Files
+- Check terminal outputs for real-time debugging
+- Production snapshots logged every 5 minutes
+- Shift boundary detection: logs "SHIFT CHANGE DETECTED" at 07:00
+- Daily report generation: logs "DAILY REPORT SAVED" at 07:00:10
+- HMPS Publisher: logs OPC UA reconnect attempts and tag read errors
+- HMPS Downtime Tracker: logs `[HMPS] Stoppage started` / `[HMPS] Stoppage ended – reason: <fault>` per event
+
+### HMPS Config File (`downtime_tracker/hmps_config.json`)
+```json
+{
+  "nats_url": "nats://10.109.10.8:4222",
+  "nats_topic": "plc.HMPS",
+  "downtime_mode": "hmps_auto_reason",
+  "machine_id": "HMPS",
+  "api_port": 8084,
+  "database_path": "./data/hmps_downtime.db",
+  "hmps_fault_config": "../docs/current/HMPS/HMPS_category_mapping.csv"
+}
+```
+- API server: logs requests and errors
+- WebSocket connection status in dashboard terminal
+- Downtime Tracker: logs stoppage detections and acknowledgments
+
+### Network Requirements
+- **NATS Server**: 10.109.10.8:4222 (must be accessible)
+- **PCH01 PLC**: 10.109.99.120 (must be accessible)
+- **Dashboard Server**: Binds to 0.0.0.0:8081 (accessible from network)
+- **Recommended Network Access**: http://10.109.10.197:8081
+- **Firewall**: Ensure port 8081 is open for incoming connections
+
+### Network Access Notes
+- Dashboard is accessible from any PC on the network
+- Use server's IP address: http://[SERVER_IP]:8081
+- Main network IP: 10.109.10.197 (same subnet as NATS server)
+- Multiple network interfaces available for different subnets
+- WebSocket connections work across network automatically
+
+---
+
+**Last Updated**: February 16, 2026  
+**Version**: 2.1 (Production Monitor V2 + Downtime Tracker v1.0 HMI integration)  
+**Status**: Production Ready ?  
+**Key Changes**: 
+- Uses array tags with Shift_Day index for VP1 historical data
+- VP2 runtime/downtime from timer tags with ms?seconds conversion
+- Proper shift boundary detection with 10-second PLC finalization delay
+- Daily reports use completed index (Shift_Day - 1) at 07:00:10
+- REST API endpoints on port 8082 for data queries
+- 5-minute snapshot interval (production mode)
+- **NEW: Downtime Tracker service with operator reason capture**
+- **NEW: REST API on port 8083 for downtime tracking**
+- **NEW: Dashboard v3 with integrated Downtime Tracking page**
+- **NEW: 22 coded downtime reasons aligned with PLC/HMI reason codes**
+- **NEW: Real-time stoppage detection for VP1 and VP2**
+
+

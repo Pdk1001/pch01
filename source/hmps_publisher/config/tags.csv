@@ -1,0 +1,435 @@
+tag_name,node_id,data_type,enabled,description
+# ─── Core machine state ───────────────────────────────────────────────────────
+CYCLE_STOPPED,ns=2;s=HMPS.HMPS.Global.Cycle_Stopped,Boolean,true,Authoritative downtime trigger - used by downtime tracker
+CYCLE_RUNNING,ns=2;s=HMPS.HMPS.Global.Cycle_Running,Boolean,true,Run state signal - advisory only (can overlap with CYCLE_STOPPED briefly)
+PRODUCTION_RUNNING,ns=2;s=HMPS.HMPS.Global.Production_Running,Boolean,true,Production running state - used to distinguish running vs idle
+# ─── Case count ───────────────────────────────────────────────────────────────
+CARTON_PUSHED_OUT_ONS,ns=2;s=HMPS.HMPS.Global.Carton_Pushed_Out_ONS,Boolean,true,Cases packed pulse - one-shot on ST4_Push_Out.Extended discharge
+BATCH_COUNT,ns=2;s=HMPS.HMPS.Global.Batch_Count,Long,true,Native HMPS batch counter since reset
+TOTAL_BATCH_COUNT,ns=2;s=HMPS.HMPS.Global.Total_Batch_Count,Long,true,Native HMPS total batch counter
+RECIPE_INDICATOR,ns=2;s=HMPS.HMPS.Global.Recipe_Indicator,Short,true,Active product recipe - 1=Jelly 2=Gravy 4=Soup 8=Pate
+# ─── HMPS normalized PLC-owned reporting tags ────────────────────────────────
+HMPS_SHIFT_DAY,ns=2;s=HMPS.HMPS.Global.HMPS_SHIFT_DAY,Long,true,HMPS-owned production-day slot mirror
+HMPS_CURRENT_SHIFT,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_SHIFT,Long,true,HMPS-owned normalized current shift code 1=DAY 2=NIGHT
+HMPS_SHIFT_START_TS,ns=2;s=HMPS.HMPS.Global.HMPS_Shift_Start_TS,String,false,HMPS-owned normalized current shift start timestamp (not in KEPServer)
+HMPS_CASE_COUNTER,ns=2;s=HMPS.HMPS.Global.HMPS_CASE_COUNTER,Long,true,HMPS-owned current production-day case total
+HMPS_TOTAL_CASE_COUNTER,ns=2;s=HMPS.HMPS.Global.HMPS_TOTAL_CASE_COUNTER,Long,true,HMPS-owned retained cumulative completed-case total
+HMPS_DS_CASES_PACKED,ns=2;s=HMPS.HMPS.Global.HMPS_DS_CASES_PACKED,Long,true,HMPS-owned day-shift completed-case total
+HMPS_NS_CASES_PACKED,ns=2;s=HMPS.HMPS.Global.HMPS_NS_CASES_PACKED,Long,true,HMPS-owned night-shift completed-case total
+HMPS_DS_RUNNING_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_DS_RUNNING_TIME,Long,true,HMPS-owned day-shift running time seconds
+HMPS_NS_RUNNING_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_NS_RUNNING_TIME,Long,true,HMPS-owned night-shift running time seconds
+HMPS_DS_IDLE_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_DS_IDLE_TIME,Long,true,HMPS-owned day-shift idle time seconds
+HMPS_NS_IDLE_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_NS_IDLE_TIME,Long,true,HMPS-owned night-shift idle time seconds
+HMPS_DS_DOWN_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_DS_DOWN_TIME,Long,true,HMPS-owned day-shift down time seconds
+HMPS_NS_DOWN_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_NS_DOWN_TIME,Long,true,HMPS-owned night-shift down time seconds
+HMPS_DS_CASE_RATE,ns=2;s=HMPS.HMPS.Global.HMPS_DS_CASE_RATE,Float,true,HMPS-owned day-shift cases per hour
+HMPS_NS_CASE_RATE,ns=2;s=HMPS.HMPS.Global.HMPS_NS_CASE_RATE,Float,true,HMPS-owned night-shift cases per hour
+HMPS_CURRENT_CASE_RATE,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_CASE_RATE,Float,true,HMPS-owned active normalized cases per hour
+HMPS_CURRENT_RECIPE,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_RECIPE,Long,true,HMPS-owned current normalized recipe code
+HMPS_MACHINE_STATE,ns=2;s=HMPS.HMPS.Global.HMPS_MACHINE_STATE,Long,true,HMPS-owned machine state code 0=UNKNOWN 1=RUNNING 2=IDLE 3=DOWN
+HMPS_CURRENT_RUNNING_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_RUNNING_TIME,Float,true,HMPS-owned live running timer in minutes
+HMPS_CURRENT_IDLE_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_IDLE_TIME,Float,true,HMPS-owned live idle timer in minutes
+HMPS_CURRENT_DOWN_TIME,ns=2;s=HMPS.HMPS.Global.HMPS_CURRENT_DOWN_TIME,Float,true,HMPS-owned live down timer in minutes
+HMPS_DS_POUCH_INFEED,ns=2;s=HMPS.HMPS.Global.HMPS_DS_POUCH_INFEED,Long,true,HMPS-owned day-shift pouch infeed total
+HMPS_NS_POUCH_INFEED,ns=2;s=HMPS.HMPS.Global.HMPS_NS_POUCH_INFEED,Long,true,HMPS-owned night-shift pouch infeed total
+# ─── Native HMPS tags kept for transition/fallback ───────────────────────────
+CURRENT_RUNNING_TIME,ns=2;s=HMPS.HMPS.Global.Current_Running_Time,Float,true,Native live running timer in minutes
+CURRENT_IDLE_TIMER,ns=2;s=HMPS.HMPS.Global.Current_Idle_Timer,Float,true,Native live idle timer in minutes
+CURRENT_FAULT_TIME,ns=2;s=HMPS.HMPS.Global.Current_Fault_Time,Float,true,Native live fault timer in minutes
+HOURLY_RATE_SINCE_BATCH_RESET,ns=2;s=HMPS.HMPS.Global.Hourly_Rate_Since_Batch_Reset,Float,true,Native HMPS hourly case-rate reference since batch reset
+CARTON_RATE_CALC.AVERAGE_RATE,ns=2;s=HMPS.HMPS.Global.Carton_Rate_Calc.Average_Rate,Float,true,Native HMPS carton rate in cartons per minute
+CURRENT_SHIFT,ns=2;s=HMPS.HMPS.Global.Current_Shift,Long,true,Native HMPS current shift code
+MORNING_SHIFT_FLAG,ns=2;s=HMPS.HMPS.Global.Morning_Shift_Flag,Boolean,true,Native HMPS morning shift flag
+AFTERNOON_SHIFT_FLAG,ns=2;s=HMPS.HMPS.Global.Afternoon_Shift_Flag,Boolean,true,Native HMPS afternoon shift flag
+NIGHT_SHIFT_FLAG,ns=2;s=HMPS.HMPS.Global.Night_Shift_Flag,Boolean,true,Native HMPS night shift flag
+MORNING_SHIFT_COUNT,ns=2;s=HMPS.HMPS.Global.Morning_Shift_Count,Long,true,Native HMPS morning shift total count
+MORNING_SHIFT_LHS_COUNT,ns=2;s=HMPS.HMPS.Global.Morning_Shift_LHS_Count,Long,true,Native HMPS morning shift left-hand count
+MORNING_SHIFT_RHS_COUNT,ns=2;s=HMPS.HMPS.Global.Morning_Shift_RHS_Count,Long,true,Native HMPS morning shift right-hand count
+AFTERNOON_SHIFT_LHS_COUNT,ns=2;s=HMPS.HMPS.Global.Afternoon_Shift_LHS_Count,Long,true,Native HMPS afternoon shift left-hand count
+AFTERNOON_SHIFT_RHS_COUNT,ns=2;s=HMPS.HMPS.Global.Afternoon_Shift_RHS_Count,Long,true,Native HMPS afternoon shift right-hand count
+NIGHT_SHIFT_LHS_COUNT,ns=2;s=HMPS.HMPS.Global.Night_Shift_LHS_Count,Long,true,Native HMPS night shift left-hand count
+NIGHT_SHIFT_RHS_COUNT,ns=2;s=HMPS.HMPS.Global.Night_Shift_RHS_Count,Long,true,Native HMPS night shift right-hand count
+# ─── Fault alarm bits ─────────────────────────────────────────────────────────
+# All FAULTS.F[n] bits are published so the alarm manager can filter by its own config.
+# Priority and category assignment lives in alarm_config/HMPS_alarms.csv.
+FAULTS.F[0],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_000,Boolean,true,State banner - Ready to Power-On
+FAULTS.F[1],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_001,Boolean,true,Station 1 Carton Hold Cylinders Fault
+FAULTS.F[2],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_002,Boolean,true,Station 2 Front Minors Cylinders Fault (grouped door/estop safety)
+FAULTS.F[3],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_003,Boolean,true,Station 2 Rear Minors Cylinders Fault
+FAULTS.F[4],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_004,Boolean,true,Station 3 Rear Stop Cylinders Fault
+FAULTS.F[5],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_005,Boolean,true,Station 3 Front Stop Cylinders Fault
+FAULTS.F[6],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_006,Boolean,true,Station 3 Compression Cylinders Fault
+FAULTS.F[7],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_007,Boolean,true,Outfeed Compression Cylinder Fault
+FAULTS.F[8],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_008,Boolean,true,Row Push Cylinder Fault
+FAULTS.F[9],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_009,Boolean,true,Loading Clamp Cylinder Fault
+FAULTS.F[10],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_010,Boolean,true,Erect Servo Not Homed
+FAULTS.F[11],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_011,Boolean,true,Index Servo Not Homed
+FAULTS.F[12],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_012,Boolean,true,Infeed Servo Not Homed
+FAULTS.F[13],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_013,Boolean,true,Loading Servos Not Homed
+FAULTS.F[14],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_014,Boolean,true,Stacking Servos Not Homed
+FAULTS.F[15],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_015,Boolean,true,VFDs Communication Card #1 Fault
+FAULTS.F[16],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_016,Boolean,true,VFDs Communication Card #2 Fault
+FAULTS.F[17],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_017,Boolean,true,Electronic Cams Enable Fault
+FAULTS.F[18],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_018,Boolean,true,Unknown - message text requires verification
+FAULTS.F[19],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_019,Boolean,true,Unknown - message text requires verification
+FAULTS.F[20],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_020,Boolean,true,Air Supply Low
+FAULTS.F[21],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_021,Boolean,true,Station 1 Vacuum Fault
+FAULTS.F[22],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_022,Boolean,true,Stacking Vacuum Fault
+FAULTS.F[23],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_023,Boolean,true,Stacking Vacuum Fault (index 23)
+FAULTS.F[24],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_024,Boolean,true,Stacking Vacuum Fault (index 24)
+FAULTS.F[25],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_025,Boolean,true,Infeed Missing Tub
+FAULTS.F[26],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_026,Boolean,true,Infeed Jammed Tub
+FAULTS.F[27],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_027,Boolean,true,Index Width Auto Adjust Fault
+FAULTS.F[28],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_028,Boolean,true,Magazine Height Auto Adjust Fault
+FAULTS.F[29],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_029,Boolean,true,Tub Missed Lid Fault
+FAULTS.F[30],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_030,Boolean,true,Unknown - blank message requires verification
+FAULTS.F[31],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_031,Boolean,true,Door 7 Opened
+FAULTS.F[32],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_032,Boolean,true,Door 8 Opened
+FAULTS.F[33],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_033,Boolean,true,Estop 7 (Remote) Pressed
+FAULTS.F[34],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_034,Boolean,true,Estop 2 Pressed
+FAULTS.F[35],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_035,Boolean,true,Estop 3 Pressed
+FAULTS.F[36],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_036,Boolean,true,Estop 4 Pressed
+FAULTS.F[37],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_037,Boolean,true,Door 1 Opened
+FAULTS.F[38],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_038,Boolean,true,Door 2 Opened
+FAULTS.F[39],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_039,Boolean,true,Door 3 Opened
+FAULTS.F[40],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_040,Boolean,true,Door 4 Opened
+FAULTS.F[41],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_041,Boolean,true,Door 5 Opened
+FAULTS.F[42],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_042,Boolean,true,Door 6 Opened
+FAULTS.F[43],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_043,Boolean,true,Estop 5 Pressed
+FAULTS.F[44],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_044,Boolean,true,Estop 6 Pressed
+FAULTS.F[45],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_045,Boolean,true,Index Not In Position (Clear Machine Required)
+FAULTS.F[46],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_046,Boolean,true,Hotmelt Not Ready
+FAULTS.F[47],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_047,Boolean,true,Erect Servo Fault
+FAULTS.F[48],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_048,Boolean,true,Index Servo Fault
+FAULTS.F[49],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_049,Boolean,true,Loading_A Servo Fault
+FAULTS.F[50],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_050,Boolean,true,Loading_B Servo Fault
+FAULTS.F[51],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_051,Boolean,true,Infeed Servo Fault
+FAULTS.F[52],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_052,Boolean,true,Stacking_A Servo Fault
+FAULTS.F[53],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_053,Boolean,true,Stacking_B Servo Fault
+FAULTS.F[54],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_054,Boolean,true,Infeed Conveyor VFD Fault
+FAULTS.F[55],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_055,Boolean,true,Loading Conveyor VFD Fault
+FAULTS.F[56],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_056,Boolean,true,Index Width VFD Fault
+FAULTS.F[57],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_057,Boolean,true,Magazine Height VFD Fault
+FAULTS.F[58],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_058,Boolean,true,Magazine Left Conveyor VFD Fault
+FAULTS.F[59],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_059,Boolean,true,Magazine Right Conveyor VFD Fault
+FAULTS.F[60],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_060,Boolean,true,Outfeed VFD Fault
+FAULTS.F[61],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_061,Boolean,true,Magazine Low Level Fault
+FAULTS.F[62],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_062,Boolean,true,Unknown - blank message requires verification
+FAULTS.F[63],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_063,Boolean,true,Unknown - blank message requires verification
+FAULTS.F[64],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_064,Boolean,true,Magazine Low Level Warning
+FAULTS.F[65],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_065,Boolean,true,Outfeed Full Warning
+FAULTS.F[66],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_066,Boolean,true,Downstream Machinery Stopped Warning
+FAULTS.F[67],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_067,Boolean,true,Hotmelt Glue Low Level Warning
+FAULTS.F[68],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_068,Boolean,true,Unknown - blank or duplicate numbering
+FAULTS.F[69],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_069,Boolean,true,Unknown - blank or duplicate numbering
+# --- HMPS calendar arrays (1..31 DOM slots) - used for delayed shift snapshot ---
+HMPS_DS_Cases[1],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[1],Long,true,Day-shift completed cases for slot 1
+HMPS_NS_Cases[1],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[1],Long,true,Night-shift completed cases for slot 1
+HMPS_DS_Runtime[1],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[1],Long,true,Day-shift runtime seconds for slot 1
+HMPS_NS_Runtime[1],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[1],Long,true,Night-shift runtime seconds for slot 1
+HMPS_DS_Idletime[1],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[1],Long,true,Day-shift idle seconds for slot 1
+HMPS_NS_Idletime[1],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[1],Long,true,Night-shift idle seconds for slot 1
+HMPS_DS_Downtime[1],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[1],Long,true,Day-shift downtime seconds for slot 1
+HMPS_NS_Downtime[1],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[1],Long,true,Night-shift downtime seconds for slot 1
+HMPS_DS_InfeedPouches[1],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[1],Long,true,Day-shift infeed pouches for slot 1
+HMPS_NS_InfeedPouches[1],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[1],Long,true,Night-shift infeed pouches for slot 1
+HMPS_DS_Cases[2],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[2],Long,true,Day-shift completed cases for slot 2
+HMPS_NS_Cases[2],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[2],Long,true,Night-shift completed cases for slot 2
+HMPS_DS_Runtime[2],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[2],Long,true,Day-shift runtime seconds for slot 2
+HMPS_NS_Runtime[2],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[2],Long,true,Night-shift runtime seconds for slot 2
+HMPS_DS_Idletime[2],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[2],Long,true,Day-shift idle seconds for slot 2
+HMPS_NS_Idletime[2],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[2],Long,true,Night-shift idle seconds for slot 2
+HMPS_DS_Downtime[2],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[2],Long,true,Day-shift downtime seconds for slot 2
+HMPS_NS_Downtime[2],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[2],Long,true,Night-shift downtime seconds for slot 2
+HMPS_DS_InfeedPouches[2],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[2],Long,true,Day-shift infeed pouches for slot 2
+HMPS_NS_InfeedPouches[2],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[2],Long,true,Night-shift infeed pouches for slot 2
+HMPS_DS_Cases[3],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[3],Long,true,Day-shift completed cases for slot 3
+HMPS_NS_Cases[3],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[3],Long,true,Night-shift completed cases for slot 3
+HMPS_DS_Runtime[3],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[3],Long,true,Day-shift runtime seconds for slot 3
+HMPS_NS_Runtime[3],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[3],Long,true,Night-shift runtime seconds for slot 3
+HMPS_DS_Idletime[3],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[3],Long,true,Day-shift idle seconds for slot 3
+HMPS_NS_Idletime[3],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[3],Long,true,Night-shift idle seconds for slot 3
+HMPS_DS_Downtime[3],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[3],Long,true,Day-shift downtime seconds for slot 3
+HMPS_NS_Downtime[3],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[3],Long,true,Night-shift downtime seconds for slot 3
+HMPS_DS_InfeedPouches[3],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[3],Long,true,Day-shift infeed pouches for slot 3
+HMPS_NS_InfeedPouches[3],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[3],Long,true,Night-shift infeed pouches for slot 3
+HMPS_DS_Cases[4],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[4],Long,true,Day-shift completed cases for slot 4
+HMPS_NS_Cases[4],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[4],Long,true,Night-shift completed cases for slot 4
+HMPS_DS_Runtime[4],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[4],Long,true,Day-shift runtime seconds for slot 4
+HMPS_NS_Runtime[4],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[4],Long,true,Night-shift runtime seconds for slot 4
+HMPS_DS_Idletime[4],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[4],Long,true,Day-shift idle seconds for slot 4
+HMPS_NS_Idletime[4],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[4],Long,true,Night-shift idle seconds for slot 4
+HMPS_DS_Downtime[4],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[4],Long,true,Day-shift downtime seconds for slot 4
+HMPS_NS_Downtime[4],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[4],Long,true,Night-shift downtime seconds for slot 4
+HMPS_DS_InfeedPouches[4],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[4],Long,true,Day-shift infeed pouches for slot 4
+HMPS_NS_InfeedPouches[4],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[4],Long,true,Night-shift infeed pouches for slot 4
+HMPS_DS_Cases[5],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[5],Long,true,Day-shift completed cases for slot 5
+HMPS_NS_Cases[5],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[5],Long,true,Night-shift completed cases for slot 5
+HMPS_DS_Runtime[5],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[5],Long,true,Day-shift runtime seconds for slot 5
+HMPS_NS_Runtime[5],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[5],Long,true,Night-shift runtime seconds for slot 5
+HMPS_DS_Idletime[5],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[5],Long,true,Day-shift idle seconds for slot 5
+HMPS_NS_Idletime[5],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[5],Long,true,Night-shift idle seconds for slot 5
+HMPS_DS_Downtime[5],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[5],Long,true,Day-shift downtime seconds for slot 5
+HMPS_NS_Downtime[5],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[5],Long,true,Night-shift downtime seconds for slot 5
+HMPS_DS_InfeedPouches[5],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[5],Long,true,Day-shift infeed pouches for slot 5
+HMPS_NS_InfeedPouches[5],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[5],Long,true,Night-shift infeed pouches for slot 5
+HMPS_DS_Cases[6],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[6],Long,true,Day-shift completed cases for slot 6
+HMPS_NS_Cases[6],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[6],Long,true,Night-shift completed cases for slot 6
+HMPS_DS_Runtime[6],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[6],Long,true,Day-shift runtime seconds for slot 6
+HMPS_NS_Runtime[6],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[6],Long,true,Night-shift runtime seconds for slot 6
+HMPS_DS_Idletime[6],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[6],Long,true,Day-shift idle seconds for slot 6
+HMPS_NS_Idletime[6],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[6],Long,true,Night-shift idle seconds for slot 6
+HMPS_DS_Downtime[6],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[6],Long,true,Day-shift downtime seconds for slot 6
+HMPS_NS_Downtime[6],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[6],Long,true,Night-shift downtime seconds for slot 6
+HMPS_DS_InfeedPouches[6],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[6],Long,true,Day-shift infeed pouches for slot 6
+HMPS_NS_InfeedPouches[6],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[6],Long,true,Night-shift infeed pouches for slot 6
+HMPS_DS_Cases[7],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[7],Long,true,Day-shift completed cases for slot 7
+HMPS_NS_Cases[7],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[7],Long,true,Night-shift completed cases for slot 7
+HMPS_DS_Runtime[7],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[7],Long,true,Day-shift runtime seconds for slot 7
+HMPS_NS_Runtime[7],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[7],Long,true,Night-shift runtime seconds for slot 7
+HMPS_DS_Idletime[7],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[7],Long,true,Day-shift idle seconds for slot 7
+HMPS_NS_Idletime[7],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[7],Long,true,Night-shift idle seconds for slot 7
+HMPS_DS_Downtime[7],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[7],Long,true,Day-shift downtime seconds for slot 7
+HMPS_NS_Downtime[7],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[7],Long,true,Night-shift downtime seconds for slot 7
+HMPS_DS_InfeedPouches[7],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[7],Long,true,Day-shift infeed pouches for slot 7
+HMPS_NS_InfeedPouches[7],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[7],Long,true,Night-shift infeed pouches for slot 7
+HMPS_DS_Cases[8],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[8],Long,true,Day-shift completed cases for slot 8
+HMPS_NS_Cases[8],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[8],Long,true,Night-shift completed cases for slot 8
+HMPS_DS_Runtime[8],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[8],Long,true,Day-shift runtime seconds for slot 8
+HMPS_NS_Runtime[8],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[8],Long,true,Night-shift runtime seconds for slot 8
+HMPS_DS_Idletime[8],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[8],Long,true,Day-shift idle seconds for slot 8
+HMPS_NS_Idletime[8],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[8],Long,true,Night-shift idle seconds for slot 8
+HMPS_DS_Downtime[8],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[8],Long,true,Day-shift downtime seconds for slot 8
+HMPS_NS_Downtime[8],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[8],Long,true,Night-shift downtime seconds for slot 8
+HMPS_DS_InfeedPouches[8],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[8],Long,true,Day-shift infeed pouches for slot 8
+HMPS_NS_InfeedPouches[8],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[8],Long,true,Night-shift infeed pouches for slot 8
+HMPS_DS_Cases[9],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[9],Long,true,Day-shift completed cases for slot 9
+HMPS_NS_Cases[9],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[9],Long,true,Night-shift completed cases for slot 9
+HMPS_DS_Runtime[9],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[9],Long,true,Day-shift runtime seconds for slot 9
+HMPS_NS_Runtime[9],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[9],Long,true,Night-shift runtime seconds for slot 9
+HMPS_DS_Idletime[9],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[9],Long,true,Day-shift idle seconds for slot 9
+HMPS_NS_Idletime[9],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[9],Long,true,Night-shift idle seconds for slot 9
+HMPS_DS_Downtime[9],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[9],Long,true,Day-shift downtime seconds for slot 9
+HMPS_NS_Downtime[9],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[9],Long,true,Night-shift downtime seconds for slot 9
+HMPS_DS_InfeedPouches[9],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[9],Long,true,Day-shift infeed pouches for slot 9
+HMPS_NS_InfeedPouches[9],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[9],Long,true,Night-shift infeed pouches for slot 9
+HMPS_DS_Cases[10],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[10],Long,true,Day-shift completed cases for slot 10
+HMPS_NS_Cases[10],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[10],Long,true,Night-shift completed cases for slot 10
+HMPS_DS_Runtime[10],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[10],Long,true,Day-shift runtime seconds for slot 10
+HMPS_NS_Runtime[10],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[10],Long,true,Night-shift runtime seconds for slot 10
+HMPS_DS_Idletime[10],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[10],Long,true,Day-shift idle seconds for slot 10
+HMPS_NS_Idletime[10],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[10],Long,true,Night-shift idle seconds for slot 10
+HMPS_DS_Downtime[10],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[10],Long,true,Day-shift downtime seconds for slot 10
+HMPS_NS_Downtime[10],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[10],Long,true,Night-shift downtime seconds for slot 10
+HMPS_DS_InfeedPouches[10],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[10],Long,true,Day-shift infeed pouches for slot 10
+HMPS_NS_InfeedPouches[10],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[10],Long,true,Night-shift infeed pouches for slot 10
+HMPS_DS_Cases[11],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[11],Long,true,Day-shift completed cases for slot 11
+HMPS_NS_Cases[11],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[11],Long,true,Night-shift completed cases for slot 11
+HMPS_DS_Runtime[11],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[11],Long,true,Day-shift runtime seconds for slot 11
+HMPS_NS_Runtime[11],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[11],Long,true,Night-shift runtime seconds for slot 11
+HMPS_DS_Idletime[11],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[11],Long,true,Day-shift idle seconds for slot 11
+HMPS_NS_Idletime[11],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[11],Long,true,Night-shift idle seconds for slot 11
+HMPS_DS_Downtime[11],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[11],Long,true,Day-shift downtime seconds for slot 11
+HMPS_NS_Downtime[11],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[11],Long,true,Night-shift downtime seconds for slot 11
+HMPS_DS_InfeedPouches[11],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[11],Long,true,Day-shift infeed pouches for slot 11
+HMPS_NS_InfeedPouches[11],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[11],Long,true,Night-shift infeed pouches for slot 11
+HMPS_DS_Cases[12],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[12],Long,true,Day-shift completed cases for slot 12
+HMPS_NS_Cases[12],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[12],Long,true,Night-shift completed cases for slot 12
+HMPS_DS_Runtime[12],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[12],Long,true,Day-shift runtime seconds for slot 12
+HMPS_NS_Runtime[12],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[12],Long,true,Night-shift runtime seconds for slot 12
+HMPS_DS_Idletime[12],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[12],Long,true,Day-shift idle seconds for slot 12
+HMPS_NS_Idletime[12],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[12],Long,true,Night-shift idle seconds for slot 12
+HMPS_DS_Downtime[12],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[12],Long,true,Day-shift downtime seconds for slot 12
+HMPS_NS_Downtime[12],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[12],Long,true,Night-shift downtime seconds for slot 12
+HMPS_DS_InfeedPouches[12],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[12],Long,true,Day-shift infeed pouches for slot 12
+HMPS_NS_InfeedPouches[12],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[12],Long,true,Night-shift infeed pouches for slot 12
+HMPS_DS_Cases[13],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[13],Long,true,Day-shift completed cases for slot 13
+HMPS_NS_Cases[13],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[13],Long,true,Night-shift completed cases for slot 13
+HMPS_DS_Runtime[13],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[13],Long,true,Day-shift runtime seconds for slot 13
+HMPS_NS_Runtime[13],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[13],Long,true,Night-shift runtime seconds for slot 13
+HMPS_DS_Idletime[13],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[13],Long,true,Day-shift idle seconds for slot 13
+HMPS_NS_Idletime[13],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[13],Long,true,Night-shift idle seconds for slot 13
+HMPS_DS_Downtime[13],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[13],Long,true,Day-shift downtime seconds for slot 13
+HMPS_NS_Downtime[13],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[13],Long,true,Night-shift downtime seconds for slot 13
+HMPS_DS_InfeedPouches[13],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[13],Long,true,Day-shift infeed pouches for slot 13
+HMPS_NS_InfeedPouches[13],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[13],Long,true,Night-shift infeed pouches for slot 13
+HMPS_DS_Cases[14],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[14],Long,true,Day-shift completed cases for slot 14
+HMPS_NS_Cases[14],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[14],Long,true,Night-shift completed cases for slot 14
+HMPS_DS_Runtime[14],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[14],Long,true,Day-shift runtime seconds for slot 14
+HMPS_NS_Runtime[14],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[14],Long,true,Night-shift runtime seconds for slot 14
+HMPS_DS_Idletime[14],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[14],Long,true,Day-shift idle seconds for slot 14
+HMPS_NS_Idletime[14],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[14],Long,true,Night-shift idle seconds for slot 14
+HMPS_DS_Downtime[14],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[14],Long,true,Day-shift downtime seconds for slot 14
+HMPS_NS_Downtime[14],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[14],Long,true,Night-shift downtime seconds for slot 14
+HMPS_DS_InfeedPouches[14],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[14],Long,true,Day-shift infeed pouches for slot 14
+HMPS_NS_InfeedPouches[14],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[14],Long,true,Night-shift infeed pouches for slot 14
+HMPS_DS_Cases[15],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[15],Long,true,Day-shift completed cases for slot 15
+HMPS_NS_Cases[15],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[15],Long,true,Night-shift completed cases for slot 15
+HMPS_DS_Runtime[15],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[15],Long,true,Day-shift runtime seconds for slot 15
+HMPS_NS_Runtime[15],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[15],Long,true,Night-shift runtime seconds for slot 15
+HMPS_DS_Idletime[15],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[15],Long,true,Day-shift idle seconds for slot 15
+HMPS_NS_Idletime[15],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[15],Long,true,Night-shift idle seconds for slot 15
+HMPS_DS_Downtime[15],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[15],Long,true,Day-shift downtime seconds for slot 15
+HMPS_NS_Downtime[15],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[15],Long,true,Night-shift downtime seconds for slot 15
+HMPS_DS_InfeedPouches[15],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[15],Long,true,Day-shift infeed pouches for slot 15
+HMPS_NS_InfeedPouches[15],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[15],Long,true,Night-shift infeed pouches for slot 15
+HMPS_DS_Cases[16],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[16],Long,true,Day-shift completed cases for slot 16
+HMPS_NS_Cases[16],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[16],Long,true,Night-shift completed cases for slot 16
+HMPS_DS_Runtime[16],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[16],Long,true,Day-shift runtime seconds for slot 16
+HMPS_NS_Runtime[16],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[16],Long,true,Night-shift runtime seconds for slot 16
+HMPS_DS_Idletime[16],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[16],Long,true,Day-shift idle seconds for slot 16
+HMPS_NS_Idletime[16],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[16],Long,true,Night-shift idle seconds for slot 16
+HMPS_DS_Downtime[16],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[16],Long,true,Day-shift downtime seconds for slot 16
+HMPS_NS_Downtime[16],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[16],Long,true,Night-shift downtime seconds for slot 16
+HMPS_DS_InfeedPouches[16],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[16],Long,true,Day-shift infeed pouches for slot 16
+HMPS_NS_InfeedPouches[16],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[16],Long,true,Night-shift infeed pouches for slot 16
+HMPS_DS_Cases[17],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[17],Long,true,Day-shift completed cases for slot 17
+HMPS_NS_Cases[17],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[17],Long,true,Night-shift completed cases for slot 17
+HMPS_DS_Runtime[17],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[17],Long,true,Day-shift runtime seconds for slot 17
+HMPS_NS_Runtime[17],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[17],Long,true,Night-shift runtime seconds for slot 17
+HMPS_DS_Idletime[17],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[17],Long,true,Day-shift idle seconds for slot 17
+HMPS_NS_Idletime[17],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[17],Long,true,Night-shift idle seconds for slot 17
+HMPS_DS_Downtime[17],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[17],Long,true,Day-shift downtime seconds for slot 17
+HMPS_NS_Downtime[17],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[17],Long,true,Night-shift downtime seconds for slot 17
+HMPS_DS_InfeedPouches[17],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[17],Long,true,Day-shift infeed pouches for slot 17
+HMPS_NS_InfeedPouches[17],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[17],Long,true,Night-shift infeed pouches for slot 17
+HMPS_DS_Cases[18],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[18],Long,true,Day-shift completed cases for slot 18
+HMPS_NS_Cases[18],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[18],Long,true,Night-shift completed cases for slot 18
+HMPS_DS_Runtime[18],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[18],Long,true,Day-shift runtime seconds for slot 18
+HMPS_NS_Runtime[18],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[18],Long,true,Night-shift runtime seconds for slot 18
+HMPS_DS_Idletime[18],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[18],Long,true,Day-shift idle seconds for slot 18
+HMPS_NS_Idletime[18],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[18],Long,true,Night-shift idle seconds for slot 18
+HMPS_DS_Downtime[18],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[18],Long,true,Day-shift downtime seconds for slot 18
+HMPS_NS_Downtime[18],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[18],Long,true,Night-shift downtime seconds for slot 18
+HMPS_DS_InfeedPouches[18],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[18],Long,true,Day-shift infeed pouches for slot 18
+HMPS_NS_InfeedPouches[18],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[18],Long,true,Night-shift infeed pouches for slot 18
+HMPS_DS_Cases[19],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[19],Long,true,Day-shift completed cases for slot 19
+HMPS_NS_Cases[19],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[19],Long,true,Night-shift completed cases for slot 19
+HMPS_DS_Runtime[19],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[19],Long,true,Day-shift runtime seconds for slot 19
+HMPS_NS_Runtime[19],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[19],Long,true,Night-shift runtime seconds for slot 19
+HMPS_DS_Idletime[19],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[19],Long,true,Day-shift idle seconds for slot 19
+HMPS_NS_Idletime[19],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[19],Long,true,Night-shift idle seconds for slot 19
+HMPS_DS_Downtime[19],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[19],Long,true,Day-shift downtime seconds for slot 19
+HMPS_NS_Downtime[19],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[19],Long,true,Night-shift downtime seconds for slot 19
+HMPS_DS_InfeedPouches[19],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[19],Long,true,Day-shift infeed pouches for slot 19
+HMPS_NS_InfeedPouches[19],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[19],Long,true,Night-shift infeed pouches for slot 19
+HMPS_DS_Cases[20],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[20],Long,true,Day-shift completed cases for slot 20
+HMPS_NS_Cases[20],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[20],Long,true,Night-shift completed cases for slot 20
+HMPS_DS_Runtime[20],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[20],Long,true,Day-shift runtime seconds for slot 20
+HMPS_NS_Runtime[20],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[20],Long,true,Night-shift runtime seconds for slot 20
+HMPS_DS_Idletime[20],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[20],Long,true,Day-shift idle seconds for slot 20
+HMPS_NS_Idletime[20],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[20],Long,true,Night-shift idle seconds for slot 20
+HMPS_DS_Downtime[20],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[20],Long,true,Day-shift downtime seconds for slot 20
+HMPS_NS_Downtime[20],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[20],Long,true,Night-shift downtime seconds for slot 20
+HMPS_DS_InfeedPouches[20],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[20],Long,true,Day-shift infeed pouches for slot 20
+HMPS_NS_InfeedPouches[20],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[20],Long,true,Night-shift infeed pouches for slot 20
+HMPS_DS_Cases[21],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[21],Long,true,Day-shift completed cases for slot 21
+HMPS_NS_Cases[21],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[21],Long,true,Night-shift completed cases for slot 21
+HMPS_DS_Runtime[21],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[21],Long,true,Day-shift runtime seconds for slot 21
+HMPS_NS_Runtime[21],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[21],Long,true,Night-shift runtime seconds for slot 21
+HMPS_DS_Idletime[21],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[21],Long,true,Day-shift idle seconds for slot 21
+HMPS_NS_Idletime[21],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[21],Long,true,Night-shift idle seconds for slot 21
+HMPS_DS_Downtime[21],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[21],Long,true,Day-shift downtime seconds for slot 21
+HMPS_NS_Downtime[21],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[21],Long,true,Night-shift downtime seconds for slot 21
+HMPS_DS_InfeedPouches[21],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[21],Long,true,Day-shift infeed pouches for slot 21
+HMPS_NS_InfeedPouches[21],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[21],Long,true,Night-shift infeed pouches for slot 21
+HMPS_DS_Cases[22],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[22],Long,true,Day-shift completed cases for slot 22
+HMPS_NS_Cases[22],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[22],Long,true,Night-shift completed cases for slot 22
+HMPS_DS_Runtime[22],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[22],Long,true,Day-shift runtime seconds for slot 22
+HMPS_NS_Runtime[22],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[22],Long,true,Night-shift runtime seconds for slot 22
+HMPS_DS_Idletime[22],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[22],Long,true,Day-shift idle seconds for slot 22
+HMPS_NS_Idletime[22],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[22],Long,true,Night-shift idle seconds for slot 22
+HMPS_DS_Downtime[22],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[22],Long,true,Day-shift downtime seconds for slot 22
+HMPS_NS_Downtime[22],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[22],Long,true,Night-shift downtime seconds for slot 22
+HMPS_DS_InfeedPouches[22],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[22],Long,true,Day-shift infeed pouches for slot 22
+HMPS_NS_InfeedPouches[22],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[22],Long,true,Night-shift infeed pouches for slot 22
+HMPS_DS_Cases[23],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[23],Long,true,Day-shift completed cases for slot 23
+HMPS_NS_Cases[23],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[23],Long,true,Night-shift completed cases for slot 23
+HMPS_DS_Runtime[23],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[23],Long,true,Day-shift runtime seconds for slot 23
+HMPS_NS_Runtime[23],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[23],Long,true,Night-shift runtime seconds for slot 23
+HMPS_DS_Idletime[23],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[23],Long,true,Day-shift idle seconds for slot 23
+HMPS_NS_Idletime[23],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[23],Long,true,Night-shift idle seconds for slot 23
+HMPS_DS_Downtime[23],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[23],Long,true,Day-shift downtime seconds for slot 23
+HMPS_NS_Downtime[23],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[23],Long,true,Night-shift downtime seconds for slot 23
+HMPS_DS_InfeedPouches[23],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[23],Long,true,Day-shift infeed pouches for slot 23
+HMPS_NS_InfeedPouches[23],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[23],Long,true,Night-shift infeed pouches for slot 23
+HMPS_DS_Cases[24],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[24],Long,true,Day-shift completed cases for slot 24
+HMPS_NS_Cases[24],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[24],Long,true,Night-shift completed cases for slot 24
+HMPS_DS_Runtime[24],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[24],Long,true,Day-shift runtime seconds for slot 24
+HMPS_NS_Runtime[24],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[24],Long,true,Night-shift runtime seconds for slot 24
+HMPS_DS_Idletime[24],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[24],Long,true,Day-shift idle seconds for slot 24
+HMPS_NS_Idletime[24],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[24],Long,true,Night-shift idle seconds for slot 24
+HMPS_DS_Downtime[24],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[24],Long,true,Day-shift downtime seconds for slot 24
+HMPS_NS_Downtime[24],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[24],Long,true,Night-shift downtime seconds for slot 24
+HMPS_DS_InfeedPouches[24],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[24],Long,true,Day-shift infeed pouches for slot 24
+HMPS_NS_InfeedPouches[24],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[24],Long,true,Night-shift infeed pouches for slot 24
+HMPS_DS_Cases[25],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[25],Long,true,Day-shift completed cases for slot 25
+HMPS_NS_Cases[25],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[25],Long,true,Night-shift completed cases for slot 25
+HMPS_DS_Runtime[25],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[25],Long,true,Day-shift runtime seconds for slot 25
+HMPS_NS_Runtime[25],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[25],Long,true,Night-shift runtime seconds for slot 25
+HMPS_DS_Idletime[25],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[25],Long,true,Day-shift idle seconds for slot 25
+HMPS_NS_Idletime[25],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[25],Long,true,Night-shift idle seconds for slot 25
+HMPS_DS_Downtime[25],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[25],Long,true,Day-shift downtime seconds for slot 25
+HMPS_NS_Downtime[25],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[25],Long,true,Night-shift downtime seconds for slot 25
+HMPS_DS_InfeedPouches[25],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[25],Long,true,Day-shift infeed pouches for slot 25
+HMPS_NS_InfeedPouches[25],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[25],Long,true,Night-shift infeed pouches for slot 25
+HMPS_DS_Cases[26],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[26],Long,true,Day-shift completed cases for slot 26
+HMPS_NS_Cases[26],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[26],Long,true,Night-shift completed cases for slot 26
+HMPS_DS_Runtime[26],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[26],Long,true,Day-shift runtime seconds for slot 26
+HMPS_NS_Runtime[26],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[26],Long,true,Night-shift runtime seconds for slot 26
+HMPS_DS_Idletime[26],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[26],Long,true,Day-shift idle seconds for slot 26
+HMPS_NS_Idletime[26],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[26],Long,true,Night-shift idle seconds for slot 26
+HMPS_DS_Downtime[26],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[26],Long,true,Day-shift downtime seconds for slot 26
+HMPS_NS_Downtime[26],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[26],Long,true,Night-shift downtime seconds for slot 26
+HMPS_DS_InfeedPouches[26],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[26],Long,true,Day-shift infeed pouches for slot 26
+HMPS_NS_InfeedPouches[26],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[26],Long,true,Night-shift infeed pouches for slot 26
+HMPS_DS_Cases[27],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[27],Long,true,Day-shift completed cases for slot 27
+HMPS_NS_Cases[27],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[27],Long,true,Night-shift completed cases for slot 27
+HMPS_DS_Runtime[27],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[27],Long,true,Day-shift runtime seconds for slot 27
+HMPS_NS_Runtime[27],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[27],Long,true,Night-shift runtime seconds for slot 27
+HMPS_DS_Idletime[27],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[27],Long,true,Day-shift idle seconds for slot 27
+HMPS_NS_Idletime[27],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[27],Long,true,Night-shift idle seconds for slot 27
+HMPS_DS_Downtime[27],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[27],Long,true,Day-shift downtime seconds for slot 27
+HMPS_NS_Downtime[27],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[27],Long,true,Night-shift downtime seconds for slot 27
+HMPS_DS_InfeedPouches[27],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[27],Long,true,Day-shift infeed pouches for slot 27
+HMPS_NS_InfeedPouches[27],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[27],Long,true,Night-shift infeed pouches for slot 27
+HMPS_DS_Cases[28],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[28],Long,true,Day-shift completed cases for slot 28
+HMPS_NS_Cases[28],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[28],Long,true,Night-shift completed cases for slot 28
+HMPS_DS_Runtime[28],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[28],Long,true,Day-shift runtime seconds for slot 28
+HMPS_NS_Runtime[28],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[28],Long,true,Night-shift runtime seconds for slot 28
+HMPS_DS_Idletime[28],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[28],Long,true,Day-shift idle seconds for slot 28
+HMPS_NS_Idletime[28],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[28],Long,true,Night-shift idle seconds for slot 28
+HMPS_DS_Downtime[28],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[28],Long,true,Day-shift downtime seconds for slot 28
+HMPS_NS_Downtime[28],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[28],Long,true,Night-shift downtime seconds for slot 28
+HMPS_DS_InfeedPouches[28],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[28],Long,true,Day-shift infeed pouches for slot 28
+HMPS_NS_InfeedPouches[28],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[28],Long,true,Night-shift infeed pouches for slot 28
+HMPS_DS_Cases[29],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[29],Long,true,Day-shift completed cases for slot 29
+HMPS_NS_Cases[29],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[29],Long,true,Night-shift completed cases for slot 29
+HMPS_DS_Runtime[29],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[29],Long,true,Day-shift runtime seconds for slot 29
+HMPS_NS_Runtime[29],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[29],Long,true,Night-shift runtime seconds for slot 29
+HMPS_DS_Idletime[29],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[29],Long,true,Day-shift idle seconds for slot 29
+HMPS_NS_Idletime[29],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[29],Long,true,Night-shift idle seconds for slot 29
+HMPS_DS_Downtime[29],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[29],Long,true,Day-shift downtime seconds for slot 29
+HMPS_NS_Downtime[29],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[29],Long,true,Night-shift downtime seconds for slot 29
+HMPS_DS_InfeedPouches[29],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[29],Long,true,Day-shift infeed pouches for slot 29
+HMPS_NS_InfeedPouches[29],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[29],Long,true,Night-shift infeed pouches for slot 29
+HMPS_DS_Cases[30],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[30],Long,true,Day-shift completed cases for slot 30
+HMPS_NS_Cases[30],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[30],Long,true,Night-shift completed cases for slot 30
+HMPS_DS_Runtime[30],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[30],Long,true,Day-shift runtime seconds for slot 30
+HMPS_NS_Runtime[30],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[30],Long,true,Night-shift runtime seconds for slot 30
+HMPS_DS_Idletime[30],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[30],Long,true,Day-shift idle seconds for slot 30
+HMPS_NS_Idletime[30],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[30],Long,true,Night-shift idle seconds for slot 30
+HMPS_DS_Downtime[30],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[30],Long,true,Day-shift downtime seconds for slot 30
+HMPS_NS_Downtime[30],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[30],Long,true,Night-shift downtime seconds for slot 30
+HMPS_DS_InfeedPouches[30],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[30],Long,true,Day-shift infeed pouches for slot 30
+HMPS_NS_InfeedPouches[30],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[30],Long,true,Night-shift infeed pouches for slot 30
+HMPS_DS_Cases[31],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Cases[31],Long,true,Day-shift completed cases for slot 31
+HMPS_NS_Cases[31],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Cases[31],Long,true,Night-shift completed cases for slot 31
+HMPS_DS_Runtime[31],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Runtime[31],Long,true,Day-shift runtime seconds for slot 31
+HMPS_NS_Runtime[31],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Runtime[31],Long,true,Night-shift runtime seconds for slot 31
+HMPS_DS_Idletime[31],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Idletime[31],Long,true,Day-shift idle seconds for slot 31
+HMPS_NS_Idletime[31],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Idletime[31],Long,true,Night-shift idle seconds for slot 31
+HMPS_DS_Downtime[31],ns=2;s=HMPS.HMPS.Global.HMPS_DS_Downtime[31],Long,true,Day-shift downtime seconds for slot 31
+HMPS_NS_Downtime[31],ns=2;s=HMPS.HMPS.Global.HMPS_NS_Downtime[31],Long,true,Night-shift downtime seconds for slot 31
+HMPS_DS_InfeedPouches[31],ns=2;s=HMPS.HMPS.Global.HMPS_DS_InfeedPouches[31],Long,true,Day-shift infeed pouches for slot 31
+HMPS_NS_InfeedPouches[31],ns=2;s=HMPS.HMPS.Global.HMPS_NS_InfeedPouches[31],Long,true,Night-shift infeed pouches for slot 31

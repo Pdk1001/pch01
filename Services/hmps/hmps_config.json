@@ -1,0 +1,18 @@
+{
+  "nats_url": "nats://10.109.10.8:4222",
+  "nats_topic": "plc.HMPS",
+  "database_driver": "postgres",
+  "database_dsn": "host=localhost port=5432 user=hmps password=hmps_secure_2026 dbname=hmps_production sslmode=disable",
+  "database_path": "./data/hmps_downtime.db",
+  "api_port": 8085,
+  "api_host": "localhost",
+  "min_stoppage_duration": 30,
+  "hmi_threshold_duration": 600,
+  "acknowledgment_timeout": 5,
+  "tag_flutter_window": 10,
+  "report_generation_time": "07:05",
+  "monitored_tags": [],
+  "downtime_mode": "hmps_auto_reason",
+  "machine_id": "HMPS",
+  "hmps_fault_config": "./HMPS_category_mapping.csv"
+}
