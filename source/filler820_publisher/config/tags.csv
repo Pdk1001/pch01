@@ -1,0 +1,41 @@
+tag_name,node_id,data_type,enabled,description
+# ─── SEQ PackML state booleans ───────────────────────────────────────────────
+SEQ_RUN,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_RUN,Boolean,true,Machine running - authoritative run state (PackML Execute)
+SEQ_STOPPED,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_STOPPED,Boolean,true,Machine in Stopped state
+SEQ_HELD,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_HELD,Boolean,true,Machine held/paused
+SEQ_HOLDING,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_HOLDING,Boolean,true,Machine transitioning to Held
+SEQ_READY,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_READY,Boolean,true,Machine in Ready/Idle state
+SEQ_STOPPING,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_STOPPING,Boolean,true,Machine transitioning to Stopped
+SEQ_ABORTING,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_ABORTING,Boolean,true,Machine aborting
+SEQ_ABORTED,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_ABRTD,Boolean,true,Machine in Aborted state
+SEQ_RESTARTING,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_RESTARTING,Boolean,true,Machine restarting from Held
+SEQ_FLT_GEN,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.FLT_GEN,Boolean,true,General fault active
+SEQ_ESTOP,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.EStop,Boolean,true,E-stop active
+SEQ_INTERLOCK,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.Interlock,Boolean,true,Interlock preventing run
+SEQ_ALARM,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.Alarm,Boolean,true,Alarm active
+# ─── SEQ numeric state ────────────────────────────────────────────────────────
+SEQ_ST_CODE,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.ST_Code,Short,true,PackML numeric state code
+SEQ_STATUS,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.STATUS,Long,true,Full sequencer status word (bitmask)
+SEQ_STEP,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.STEP,Short,true,Current sequencer step number
+SEQ_FAULT_CODE,ns=2;s=Filler_820.Device1.Global.SEQ_Filler820.FAULT_Code,Short,true,Sequencer fault code
+# ─── Equipment Module state ───────────────────────────────────────────────────
+EM_STATUS,ns=2;s=Filler_820.Device1.Global.F820_EM.STATUS,Long,true,EM AOI status word
+EM_ST_CODE,ns=2;s=Filler_820.Device1.Global.F820_EM.ST_CODE,Short,true,EM state code
+EM_ST_FLT,ns=2;s=Filler_820.Device1.Global.F820_EM.ST_FLT,Boolean,true,EM fault state
+EM_ST_HELD,ns=2;s=Filler_820.Device1.Global.F820_EM.ST_HELD,Boolean,true,EM held state
+EM_STEP,ns=2;s=Filler_820.Device1.Global.F820_EM.STEP,Short,true,EM current step
+EM_FAULT_CODE,ns=2;s=Filler_820.Device1.Global.F820_EM.FAULT_Code,Short,true,EM fault code
+EM_AUTOMAN,ns=2;s=Filler_820.Device1.Global.F820_EM.AutoMan,Boolean,true,EM auto(true)/manual(false) mode
+# ─── Running state / downtime signals ────────────────────────────────────────
+CAN_STOP,ns=2;s=Filler_820.Device1.Global.CAN_STOP,Boolean,true,Machine stopped signal - candidate downtime trigger
+BUILD_BACK_EN,ns=2;s=Filler_820.Device1.Global.BUILD_BACK.EN,Boolean,true,Build-back timer enabled - machine paused for downstream accumulation
+BUILD_BACK_ACC,ns=2;s=Filler_820.Device1.Global.BUILD_BACK.ACC,Long,true,Build-back accumulated time in ms
+BUILD_BACK_DN,ns=2;s=Filler_820.Device1.Global.BUILD_BACK.DN,Boolean,true,Build-back timer done (reached preset)
+# ─── Can counters ─────────────────────────────────────────────────────────────
+CAN_PRODUCTION_COUNT,ns=2;s=Filler_820.Device1.Global.Empty_Can_Production_Counter,Long,true,Production can counter (may reset on shift or daily)
+CAN_TOTAL_COUNT,ns=2;s=Filler_820.Device1.Global.Empty_Can_Total_Counter,Long,true,Accumulated total can counter (lifetime)
+INFEED_CAN_COUNT,ns=2;s=Filler_820.Device1.Global.InfeedCanCount,Long,true,Cans present at infeed
+CANS_PER_MIN,ns=2;s=Filler_820.Device1.Global.CanPerMin,Long,true,Live cans-per-minute rate
+# ─── Recipe ───────────────────────────────────────────────────────────────────
+RECIPE_TYPE_ID,ns=2;s=Filler_820.Device1.Global.CURRENT_RECIPE.TypeID,Short,true,Active recipe type ID
+RECIPE_NAME,ns=2;s=Filler_820.Device1.Global.CURRENT_RECIPE.Name.DATA,String,false,Active recipe name string (disabled - verify string array handling first)
