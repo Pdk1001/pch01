@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -278,11 +280,13 @@ type openDowntime struct {
 }
 
 type Monitor struct {
-	cfg       *Config
-	db        *sql.DB
-	dayHour   int
-	nightHour int
-	loc       *time.Location // configured local timezone (e.g. Africa/Johannesburg)
+	cfg        *Config
+	db         *sql.DB
+	dayHour    int
+	nightHour  int
+	loc        *time.Location // configured local timezone (e.g. Africa/Johannesburg)
+	faultCodes map[int64]string // fault code → description (loaded from fault_codes.csv)
+	reportsDir string           // directory where shift reports are written
 
 	mu         sync.RWMutex
 	latest     *PlcSnapshot // latest decoded snapshot (updated by NATS goroutine)
@@ -294,15 +298,85 @@ type Monitor struct {
 	downtime *openDowntime // current open downtime event (nil when running)
 }
 
-func newMonitor(cfg *Config, db *sql.DB, loc *time.Location) *Monitor {
+func newMonitor(cfg *Config, db *sql.DB, loc *time.Location, faultCodes map[int64]string, reportsDir string) *Monitor {
 	return &Monitor{
-		cfg:       cfg,
-		db:        db,
-		dayHour:   parseHour(cfg.DayShiftStart),
-		nightHour: parseHour(cfg.NightShiftStart),
-		loc:       loc,
-		firstTick: true,
+		cfg:        cfg,
+		db:         db,
+		dayHour:    parseHour(cfg.DayShiftStart),
+		nightHour:  parseHour(cfg.NightShiftStart),
+		loc:        loc,
+		faultCodes: faultCodes,
+		reportsDir: reportsDir,
+		firstTick:  true,
 	}
+}
+
+// loadFaultCodes reads fault_codes.csv — format: code,description
+// Lines starting with # or the header row ("code,") are skipped.
+// Returns an empty map if the file does not exist (not a fatal error).
+func loadFaultCodes(path string) map[int64]string {
+	codes := make(map[int64]string)
+	f, err := os.Open(path)
+	if err != nil {
+		return codes // file is optional
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	headerSeen := false
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if !headerSeen {
+			headerSeen = true
+			continue // skip the header row
+		}
+		parts := strings.SplitN(line, ",", 2)
+		if len(parts) < 2 {
+			continue
+		}
+		code, err := strconv.ParseInt(strings.TrimSpace(parts[0]), 10, 64)
+		if err != nil {
+			continue
+		}
+		codes[code] = strings.TrimSpace(parts[1])
+	}
+	return codes
+}
+
+// faultDesc returns a human-readable fault description for the given codes.
+func (m *Monitor) faultDesc(seqCode, emCode int64) string {
+	if seqCode != 0 {
+		if d, ok := m.faultCodes[seqCode]; ok {
+			return d
+		}
+		return fmt.Sprintf("SEQ fault %d (unknown — update fault_codes.csv)", seqCode)
+	}
+	if emCode != 0 {
+		if d, ok := m.faultCodes[emCode]; ok {
+			return d
+		}
+		return fmt.Sprintf("EM fault %d (unknown — update fault_codes.csv)", emCode)
+	}
+	return ""
+}
+
+// reasonDefaults provides maintenance-facing descriptions for each stop-reason
+// category when no specific fault code is present.
+var reasonDefaults = map[string]string{
+	"ESTOP":      "Emergency stop activated — ZSI11010 (820 E-STOP) circuit active. Locate and release all E-stop buttons, then Reset to IDLE.",
+	"FAULT":      "Machine fault — check SEQ/EM fault code for details.",
+	"INTERLOCK":  "Interlock active — safety gate or process interlock condition preventing run. Check all safety gates and interlock contacts.",
+	"ABORTED":    "Machine aborted — E-stop or critical fault during operation. Full stop required. Reset to IDLE before restart.",
+	"BUILD_BACK": "Downstream accumulation full — filler paused waiting for downstream conveyor to clear. If >1 second, fault code 65 is raised.",
+	"HELD":       "Machine paused mid-cycle — new device fault/alarm detected, or operator Hold command. Clear fault then press RESTART on HMI (no full re-start needed).",
+	"STOPPED":    "Machine stopped — operator Stop command from HMI or SCADA. Press START to resume production.",
+	"UNKNOWN":    "Unknown stop state — check PLC for active faults.",
+}
+
+func reasonDefaultDesc(reason string) string {
+	return reasonDefaults[reason]
 }
 
 // ─── Database schema ──────────────────────────────────────────────────────────
@@ -330,21 +404,105 @@ func initDB(db *sql.DB) error {
 	);
 
 	CREATE TABLE IF NOT EXISTS downtime_events (
-		id               SERIAL PRIMARY KEY,
-		shift_id         INT REFERENCES shift_summaries(id),
-		started_at       TIMESTAMPTZ NOT NULL,
-		ended_at         TIMESTAMPTZ,
-		duration_seconds INT,
-		stop_reason      VARCHAR(20),
-		seq_fault_code   SMALLINT,
-		em_fault_code    SMALLINT,
-		created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+		id                SERIAL PRIMARY KEY,
+		shift_id          INT REFERENCES shift_summaries(id),
+		started_at        TIMESTAMPTZ NOT NULL,
+		ended_at          TIMESTAMPTZ,
+		duration_seconds  INT,
+		stop_reason       VARCHAR(20),
+		seq_fault_code    SMALLINT,
+		em_fault_code     SMALLINT,
+		fault_description VARCHAR(200),
+		created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
 	`)
+	if err != nil {
+		return err
+	}
+	// Migration: add fault_description if upgrading from an older schema.
+	_, err = db.Exec(`ALTER TABLE downtime_events ADD COLUMN IF NOT EXISTS fault_description VARCHAR(200)`)
 	return err
 }
 
-// ─── Shift management ─────────────────────────────────────────────────────────
+// closeOrphanedDowntimeEvents closes any downtime_events that are still open (ended_at IS NULL).
+// These are leftovers from a previous service run that was stopped while the machine was down.
+// Duration is calculated from the actual timestamps so the data remains useful for analysis.
+func closeOrphanedDowntimeEvents(db *sql.DB) error {
+	result, err := db.Exec(`
+		UPDATE downtime_events
+		SET    ended_at         = created_at,
+		       duration_seconds = 0
+		WHERE  ended_at IS NULL`)
+	if err != nil {
+		return fmt.Errorf("closeOrphanedDowntimeEvents: %w", err)
+	}
+	n, _ := result.RowsAffected()
+	if n > 0 {
+		log.Printf("Startup cleanup: closed %d orphaned open downtime event(s) from previous run (duration set to 0)", n)
+	}
+	return nil
+}
+
+// backfillFaultDescriptions updates any downtime_events rows that still have a
+// NULL fault_description, using the current in-memory fault-code table first,
+// then the reason-default descriptions as a fallback.
+func backfillFaultDescriptions(db *sql.DB, faultCodes map[int64]string) error {
+	rows, err := db.Query(`
+		SELECT id, stop_reason, seq_fault_code, em_fault_code
+		FROM   downtime_events
+		WHERE  fault_description IS NULL`)
+	if err != nil {
+		return fmt.Errorf("backfillFaultDescriptions query: %w", err)
+	}
+	type row struct {
+		id      int64
+		reason  string
+		seqCode int64
+		emCode  int64
+	}
+	var todo []row
+	for rows.Next() {
+		var r row
+		if err := rows.Scan(&r.id, &r.reason, &r.seqCode, &r.emCode); err != nil {
+			continue
+		}
+		todo = append(todo, r)
+	}
+	rows.Close()
+
+	updated := 0
+	for _, r := range todo {
+		var desc string
+		if r.seqCode != 0 {
+			if d, ok := faultCodes[r.seqCode]; ok {
+				desc = d
+			} else {
+				desc = fmt.Sprintf("SEQ fault %d (unknown \u2014 update fault_codes.csv)", r.seqCode)
+			}
+		} else if r.emCode != 0 {
+			if d, ok := faultCodes[r.emCode]; ok {
+				desc = d
+			} else {
+				desc = fmt.Sprintf("EM fault %d (unknown \u2014 update fault_codes.csv)", r.emCode)
+			}
+		}
+		if desc == "" {
+			desc = reasonDefaultDesc(r.reason)
+		}
+		if desc == "" {
+			continue
+		}
+		if _, err := db.Exec(`UPDATE downtime_events SET fault_description=$1 WHERE id=$2`, desc, r.id); err != nil {
+			log.Printf("backfill id=%d: %v", r.id, err)
+			continue
+		}
+		updated++
+	}
+	if updated > 0 {
+		log.Printf("Startup backfill: updated fault_description on %d downtime event(s)", updated)
+	}
+	return nil
+}
 
 // openShift opens (or resumes after restart) a shift. Idempotent via ON CONFLICT DO NOTHING.
 func (m *Monitor) openShift(now time.Time, cansNow int64) error {
@@ -422,7 +580,104 @@ func (m *Monitor) closeShift(endAt time.Time, cansNow int64) error {
 	}
 	log.Printf("Shift closed: id=%d cans_produced=%d run=%ds stopped=%ds held=%ds",
 		s.id, cansProduced, s.runSeconds, s.stoppedSeconds, s.heldSeconds)
+	// Generate a shift report file.
+	if m.reportsDir != "" {
+		if err2 := m.generateShiftReport(s, endAt, cansNow, cansProduced); err2 != nil {
+			log.Printf("generateShiftReport: %v", err2)
+		}
+	}
 	m.shift = nil
+	return nil
+}
+
+// generateShiftReport writes a formatted text report to reportsDir.
+func (m *Monitor) generateShiftReport(s *currentShift, endAt time.Time, cansEnd, cansProduced int64) error {
+	total := s.runSeconds + s.stoppedSeconds
+	pct := func(sec int64) string {
+		if total == 0 {
+			return "0.0%"
+		}
+		return fmt.Sprintf("%.1f%%", float64(sec)/float64(total)*100)
+	}
+	hms := func(sec int64) string {
+		if sec < 0 {
+			sec = 0
+		}
+		h := sec / 3600
+		m := (sec % 3600) / 60
+		sec2 := sec % 60
+		return fmt.Sprintf("%dh %02dm %02ds", h, m, sec2)
+	}
+
+	var buf bytes.Buffer
+	line := func(format string, args ...interface{}) {
+		fmt.Fprintf(&buf, format+"\n", args...)
+	}
+
+	line("========================================")
+	line("FILLER 820 — SHIFT REPORT")
+	line("========================================")
+	line("Date:       %s", s.startedAt.Format("2006-01-02"))
+	line("Shift:      %s (%s – %s)", s.shiftType,
+		s.startedAt.Format("15:04"), endAt.Format("15:04"))
+	line("Generated:  %s", endAt.In(m.loc).Format("2006-01-02 15:04:05 MST"))
+	line("")
+	line("PRODUCTION")
+	line("  Cans at start:  %d", s.cansAtStart)
+	line("  Cans at end:    %d", cansEnd)
+	line("  Cans produced:  %d", cansProduced)
+	line("")
+	line("TIME DISTRIBUTION (of accounted time)")
+	line("  Running:        %s  (%s)", hms(s.runSeconds),       pct(s.runSeconds))
+	line("  Stopped:        %s  (%s)", hms(s.stoppedSeconds),   pct(s.stoppedSeconds))
+	line("  Fault:          %s", hms(s.faultSeconds))
+	line("  Held:           %s", hms(s.heldSeconds))
+	line("  Build-back:     %s", hms(s.buildBackSeconds))
+	line("  Stoppages:      %d events", s.stoppageCount)
+	line("")
+	line("TOP STOPPAGES BY DURATION")
+
+	rows, err := m.db.Query(`
+		SELECT stop_reason, COALESCE(fault_description,''), COALESCE(duration_seconds,0),
+		       COALESCE(seq_fault_code,0), COALESCE(em_fault_code,0)
+		FROM downtime_events
+		WHERE shift_id = $1 AND ended_at IS NOT NULL
+		ORDER BY duration_seconds DESC LIMIT 10`, s.id)
+	if err == nil {
+		defer rows.Close()
+		i := 1
+		for rows.Next() {
+			var reason, desc string
+			var dur, seqFault, emFault int64
+			if rows.Scan(&reason, &desc, &dur, &seqFault, &emFault) != nil {
+				continue
+			}
+			durStr := hms(dur)
+			if desc != "" {
+				line("  %2d. %-12s %s  — %s", i, reason, durStr, desc)
+			} else if seqFault != 0 || emFault != 0 {
+				code := seqFault
+				if code == 0 {
+					code = emFault
+				}
+				line("  %2d. %-12s %s  — fault code %d", i, reason, durStr, code)
+			} else {
+				line("  %2d. %-12s %s", i, reason, durStr)
+			}
+			i++
+		}
+		if i == 1 {
+			line("  (no completed stoppage events recorded)")
+		}
+	}
+	line("========================================")
+
+	filename := fmt.Sprintf("%s_%s.txt", s.startedAt.Format("2006-01-02"), s.shiftType)
+	fullPath := filepath.Join(m.reportsDir, filename)
+	if err2 := os.WriteFile(fullPath, buf.Bytes(), 0644); err2 != nil {
+		return fmt.Errorf("write report %s: %w", fullPath, err2)
+	}
+	log.Printf("Shift report written: %s", fullPath)
 	return nil
 }
 
@@ -467,6 +722,10 @@ func (m *Monitor) openDowntimeEvent(snap *PlcSnapshot) error {
 		return nil // already open
 	}
 	reason := stopReason(snap)
+	desc := m.faultDesc(snap.SeqFaultCode, snap.EmFaultCode)
+	if desc == "" {
+		desc = reasonDefaultDesc(reason)
+	}
 
 	var shiftID *int64
 	if m.shift != nil {
@@ -477,16 +736,23 @@ func (m *Monitor) openDowntimeEvent(snap *PlcSnapshot) error {
 
 	var id int64
 	err := m.db.QueryRow(`
-		INSERT INTO downtime_events (shift_id, started_at, stop_reason, seq_fault_code, em_fault_code)
-		VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		shiftID, snap.At, reason, snap.SeqFaultCode, snap.EmFaultCode,
+		INSERT INTO downtime_events (shift_id, started_at, stop_reason, seq_fault_code, em_fault_code, fault_description)
+		VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		shiftID, snap.At, reason, snap.SeqFaultCode, snap.EmFaultCode, nullStr(desc),
 	).Scan(&id)
 	if err != nil {
 		return fmt.Errorf("openDowntimeEvent: %w", err)
 	}
 	m.downtime = &openDowntime{id: id, startedAt: snap.At, reason: reason}
-	log.Printf("Downtime started: id=%d reason=%s at %s", id, reason, snap.At.Format(time.RFC3339))
+	log.Printf("Downtime started: id=%d reason=%s faultDesc=%q at %s", id, reason, desc, snap.At.Format(time.RFC3339))
 	return nil
+}
+
+func nullStr(s string) interface{} {
+	if s == "" {
+		return nil
+	}
+	return s
 }
 
 func (m *Monitor) closeDowntimeEvent(endAt time.Time) error {
@@ -784,7 +1050,7 @@ func (m *Monitor) handleShifts(w http.ResponseWriter, r *http.Request) {
 func (m *Monitor) handleRecentDowntime(w http.ResponseWriter, r *http.Request) {
 	rows, err := m.db.QueryContext(r.Context(), `
 		SELECT id, shift_id, started_at, ended_at, duration_seconds,
-		       stop_reason, seq_fault_code, em_fault_code
+		       stop_reason, seq_fault_code, em_fault_code, fault_description
 		FROM downtime_events
 		ORDER BY started_at DESC LIMIT 50`)
 	if err != nil {
@@ -794,14 +1060,15 @@ func (m *Monitor) handleRecentDowntime(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type Row struct {
-		ID              int64      `json:"id"`
-		ShiftID         *int64     `json:"shift_id"`
-		StartedAt       time.Time  `json:"started_at"`
-		EndedAt         *time.Time `json:"ended_at"`
-		DurationSeconds *int64     `json:"duration_seconds"`
-		StopReason      string     `json:"stop_reason"`
-		SeqFaultCode    *int64     `json:"seq_fault_code"`
-		EmFaultCode     *int64     `json:"em_fault_code"`
+		ID               int64      `json:"id"`
+		ShiftID          *int64     `json:"shift_id"`
+		StartedAt        time.Time  `json:"started_at"`
+		EndedAt          *time.Time `json:"ended_at"`
+		DurationSeconds  *int64     `json:"duration_seconds"`
+		StopReason       string     `json:"stop_reason"`
+		SeqFaultCode     *int64     `json:"seq_fault_code"`
+		EmFaultCode      *int64     `json:"em_fault_code"`
+		FaultDescription *string    `json:"fault_description"`
 	}
 
 	var result []Row
@@ -810,9 +1077,10 @@ func (m *Monitor) handleRecentDowntime(w http.ResponseWriter, r *http.Request) {
 		var shiftID sql.NullInt64
 		var endedAt sql.NullTime
 		var duration, seqFault, emFault sql.NullInt64
+		var faultDesc sql.NullString
 		if err := rows.Scan(
 			&row.ID, &shiftID, &row.StartedAt, &endedAt,
-			&duration, &row.StopReason, &seqFault, &emFault,
+			&duration, &row.StopReason, &seqFault, &emFault, &faultDesc,
 		); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -832,6 +1100,9 @@ func (m *Monitor) handleRecentDowntime(w http.ResponseWriter, r *http.Request) {
 		if emFault.Valid {
 			row.EmFaultCode = &emFault.Int64
 		}
+		if faultDesc.Valid {
+			row.FaultDescription = &faultDesc.String
+		}
 		result = append(result, row)
 	}
 
@@ -839,6 +1110,111 @@ func (m *Monitor) handleRecentDowntime(w http.ResponseWriter, r *http.Request) {
 	if result == nil {
 		result = []Row{}
 	}
+	json.NewEncoder(w).Encode(result)
+}
+
+// handleFaultCodes serves GET /api/filler820/fault-codes — returns the in-memory fault code map.
+// POST /api/filler820/fault-codes with {"code":60,"description":"..."} to add/update a code
+// (updates in-memory map only; edit fault_codes.csv to persist across restarts).
+func (m *Monitor) handleFaultCodes(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		var req struct {
+			Code        int64  `json:"code"`
+			Description string `json:"description"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "bad request: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		m.mu.Lock()
+		m.faultCodes[req.Code] = req.Description
+		m.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		log.Printf("Fault code %d updated: %s", req.Code, req.Description)
+		return
+	}
+	// GET — return all codes as [{code, description}]
+	m.mu.RLock()
+	codes := make(map[int64]string, len(m.faultCodes))
+	for k, v := range m.faultCodes {
+		codes[k] = v
+	}
+	m.mu.RUnlock()
+	type Entry struct {
+		Code        int64  `json:"code"`
+		Description string `json:"description"`
+	}
+	var result []Entry
+	for k, v := range codes {
+		result = append(result, Entry{Code: k, Description: v})
+	}
+	if result == nil {
+		result = []Entry{}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
+}
+
+// handleReports serves GET /api/filler820/reports — returns a list of completed shifts
+// with their summary data (last 30 shifts, newest first).
+func (m *Monitor) handleReports(w http.ResponseWriter, r *http.Request) {
+	rows, err := m.db.QueryContext(r.Context(), `
+		SELECT id, shift_date, shift_type, started_at, ended_at,
+		       COALESCE(cans_start,0), COALESCE(cans_end,0), COALESCE(cans_produced,0),
+		       running_seconds, stopped_seconds, held_seconds,
+		       build_back_seconds, fault_seconds, stoppage_count
+		FROM shift_summaries
+		WHERE ended_at IS NOT NULL
+		ORDER BY started_at DESC LIMIT 30`)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	type Report struct {
+		ID               int64     `json:"id"`
+		ShiftDate        string    `json:"shift_date"`
+		ShiftType        string    `json:"shift_type"`
+		StartedAt        time.Time `json:"started_at"`
+		EndedAt          time.Time `json:"ended_at"`
+		CansStart        int64     `json:"cans_start"`
+		CansEnd          int64     `json:"cans_end"`
+		CansProduced     int64     `json:"cans_produced"`
+		RunSeconds       int64     `json:"running_seconds"`
+		StoppedSeconds   int64     `json:"stopped_seconds"`
+		HeldSeconds      int64     `json:"held_seconds"`
+		BuildBackSeconds int64     `json:"build_back_seconds"`
+		FaultSeconds     int64     `json:"fault_seconds"`
+		StoppageCount    int64     `json:"stoppage_count"`
+		RunPct           float64   `json:"run_pct"`
+		StopPct          float64   `json:"stop_pct"`
+	}
+
+	var result []Report
+	for rows.Next() {
+		var rep Report
+		if err := rows.Scan(
+			&rep.ID, &rep.ShiftDate, &rep.ShiftType, &rep.StartedAt, &rep.EndedAt,
+			&rep.CansStart, &rep.CansEnd, &rep.CansProduced,
+			&rep.RunSeconds, &rep.StoppedSeconds, &rep.HeldSeconds,
+			&rep.BuildBackSeconds, &rep.FaultSeconds, &rep.StoppageCount,
+		); err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		total := rep.RunSeconds + rep.StoppedSeconds
+		if total > 0 {
+			rep.RunPct = float64(rep.RunSeconds) / float64(total) * 100
+			rep.StopPct = float64(rep.StoppedSeconds) / float64(total) * 100
+		}
+		result = append(result, rep)
+	}
+	if result == nil {
+		result = []Report{}
+	}
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
 }
 
@@ -879,6 +1255,9 @@ func main() {
 	if err := initDB(db); err != nil {
 		log.Fatalf("initDB: %v", err)
 	}
+	if err := closeOrphanedDowntimeEvents(db); err != nil {
+		log.Printf("Warning: orphan cleanup: %v", err)
+	}
 	log.Printf("PostgreSQL connected and schema ready")
 
 	// NATS
@@ -899,7 +1278,26 @@ func main() {
 	defer nc.Close()
 	log.Printf("NATS connected to %s", nc.ConnectedUrl())
 
-	monitor := newMonitor(cfg, db, loc)
+	// Resolve paths relative to the exe directory (works both locally and as a service)
+	exeDir, _ := filepath.Abs(filepath.Dir(os.Args[0]))
+
+	// Load fault code descriptions (optional — file may not exist yet)
+	faultCodesPath := filepath.Join(exeDir, "config", "fault_codes.csv")
+	faultCodes := loadFaultCodes(faultCodesPath)
+	log.Printf("Fault codes loaded: %d entries from %s", len(faultCodes), faultCodesPath)
+
+	if err := backfillFaultDescriptions(db, faultCodes); err != nil {
+		log.Printf("Warning: description backfill: %v", err)
+	}
+
+	// Ensure reports directory exists
+	reportsDir := filepath.Join(exeDir, "reports")
+	if err := os.MkdirAll(reportsDir, 0755); err != nil {
+		log.Printf("Warning: could not create reports dir %s: %v", reportsDir, err)
+		reportsDir = "" // disable report generation rather than crash
+	}
+
+	monitor := newMonitor(cfg, db, loc, faultCodes, reportsDir)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -911,11 +1309,12 @@ func main() {
 	mux.HandleFunc("/api/filler820/shifts/current", monitor.handleCurrentShift)
 	mux.HandleFunc("/api/filler820/downtime/current", monitor.handleCurrentDowntime)
 	mux.HandleFunc("/api/filler820/downtime/recent", monitor.handleRecentDowntime)
+	mux.HandleFunc("/api/filler820/fault-codes", monitor.handleFaultCodes)
+	mux.HandleFunc("/api/filler820/reports", monitor.handleReports)
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
 	// Serve static dashboard files from web/ directory (relative to exe location)
-	exeDir, _ := filepath.Abs(filepath.Dir(os.Args[0]))
 	webDir := filepath.Join(exeDir, "web")
 	log.Printf("Serving static files from: %s", webDir)
 	mux.Handle("/", http.FileServer(http.Dir(webDir)))

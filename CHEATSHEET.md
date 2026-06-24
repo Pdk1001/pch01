@@ -1,0 +1,408 @@
+# PCH01 Production System — Cheat Sheet
+> **Last updated:** 2026-06-24 (rev 2)  
+> NATS and PostgreSQL are on the server at `10.109.10.8`. All services below connect to them remotely.
+
+---
+
+## Quick Reference
+
+| Service | Exe location (local) | Port | NATS topic |
+|---|---|---|---|
+| Filler820 Publisher | `source\filler820_publisher\filler820_publisher.exe` | — | `plc.Filler820` (publish) |
+| Filler820 Monitor | `source\filler820_monitor\filler820_monitor.exe` | **8086** | `plc.Filler820` (subscribe) |
+| HMPS Publisher | `Services\hmps\hmps_publisher.exe` | — | `plc.HMPS` (publish) |
+| HMPS Downtime Tracker | `Services\hmps\downtime_tracker.exe` | **8083** | `plc.HMPS` (subscribe) |
+
+---
+
+## Running Locally (dev machine)
+
+NATS and PostgreSQL stay on the server (`10.109.10.8`). These commands run the executables directly on your dev machine.
+
+### Filler 820 — OPC UA Publisher
+
+Reads 33 tags from the Filler 820 CompactLogix 5300 via Kepware OPC UA on the server, publishes to NATS every second.
+
+```powershell
+cd "d:\PCH01_Production\source\filler820_publisher"
+.\filler820_publisher.exe
+```
+
+All defaults already point to the server — no flags needed:
+- OPC UA: `opc.tcp://10.109.10.8:49320` (Kepware, channel `Filler_820`)
+- NATS:    `nats://10.109.10.8:4222`
+- Topic:   `plc.Filler820`
+- Tags:    `config/tags.csv` (33 tags)
+
+**Expected output:**
+```
+Filler820 Publisher starting
+OPC UA endpoint : opc.tcp://10.109.10.8:49320
+NATS URL        : nats://10.109.10.8:4222
+Loaded 33 tags (32 enabled)
+Connected. Starting publish loop...
+Publishing plc.Filler820 every 1s
+```
+
+---
+
+### Filler 820 — Monitor + Dashboard
+
+Subscribes to `plc.Filler820`, accumulates shift time, records downtime events in PostgreSQL (`filler820_production` DB on server), generates shift reports, and serves the web dashboard.
+
+```powershell
+cd "d:\PCH01_Production\source\filler820_monitor"
+.\filler820_monitor.exe
+```
+
+Config is read from `config/config.json` (no flags needed). Key settings:
+- NATS:      `nats://10.109.10.8:4222`
+- PostgreSQL: `host=10.109.10.8 port=5432 user=postgres dbname=filler820_production`
+- API port:  `:8086`
+- Shifts:    DAY 07:00–19:00 / NIGHT 19:00–07:00 (Africa/Johannesburg)
+
+**Expected output:**
+```
+Filler820 Monitor starting
+NATS    : nats://10.109.10.8:4222  topic: plc.Filler820
+Postgres: host=10.109.10.8 ... dbname=filler820_production
+API     : :8086
+Shifts  : day=07:00  night=19:00  timezone=Africa/Johannesburg
+Startup cleanup: closed 0 orphaned open downtime event(s) from previous run (duration set to 0)
+PostgreSQL connected and schema ready
+NATS connected to nats://10.109.10.8:4222
+Fault codes loaded: 48 entries from config/fault_codes.csv
+Startup backfill: updated N downtime event(s)
+HTTP API listening on :8086
+Subscribed to NATS topic plc.Filler820
+Shift opened: 2026-06-24 DAY id=1 cansAtStart=...
+```
+
+> **Note:** "Startup cleanup" and "Startup backfill" lines only appear when there is something to fix.
+> - Cleanup: closes any downtime events left open from a previous crash/restart (sets duration = 0).
+> - Backfill: fills in fault descriptions for any historical events that had NULL description.
+
+**Dashboard:** http://localhost:8086  
+**Health:**    http://localhost:8086/health
+
+**Dashboard layout:** Three-tab interface (Stoppages / Shift Reports / Fault Codes).
+Top section: Machine State card (left) + 3 KPI cards (Stoppages, Cans Produced, Shift Elapsed) + Time Distribution card.
+
+**Dashboard backup/revert:** The previous single-card layout is preserved as `web/index_v1.html`.
+To revert:
+```powershell
+Copy-Item "d:\PCH01_Production\source\filler820_monitor\web\index_v1.html" `
+          "d:\PCH01_Production\source\filler820_monitor\web\index.html"
+```
+
+---
+
+### Startup Order (both together)
+
+```powershell
+# Terminal 1 — Publisher
+cd "d:\PCH01_Production\source\filler820_publisher" ; .\filler820_publisher.exe
+
+# Terminal 2 — Monitor (start after publisher is up)
+cd "d:\PCH01_Production\source\filler820_monitor"  ; .\filler820_monitor.exe
+```
+
+---
+
+### HMPS Publisher (if needed)
+
+```powershell
+cd "d:\PCH01_Production\Services\hmps"
+.\hmps_publisher.exe
+```
+
+- OPC UA: `opc.tcp://10.109.10.8:49320` (channel `HMPS`)
+- NATS:   `nats://10.109.10.8:4222`
+- Topic:  `plc.HMPS`
+
+---
+
+### HMPS Downtime Tracker (if needed)
+
+```powershell
+cd "d:\PCH01_Production\Services\hmps"
+.\downtime_tracker_production.exe -config hmps_config.json
+```
+
+- Subscribes to `plc.HMPS`
+- PostgreSQL DB: `hmps_production` on `10.109.10.8`
+- API port: `:8083`
+
+---
+
+## Quick Checks
+
+```powershell
+# Is NATS reachable?
+Test-NetConnection 10.109.10.8 -Port 4222
+
+# Is PostgreSQL reachable?
+Test-NetConnection 10.109.10.8 -Port 5432
+
+# Is Filler 820 dashboard up?
+Invoke-WebRequest http://localhost:8086/health -UseBasicParsing | Select-Object StatusCode, Content
+
+# Does the filler820_production DB exist on the server?
+# Run in pgAdmin or psql: \l
+```
+
+---
+
+## Fault Code Management
+
+Fault descriptions are stored in `source\filler820_monitor\config\fault_codes.csv`.  
+**Current state: 48 entries** — all SEQ codes (60-65), all EM codes (1-40), plus observed codes 41 and 45 as placeholders.
+
+The monitor also has **built-in fallback descriptions** for every stop-reason category (no CSV edit needed):
+
+| Stop Reason | Built-in description |
+|---|---|
+| `HELD` | Machine paused mid-cycle — new device fault/alarm, or operator Hold. Press RESTART once fault cleared. |
+| `BUILD_BACK` | Downstream accumulation full — filler paused waiting for downstream conveyor to clear. |
+| `STOPPED` | Machine stopped — operator Stop command from HMI or SCADA. |
+| `ESTOP` | Emergency stop activated — ZSI11010 (820 E-STOP) circuit active. Release all E-stops then Reset. |
+| `INTERLOCK` | Interlock active — safety gate or process interlock preventing run. |
+| `ABORTED` | Machine aborted — critical fault during operation. Reset to IDLE before restart. |
+
+**CSV format:**
+```
+# Lines starting with # are comments
+code,description
+60,E-Stop activated — ZSI11010 (820 E-STOP) circuit is ON.
+61,VFD fault — MOT11018 (infeed/main drive VFD) FLT_Gen active. Check VFD display.
+```
+
+**To add/update a code without restarting the service (in-memory only):**
+```powershell
+Invoke-WebRequest http://localhost:8086/api/filler820/fault-codes `
+  -Method POST `
+  -Body '{"code":41,"description":"Infeed jam — check can gate at position 3"}' `
+  -ContentType 'application/json' | Select-Object Content
+```
+
+> Edit the CSV **and** restart the service to persist permanently.
+> On restart, the monitor automatically **backfills** any historical downtime events that still have a NULL description using the updated CSV + built-in fallbacks.
+
+**To view all current codes:**
+```powershell
+Invoke-WebRequest http://localhost:8086/api/filler820/fault-codes | Select-Object Content
+```
+
+**To identify unknown codes 41 and 45:** Export the `F820_EM` routine from Studio 5000 as an L5X file and share it — the MOV instructions will reveal the exact fault meanings.
+
+---
+
+## Machine State Reference
+
+These are the PackML-based states reported by the Filler 820 SEQ controller (`SEQ_Filler820`).
+
+| Dashboard state | SEQ ST_Code | Cause | Action |
+|---|---|---|---|
+| **IDLE** | 100 (ST_READY) | PLC startup/restart, or RESET command after STOPPED/DONE/ABORTED. Step=0. | Press START when ready to run. |
+| **RUNNING** | 50 (ST_RUN) | Machine is executing normally. | — |
+| **HOLDING** | 20 (transitioning) | New fault detected while running (`New_Phase_Fault`), device alarm, or operator Hold. | Wait for transition to HELD. |
+| **HELD** | 60 (ST_HELD) | Hold complete — machine paused mid-cycle waiting for restart. | Clear fault, then press **RESTART** on HMI (resumes without full re-start). |
+| **BUILD_BACK** | — | `BUILD_BACK.EN=true` — downstream conveyor/accumulation is full; filler paused. Timer PRE=1s. If downstream clears in <1s: resumes automatically (no fault). If >1s: fault code **65** raised → machine enters HELD. | Wait for downstream to clear, or investigate downstream blockage. |
+| **STOPPED** | 80 (ST_STOPPED) | Operator Stop command from HMI/SCADA. | Press START to resume. |
+| **ESTOP** | — | `ZSI11010.ON` (820 E-STOP circuit) active. | Locate and release all E-stop buttons. Reset to IDLE. |
+| **INTERLOCK** | — | Safety gate or process interlock condition preventing run. | Check all safety gate contacts and interlock inputs. |
+| **FAULT** | — | `FLT_GEN` or `EM_ST_FLT` active. Check SEQ/EM fault code column. | See fault code table in dashboard Fault Codes tab. |
+| **ABORTED** | 90 (ST_ABRTD) | E-stop or critical fault during operation. Full stop. | Reset to IDLE before attempting restart. |
+
+**HELD vs FAULT distinction:** When a new fault code fires while running, the machine goes to HELD (not FAULT). The badge shows `HELD` but the fault code and description will be populated. FAULT badge appears only when `FLT_GEN` is actively set.
+
+**BUILD_BACK source:** The `BUILD_BACK` TON timer is enabled by a condition in the main PLC routine (not in the exported SEQ_F820.L5X). To identify the exact trigger, export the main program routine from Studio 5000.
+
+---
+
+## Shift Reports
+
+Reports are written automatically at each shift boundary (07:00 and 19:00 SAST) to:
+```
+source\filler820_monitor\reports\YYYY-MM-DD_DAY.txt
+source\filler820_monitor\reports\YYYY-MM-DD_NIGHT.txt
+```
+
+View the last completed shift report:
+```powershell
+Get-ChildItem "d:\PCH01_Production\source\filler820_monitor\reports" | Sort-Object LastWriteTime -Descending | Select-Object -First 3
+```
+
+---
+
+## Server Services (existing, via NSSM)
+
+These are already running on the server — do not restart unless needed.
+
+```powershell
+# Status of all PCH01 services (run on server via RDP or Enter-PSSession)
+Get-Service PCH01_PLCMonitor_v2, PCH01_ProductionMonitor_v2, PCH01_ReportingAPI_v2, PCH01_DowntimeTracker_v2
+
+# Quick NSSM status check (run on server)
+nssm status PCH01_PLCMonitor_v2
+nssm status PCH01_ProductionMonitor_v2
+nssm status PCH01_ReportingAPI_v2
+nssm status PCH01_DowntimeTracker_v2
+nssm status HMPS_DowntimeTracker
+
+# Server-side logs (tail via RDP)
+Get-Content "D:\Services\plc_monitor\logs\service_stderr.log" -Tail 30 -Wait
+Get-Content "D:\Services\production_monitor\logs\service_stderr.log" -Tail 30 -Wait
+```
+
+**Server endpoints:**
+- Production Monitor API:  `http://10.109.10.8:8082`
+- Downtime Tracker API:    `http://10.109.10.8:8083`
+- Reporting API:           `http://10.109.10.8:8084`
+- Filler820 Dashboard:     `http://10.109.10.8:8086` *(after deployment)*
+
+---
+
+## Filler 820 — Server Deployment Steps
+
+Follow this procedure to deploy the Filler 820 services to the production server as NSSM-managed Windows services. Do this once; after that the services auto-start with the server.
+
+### Step 1 — Create PostgreSQL database
+
+Connect to PostgreSQL on the server (pgAdmin or psql) and run:
+
+```sql
+CREATE DATABASE filler820_production;
+GRANT ALL ON DATABASE filler820_production TO postgres;
+```
+
+> The tables (`shift_summaries`, `downtime_events`) are created automatically by the monitor on first start.
+
+---
+
+### Step 2 — Copy publisher files
+
+From this dev machine, copy to the server share:
+
+```powershell
+# Adjust \\10.109.10.8\d$ to the actual admin share path
+$pub = "\\10.109.10.8\d$\Services\filler820_publisher"
+
+New-Item -ItemType Directory -Force -Path "$pub\config" | Out-Null
+New-Item -ItemType Directory -Force -Path "$pub\logs"   | Out-Null
+
+Copy-Item "d:\PCH01_Production\source\filler820_publisher\filler820_publisher.exe" "$pub\"
+Copy-Item "d:\PCH01_Production\source\filler820_publisher\config\tags.csv"         "$pub\config\"
+```
+
+---
+
+### Step 3 — Copy monitor files
+
+```powershell
+$mon = "\\10.109.10.8\d$\Services\filler820_monitor"
+
+New-Item -ItemType Directory -Force -Path "$mon\config"  | Out-Null
+New-Item -ItemType Directory -Force -Path "$mon\logs"    | Out-Null
+New-Item -ItemType Directory -Force -Path "$mon\web"     | Out-Null
+New-Item -ItemType Directory -Force -Path "$mon\reports" | Out-Null
+
+Copy-Item "d:\PCH01_Production\source\filler820_monitor\filler820_monitor.exe"        "$mon\"
+Copy-Item "d:\PCH01_Production\source\filler820_monitor\config\config.json"           "$mon\config\"
+Copy-Item "d:\PCH01_Production\source\filler820_monitor\config\fault_codes.csv"       "$mon\config\"
+Copy-Item "d:\PCH01_Production\source\filler820_monitor\web\index.html"               "$mon\web\"
+```
+
+---
+
+### Step 4 — Run the NSSM install script on the server
+
+Open an **Administrator** PowerShell on the server (via RDP or Enter-PSSession) and run:
+
+```powershell
+cd "D:\Services"   # or wherever you place the script
+
+# Option A — copy the script first, then run it:
+Copy-Item "\\<dev-pc>\d$\PCH01_Production\scripts\install_filler820_services.ps1" "D:\"
+powershell -ExecutionPolicy Bypass -File "D:\install_filler820_services.ps1"
+
+# Option B — run directly from dev machine share (if admin share accessible from server):
+powershell -ExecutionPolicy Bypass -File "\\<dev-pc>\d$\PCH01_Production\scripts\install_filler820_services.ps1"
+```
+
+The script will:
+- Verify both executables exist
+- Install `Filler820_Publisher` and `Filler820_Monitor` as auto-start NSSM services
+- Set up log rotation (append mode)
+- Start both services and show their status
+
+---
+
+### Step 5 — Verify
+
+```powershell
+# Service status (run on server)
+Get-Service Filler820_Publisher, Filler820_Monitor
+
+# Dashboard health
+Invoke-WebRequest http://10.109.10.8:8086/health -UseBasicParsing
+
+# Tail monitor log for startup errors
+Get-Content "D:\Services\filler820_monitor\logs\service_stderr.log" -Tail 40 -Wait
+
+# Check a shift was opened in PostgreSQL (run in pgAdmin)
+# SELECT * FROM shift_summaries ORDER BY started_at DESC LIMIT 5;
+```
+
+---
+
+### Step 6 — Firewall (if dashboard is blocked)
+
+If port 8086 is not reachable from other machines on the network, add a firewall rule on the server:
+
+```powershell
+New-NetFirewallRule -DisplayName "Filler820 Monitor Dashboard" `
+  -Direction Inbound -Protocol TCP -LocalPort 8086 -Action Allow
+```
+
+---
+
+### Step 7 — Update fault_codes.csv after observing faults
+
+The CSV is already populated with **48 entries** (SEQ codes 60-65, EM codes 1-40, plus observed codes 41 and 45 as placeholders). To update after identifying unknown codes:
+
+1. Edit `D:\Services\filler820_monitor\config\fault_codes.csv`
+2. Restart the service: `nssm restart Filler820_Monitor`
+
+On restart the monitor will:
+- Load the updated CSV entries into memory
+- Automatically **backfill** any historical `downtime_events` rows that have a NULL `fault_description` using the new descriptions
+
+To identify codes 41 and 45: export the `F820_EM` routine from Studio 5000 as an L5X file.
+
+> Built-in fallback descriptions (HELD, BUILD_BACK, STOPPED, ESTOP, INTERLOCK, ABORTED) are compiled into the service — no CSV entry needed for those.
+
+---
+
+## Build Commands (rebuild after source changes)
+
+```powershell
+# Filler 820 Publisher
+cd "d:\PCH01_Production\source\filler820_publisher"
+$env:GOOS="windows"; $env:GOARCH="amd64"
+go build -ldflags="-s -w" -o filler820_publisher.exe .
+
+# Filler 820 Monitor
+cd "d:\PCH01_Production\source\filler820_monitor"
+$env:GOOS="windows"; $env:GOARCH="amd64"
+go build -ldflags="-s -w" -o filler820_monitor.exe .
+```
+
+After rebuilding, stop the service on the server, copy the new exe, and restart:
+
+```powershell
+# On the server (Administrator PowerShell)
+nssm stop Filler820_Monitor
+Copy-Item "\\<dev-pc>\d$\PCH01_Production\source\filler820_monitor\filler820_monitor.exe" "D:\Services\filler820_monitor\"
+nssm start Filler820_Monitor
+```

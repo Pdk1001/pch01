@@ -8,19 +8,19 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg:       #0f1117;
-    --surface:  #1a1d27;
-    --surface2: #21263a;
-    --border:   #2e3347;
-    --text:     #e8eaf0;
-    --muted:    #7c85a0;
-    --green:    #22c55e;
-    --red:      #ef4444;
-    --amber:    #f59e0b;
-    --orange:   #f97316;
-    --blue:     #3b82f6;
-    --purple:   #a855f7;
-    --gray:     #6b7280;
+    --bg:       #0b0f1c;
+    --surface:  #131829;
+    --surface2: #1b2138;
+    --border:   #293050;
+    --text:     #dde4f5;
+    --muted:    #8895ba;
+    --green:    #4ade80;
+    --red:      #f87171;
+    --amber:    #fbbf24;
+    --orange:   #fb923c;
+    --blue:     #60a5fa;
+    --purple:   #c084fc;
+    --gray:     #94a3b8;
   }
 
   body {
@@ -122,7 +122,7 @@
   }
   tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
   tbody tr:hover { background: var(--surface2); }
-  tbody tr.active-row { background: #1e2533; border-left: 3px solid var(--amber); }
+  tbody tr.active-row { background: #1c2845; border-left: 3px solid var(--amber); }
   tbody td { padding: 9px 12px; font-variant-numeric: tabular-nums; }
   tbody tr:last-child { border-bottom: none; }
 
@@ -141,7 +141,7 @@
   .fault-pill {
     display: inline-block;
     padding: 2px 8px;
-    background: #3d1f0a;
+    background: #2a1508;
     border: 1px solid var(--orange);
     border-radius: 12px;
     font-size: 12px;
@@ -155,6 +155,32 @@
     font-size: 11px;
     margin-top: 4px;
   }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 7px 16px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    letter-spacing: 0.04em;
+  }
+  .tab-btn.active {
+    color: var(--text);
+    border-bottom-color: var(--blue);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 </style>
 </head>
 <body>
@@ -220,27 +246,66 @@
     </div>
   </div>
 
-  <!-- ── Right: Current Shift ── -->
-  <div>
-    <div class="card">
-      <div class="card-title">Current Shift</div>
+  <!-- ── Right: KPI cards + Distribution card ── -->
+  <div style="display:grid;grid-template-rows:auto auto auto;gap:16px;align-content:start;">
 
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;">
-        <div style="background:var(--surface2);border-radius:6px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">STOPPAGES</div>
-          <div style="font-size:28px;font-weight:800;" id="s-stops">—</div>
-        </div>
-        <div style="background:var(--surface2);border-radius:6px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">CANS PRODUCED</div>
-          <div style="font-size:24px;font-weight:700;" id="s-cans">—</div>
-        </div>
-        <div style="background:var(--surface2);border-radius:6px;padding:12px;text-align:center;">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">SHIFT ELAPSED</div>
-          <div style="font-size:24px;font-weight:700;" id="s-elapsed">—</div>
-        </div>
+    <!-- Row 1: 3 KPI cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+
+      <div class="card" style="border-top:3px solid var(--amber);text-align:center;padding:20px 12px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Stoppages</div>
+        <div style="font-size:42px;font-weight:800;line-height:1;color:var(--amber);" id="s-stops">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">this shift</div>
       </div>
 
-      <!-- Time breakdown bars -->
+      <div class="card" style="border-top:3px solid var(--green);text-align:center;padding:20px 12px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Cans Produced</div>
+        <div style="font-size:34px;font-weight:800;line-height:1;color:var(--green);" id="s-cans">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">this shift</div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--blue);text-align:center;padding:20px 12px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Efficiency</div>
+        <div style="font-size:34px;font-weight:800;line-height:1;color:var(--blue);" id="s-efficiency">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">running time / accounted time</div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: Production KPIs -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;">
+
+      <div class="card" style="border-top:3px solid var(--blue);text-align:center;padding:16px 10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Rate</div>
+        <div style="font-size:28px;font-weight:800;line-height:1;color:var(--blue);" id="s-cpm">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">cans / min</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;" id="s-cpm-ref">shift avg —</div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--green);text-align:center;padding:16px 10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Running %</div>
+        <div style="font-size:28px;font-weight:800;line-height:1;color:var(--green);" id="s-runpct">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">of accounted time</div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--red);text-align:center;padding:16px 10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Stopped %</div>
+        <div style="font-size:28px;font-weight:800;line-height:1;color:var(--red);" id="s-stoppct">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">of accounted time</div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--orange);text-align:center;padding:16px 10px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Fault Time</div>
+        <div style="font-size:28px;font-weight:800;line-height:1;color:var(--orange);" id="s-faulttime">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">this shift</div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: Time distribution card -->
+    <div class="card">
+      <div class="card-title">Time Distribution</div>
+
       <div style="margin-bottom:8px;">
         <div class="time-row" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px;">
           <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">Category</span>
@@ -286,29 +351,92 @@
         <span>Cans at start: <strong id="s-cans-start" style="color:var(--text)">—</strong></span>
       </div>
     </div>
+
   </div>
 
-  <!-- ── Full-width: Stoppages ── -->
+  <!-- ── Full-width: Stoppages + Reports ── -->
   <div class="card stoppages-section">
-    <div class="card-title">Stoppages — Last 50 Events</div>
-    <div id="active-banner" style="display:none;background:#1e2a1a;border:1px solid var(--amber);border-radius:6px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
-      <span style="width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;animation:pulse-green 1s infinite;flex-shrink:0;"></span>
-      <span id="active-banner-text" style="font-size:13px;"></span>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('stoppages',this)">Stoppages — Last 50</button>
+      <button class="tab-btn" onclick="switchTab('reports',this)">Shift Reports</button>
+      <button class="tab-btn" onclick="switchTab('faultcodes',this)">Fault Codes</button>
     </div>
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Started</th>
-          <th>Duration</th>
-          <th>Reason</th>
-          <th>Ended</th>
-        </tr>
-      </thead>
-      <tbody id="stoppage-tbody">
-        <tr><td colspan="5" class="empty-msg">Loading stoppages…</td></tr>
-      </tbody>
-    </table>
+
+    <!-- Stoppages tab -->
+    <div class="tab-panel active" id="tab-stoppages">
+      <div id="active-banner" style="display:none;background:#241c06;border:1px solid var(--amber);border-radius:6px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block;animation:pulse-green 1s infinite;flex-shrink:0;"></span>
+        <span id="active-banner-text" style="font-size:13px;"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Started</th>
+            <th>Duration</th>
+            <th>Reason</th>
+            <th>Fault Description</th>
+            <th>Ended</th>
+          </tr>
+        </thead>
+        <tbody id="stoppage-tbody">
+          <tr><td colspan="6" class="empty-msg">Loading stoppages…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Reports tab -->
+    <div class="tab-panel" id="tab-reports">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Shift</th>
+            <th>Cans Produced</th>
+            <th>Running</th>
+            <th>Stopped</th>
+            <th>Efficiency</th>
+            <th>Stoppages</th>
+            <th>Fault Time</th>
+          </tr>
+        </thead>
+        <tbody id="reports-tbody">
+          <tr><td colspan="8" class="empty-msg">Loading reports…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Fault Codes tab -->
+    <div class="tab-panel" id="tab-faultcodes">
+      <div style="margin-bottom:12px;padding:10px 14px;background:var(--surface2);border-radius:6px;font-size:12px;color:var(--muted);">
+        Fault codes are loaded from <code>config/fault_codes.csv</code> on startup.
+        Use the form below to update a description in memory (also edit the CSV to persist across restarts).
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;align-items:flex-end;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Fault Code</div>
+          <input id="fc-code" type="number" min="0" max="65535" placeholder="e.g. 60"
+            style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 10px;font-size:13px;width:120px;">
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Description (for maintenance)</div>
+          <input id="fc-desc" type="text" placeholder="e.g. Infeed jam — check can gate"
+            style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:6px 10px;font-size:13px;width:100%;">
+        </div>
+        <button onclick="saveFaultCode()"
+          style="background:var(--blue);color:#fff;border:none;border-radius:4px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer;">
+          Save
+        </button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Description</th></tr>
+        </thead>
+        <tbody id="faultcodes-tbody">
+          <tr><td colspan="2" class="empty-msg">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
 </div><!-- /main -->
@@ -343,6 +471,17 @@ function fmtTime(iso) {
 
 function setEl(id, val) { const e = document.getElementById(id); if(e) e.textContent = val; }
 
+// ── Tab switching ──────────────────────────────────────────────────────────────
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'reports') fetchReports();
+  if (name === 'faultcodes') fetchFaultCodes();
+}
+
 // ── State logic ────────────────────────────────────────────────────────────────
 
 const STATE_DEFS = [
@@ -362,20 +501,20 @@ function getState(live) {
   return { label:'UNKNOWN', color:'#fff', bg:'#374151', blink:false };
 }
 
-const REASON_COLORS = {
-  STOPPED:    '#ef4444',
-  HELD:       '#f59e0b',
-  FAULT:      '#f97316',
-  ESTOP:      '#ef4444',
-  INTERLOCK:  '#a855f7',
-  BUILD_BACK: '#3b82f6',
-  ABORTED:    '#ef4444',
-  UNKNOWN:    '#6b7280',
+const BADGE_STYLES = {
+  STOPPED:    { bg: '#7f1d1d', fg: '#fca5a5' },
+  HELD:       { bg: '#78350f', fg: '#fde68a' },
+  FAULT:      { bg: '#7c2d12', fg: '#fdba74' },
+  ESTOP:      { bg: '#7f1d1d', fg: '#fca5a5' },
+  INTERLOCK:  { bg: '#3b0764', fg: '#e9d5ff' },
+  BUILD_BACK: { bg: '#1e3a8a', fg: '#bfdbfe' },
+  ABORTED:    { bg: '#7f1d1d', fg: '#fca5a5' },
+  UNKNOWN:    { bg: '#374151', fg: '#d1d5db' },
 };
 
 function reasonBadge(reason) {
-  const color = REASON_COLORS[reason] || '#6b7280';
-  return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}55">${reason || '—'}</span>`;
+  const s = BADGE_STYLES[reason] || BADGE_STYLES.UNKNOWN;
+  return `<span class="badge" style="background:${s.bg};color:${s.fg}">${reason || '—'}</span>`;
 }
 
 // ── Clock ──────────────────────────────────────────────────────────────────────
@@ -467,10 +606,8 @@ async function fetchShift() {
     setEl('shift-since',  since);
 
     // Top counters
-    const elapsedSecs = s.started_at ? Math.floor((Date.now() - new Date(s.started_at)) / 1000) : 0;
     setEl('s-stops',   s.stoppage_count != null ? s.stoppage_count : '—');
     setEl('s-cans',    fmtNum(s.cans_produced));
-    setEl('s-elapsed', fmtSeconds(elapsedSecs));
     setEl('s-start',   fmtTime(s.started_at));
     setEl('s-cans-start', fmtNum(s.cans_at_start));
 
@@ -483,14 +620,36 @@ async function fetchShift() {
           const produced = Math.max(0, live.can_total_cnt - s.cans_at_start);
           setEl('s-cans', fmtNum(produced));
           setEl('produced-val', fmtNum(produced));
+
+          if (s.started_at) {
+            const elapsedMinutes = Math.max(1, (Date.now() - new Date(s.started_at)) / 60000);
+            const shiftAvg = produced / elapsedMinutes;
+            setEl('s-cpm-ref', 'shift avg ' + shiftAvg.toFixed(1) + ' cpm');
+          }
+        }
+        if (live.cans_per_min != null) {
+          setEl('s-cpm', fmtNum(live.cans_per_min));
         }
       }
     } catch(_) {}
+
+    if (s.started_at && s.cans_produced != null) {
+      const elapsedMinutes = Math.max(1, (Date.now() - new Date(s.started_at)) / 60000);
+      const shiftAvg = s.cans_produced / elapsedMinutes;
+      setEl('s-cpm-ref', 'shift avg ' + shiftAvg.toFixed(1) + ' cpm');
+    }
 
     // Time bars — percentages are each category as a share of total accounted time
     const total = (s.running_seconds || 0) + (s.stopped_seconds || 0)
                 + (s.held_seconds || 0) + (s.build_back_seconds || 0)
                 + (s.fault_seconds || 0);
+    const efficiency = total > 0 ? (s.running_seconds || 0) / total * 100 : 0;
+    const runPct = total > 0 ? (s.running_seconds || 0) / total * 100 : 0;
+    const stopPct = total > 0 ? (s.stopped_seconds || 0) / total * 100 : 0;
+    setEl('s-efficiency', efficiency.toFixed(1) + '%');
+    setEl('s-runpct', runPct.toFixed(1) + '%');
+    setEl('s-stoppct', stopPct.toFixed(1) + '%');
+    setEl('s-faulttime', fmtSeconds(s.fault_seconds || 0));
     function bar(id, barId, seconds, refTotal) {
       const pct = refTotal > 0 ? Math.round(seconds / refTotal * 100) : 0;
       setEl(id, fmtSeconds(seconds));
@@ -549,17 +708,106 @@ async function fetchStoppages() {
         ? `<span style="color:var(--amber);font-weight:600">Active</span>`
         : fmtTime(ev.ended_at);
       const rowClass = isActive ? 'active-row' : '';
+
+      // Fault description column
+      let descHtml = '<span style="color:var(--muted)">—</span>';
+      if (ev.fault_description) {
+        descHtml = `<span style="font-size:12px;color:#fcd9b0">${ev.fault_description}</span>`;
+      }
+
+      // Fault code pills on reason cell
+      let reasonHtml = reasonBadge(ev.stop_reason);
+      if (ev.seq_fault_code && ev.seq_fault_code !== 0)
+        reasonHtml += ` <span style="font-size:11px;color:var(--gray)">SEQ:${ev.seq_fault_code}</span>`;
+      if (ev.em_fault_code && ev.em_fault_code !== 0)
+        reasonHtml += ` <span style="font-size:11px;color:var(--gray)">EM:${ev.em_fault_code}</span>`;
+
       html += `<tr class="${rowClass}">
-        <td style="color:var(--muted)">${ev.id}</td>
+        <td style="color:var(--gray)">${ev.id}</td>
         <td>${fmtTime(ev.started_at)}</td>
         <td style="font-weight:${isActive?'700':'400'};color:${isActive?'var(--amber)':'inherit'}">${duration}</td>
-        <td>${reasonBadge(ev.stop_reason)}</td>
+        <td>${reasonHtml}</td>
+        <td>${descHtml}</td>
         <td>${endedCol}</td>
       </tr>`;
     }
     tbody.innerHTML = html;
 
   } catch(e) { /* silent */ }
+}
+
+// ── Reports ───────────────────────────────────────────────────────────────────
+
+async function fetchReports() {
+  try {
+    const r = await fetch('/api/filler820/reports');
+    if (!r.ok) return;
+    const reports = await r.json();
+    const tbody = document.getElementById('reports-tbody');
+    if (!reports || reports.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-msg">No completed shifts yet.</td></tr>';
+      return;
+    }
+    let html = '';
+    for (const rep of reports) {
+      const shiftColor = rep.shift_type === 'DAY' ? 'var(--amber)' : 'var(--blue)';
+      const effBg = rep.run_pct >= 80 ? '#14532d' : rep.run_pct >= 60 ? '#1e3a1e' : '#450a0a';
+      const effColor = rep.run_pct >= 80 ? 'var(--green)' : rep.run_pct >= 60 ? '#86efac' : 'var(--red)';
+      html += `<tr>
+        <td>${rep.shift_date}</td>
+        <td><span style="color:${shiftColor};font-weight:700">${rep.shift_type}</span></td>
+        <td style="font-weight:600">${fmtNum(rep.cans_produced)}</td>
+        <td>${fmtSeconds(rep.running_seconds)}</td>
+        <td>${fmtSeconds(rep.stopped_seconds)}</td>
+        <td><span style="background:${effBg};color:${effColor};padding:2px 8px;border-radius:4px;font-weight:700">${rep.run_pct.toFixed(1)}%</span></td>
+        <td>${rep.stoppage_count}</td>
+        <td style="color:var(--orange)">${fmtSeconds(rep.fault_seconds)}</td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+  } catch(e) { /* silent */ }
+}
+
+// ── Fault Codes ───────────────────────────────────────────────────────────────
+
+async function fetchFaultCodes() {
+  try {
+    const r = await fetch('/api/filler820/fault-codes');
+    if (!r.ok) return;
+    const codes = await r.json();
+    const tbody = document.getElementById('faultcodes-tbody');
+    if (!codes || codes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" class="empty-msg">No fault codes defined yet. Add entries to config/fault_codes.csv.</td></tr>';
+      return;
+    }
+    codes.sort((a,b) => a.code - b.code);
+    let html = '';
+    for (const c of codes) {
+      html += `<tr>
+        <td><span class="fault-pill">${c.code}</span></td>
+        <td>${c.description}</td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+  } catch(e) { /* silent */ }
+}
+
+async function saveFaultCode() {
+  const code = parseInt(document.getElementById('fc-code').value);
+  const desc = document.getElementById('fc-desc').value.trim();
+  if (!code || !desc) { alert('Enter both a fault code and a description.'); return; }
+  try {
+    const r = await fetch('/api/filler820/fault-codes', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({code, description: desc})
+    });
+    if (r.ok) {
+      document.getElementById('fc-code').value = '';
+      document.getElementById('fc-desc').value = '';
+      fetchFaultCodes();
+    }
+  } catch(e) { alert('Error saving fault code.'); }
 }
 
 // ── Poll loop ─────────────────────────────────────────────────────────────────

@@ -318,6 +318,30 @@ HMPS_Publisher (C:\Services\hmps\hmps_publisher.exe)
         -tags config/tags.csv
         -interval 1s
          ↓  [NATS pub: plc.HMPS]
+
+---
+
+## Filler 820 Workstream Addendum (2026-06-24)
+
+This is a separate, currently active local workstream in `source/filler820_*`.
+
+### Current status
+- `filler820_monitor` runs locally on port `8086`
+- Startup cleanup closes orphaned downtime rows left open by previous runs
+- Startup backfill populates historical `fault_description` values for older events
+- Fault codes are loaded from `source/filler820_monitor/config/fault_codes.csv`
+- The dashboard has a backup copy at `source/filler820_monitor/web/index_v1.html`
+
+### Current dashboard context
+- Right-side layout now uses KPI cards plus a time-distribution card
+- KPI cards currently show stoppages, cans produced, efficiency, live cans/min, running %, stopped %, and fault time
+- Live cans/min is shown as a rate card with a shift-average reference underneath
+
+### Fault description context
+- SEQ fault codes 60-65 are known and documented
+- EM fault codes 1-40 are documented from the exported L5X
+- Codes 41 and 45 remain placeholders until the `F820_EM` routine is exported
+- Held, build-back, and stopped states now have fallback maintenance descriptions even when no fault code is present
 HMPS_DowntimeTracker (C:\Services\hmps\downtime_tracker_hmps.exe)
   Config: hmps_config.json
   API: :8085 (localhost only)

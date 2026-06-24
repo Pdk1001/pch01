@@ -1,0 +1,69 @@
+code,description
+# ─── HOW TO USE ───────────────────────────────────────────────────────────────
+# Sourced from Studio 5000 L5X export: L5K/SEQ_F820.L5X (exported 2026-06-24)
+# Two code ranges:
+#   SEQ_FAULT_CODE (60-65) — set directly in ladder logic rung, specific to this machine
+#   EM_FAULT_CODE  (1-40)  — standard Error_Code_Structure constants from F820_EM AOI
+# Changes here take effect on service restart.
+# Live update (no restart): POST {"code":N,"description":"..."} to /api/filler820/fault-codes
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# SEQ_FAULT_CODE values (SEQ_Filler820.FAULT_Code) — machine-specific ladder logic
+# Source rung: [XIC(ZSI11010.ON) MOV(60,...) ,XIC(MOT11018.FLT_Gen) MOV(61,...) ...]
+#
+60,E-Stop activated — ZSI11010 (820 E-STOP) circuit is ON. Check E-stop buttons and safety gate contacts.
+61,VFD fault — MOT11018 (infeed/main drive VFD) FLT_Gen active. Check VFD display for drive fault code.
+62,Lids level low — LSI11016 (820 LIDS LEVEL) switch is open. Refill lid hopper.
+63,Discharge congested — ZSI11005 (820 DISCHARGE CONGESTED) sensor active. Clear blockage at discharge.
+64,Hand wheel active — LSI11017 (820 HAND WHEEL) switch detected. Disengage hand wheel before running.
+65,Build-back timeout — BUILD_BACK.DN timer expired (downstream accumulation full). Downstream line blocked.
+#
+# Codes observed in live data but not found in SEQ_F820 L5X export — likely from F820_EM or other routines.
+# Ask PLC programmer to export the F820_EM routine and other subroutines to identify these.
+#
+41,Unknown fault 41 — observed in production. Export F820_EM routine from Studio 5000 to identify.
+45,Unknown fault 45 — frequent fault observed on 2026-06-23. Export F820_EM routine from Studio 5000 to identify.
+#
+# EM_FAULT_CODE values (F820_EM.FAULT_Code) — standard Error_Code_Structure from AOI
+# Source: DataType Error_Code_Structure in SEQ_F820.L5X
+#
+1,Invalid command — PLC received an unrecognised command code
+2,Device failure — general device/actuator failure
+3,Status incorrect — equipment status does not match expected state for this step
+4,Product incompatible — recipe or product selection incompatible with current state
+5,Tank empty — source tank or vessel is empty
+6,Temperature transmitter failure — TT sensor signal out of range or lost
+7,Flow transmitter failure — FT sensor signal out of range or lost
+8,Level transmitter failure — LT sensor signal out of range or lost
+9,Incorrect swing bend panel (SBP) position — SBP not in required position
+10,Step mass out of range — measured mass outside tolerance for this step
+11,Conductivity error — conductivity transmitter reading out of spec
+12,Load cell transmitter failure — load cell signal out of range or lost
+13,Digital totalizer failure — pulse counter/totalizer not responding
+14,Equipment module failure — sub-module (F820_EM AOI) reported internal fault
+15,Valve failure — valve did not reach commanded position within timeout
+16,Pressure transmitter failure — PT sensor signal out of range or lost
+17,Current transmitter failure — current sensor signal out of range or lost
+18,VSD (variable speed drive) failure — drive fault detected
+19,PID loop failure — PID controller deviation or output fault
+20,Emergency stop activated — E-stop input active (EM-level detection)
+21,Interlock fault — process interlock not satisfied
+22,High level fault — level above high setpoint
+23,Low level fault — level below low setpoint
+24,High pressure fault — pressure above high setpoint
+25,Low pressure fault — pressure below low setpoint
+26,High temperature fault — temperature above high setpoint
+27,Low temperature fault — temperature below low setpoint
+28,Tolerance fault — measured value outside allowed tolerance band
+29,Low or slow feed fault — infeed rate too low or feed stopped
+30,Line blocked fault — downstream line blocked/congested
+31,High current fault — motor current above high limit
+32,Low current fault — motor current below expected running current (possible drive trip)
+33,Transfer in not allowed — transfer-in command rejected (vessel/line state)
+34,Transfer out not allowed — transfer-out command rejected (vessel/line state)
+35,Velocity transmitter fault — speed/velocity sensor signal out of range or lost
+36,Analogue input fault — AI card reading out of range (4-20mA broken wire or overrange)
+37,Analogue output fault — AO card not responding or signal out of range
+38,Communication fault — field device communication lost (e.g. Profibus/EtherNet/IP)
+39,Module/card fault — I/O module hardware fault detected
+40,Motor fault — motor protection relay or thermal overload tripped
