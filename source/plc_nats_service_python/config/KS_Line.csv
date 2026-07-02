@@ -1,0 +1,8 @@
+topic_name,ip_address,tag_name,update_rate,description
+KS_Line,10.109.99.124,CV31027_PIDE.PV,2.5,Conveyor 31027 Process Value
+KS_Line,10.109.99.124,CV31028_PIDE.PV,2.5,Conveyor 31028 Process Value
+KS_Line,10.109.99.124,CV31029_PIDE.PV,2.5,Conveyor 31029 Process Value
+KS_Line,10.109.99.124,CNVR31007_Limit_Infeed_Right,1,Conveyor 31007 Right Infeed Limit Switch
+KS_Line,10.109.99.124,CNVR31007_Limit_Infeed_Left,1,Conveyor 31007 Left Infeed Limit Switch
+KS_Line,10.109.99.124,CNVR31007_Limit_Outfeed_Right,1,Conveyor 31007 Right Outfeed Limit Switch
+KS_Line,10.109.99.124,CNVR31007_Limit_Outfeed_Left,1,Conveyor 31007 Left Outfeed Limit Switch

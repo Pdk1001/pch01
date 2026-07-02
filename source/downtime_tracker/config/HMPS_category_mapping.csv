@@ -1,0 +1,71 @@
+alarm_index,source_tag,candidate_nodeid,message,category,priority_rank,enabled,notes
+0,FAULTS.F[0],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_000,00:  ######## Ready to Power-On ########,System State,99,false,State banner not intended as downtime reason
+1,FAULTS.F[1],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_001,01: Station 1 Carton Hold Cylinders Fault,Pneumatics and Cylinders,3,true,Retain cylinder category for now but ladder review shows this index can represent a grouped/generated cylinder-fault summary rather than a single raw fault bit
+2,FAULTS.F[2],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_002,02: Station 2 Front Minors Cylinders Fault,Safety,1,true,Ladder review shows this index can be generated as a grouped door-estop safety summary; staged category updated from pneumatics to safety pending fuller inventory reconciliation
+3,FAULTS.F[3],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_003,03: Station 2 Rear Minors Cylinders Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+4,FAULTS.F[4],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_004,04: Station 3 Rear Stop Cylinders Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+5,FAULTS.F[5],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_005,05: Station 3 Front Stop Cylinders Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+6,FAULTS.F[6],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_006,06: Station 3 Compression Cylinders Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+7,FAULTS.F[7],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_007,07: Outfeed Compression Cylinder Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+8,FAULTS.F[8],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_008,08: Row Push Cylinder Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+9,FAULTS.F[9],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_009,09: Loading Clamp Cylinder Fault,Pneumatics and Cylinders,3,true,Initial category based on message text
+10,FAULTS.F[10],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_010,10: Erect Servo Not Homed,Motion and Servo,2,true,Initial category based on message text
+11,FAULTS.F[11],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_011,11: Index Servo Not Homed,Motion and Servo,2,true,Initial category based on message text
+12,FAULTS.F[12],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_012,12: Infeed Servo Not Homed,Motion and Servo,2,true,Initial category based on message text
+13,FAULTS.F[13],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_013,13: Loading Servos Not Homed,Motion and Servo,2,true,Initial category based on message text
+14,FAULTS.F[14],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_014,14: Stacking Servos Not Homed,Motion and Servo,2,true,Initial category based on message text
+15,FAULTS.F[15],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_015,15: VFDs Communication Card #1 Fault,Drives and Communications,2,true,Initial category based on message text
+16,FAULTS.F[16],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_016,16: VFDs Communication Card #2 Fault,Drives and Communications,2,true,Initial category based on message text
+17,FAULTS.F[17],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_017,17: Electronic Cams Enable Fault,Motion and Servo,2,true,Initial category based on message text
+18,FAULTS.F[18],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_018,18:00,Unknown,99,false,Message text incomplete and requires PLC code verification
+19,FAULTS.F[19],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_019,19:00,Unknown,99,false,Message text incomplete and requires PLC code verification
+20,FAULTS.F[20],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_020,20:  Air Supply Low,Utilities and Air Supply,2,true,Initial category based on message text
+21,FAULTS.F[21],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_021,21: Station 1 Vacuum Fault,Vacuum System,2,true,Initial category based on message text
+22,FAULTS.F[22],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_022,22: Stacking Vacuum Fault,Vacuum System,2,true,Initial category based on message text
+23,FAULTS.F[23],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_023,23: Stacking Vacuum Fault,Vacuum System,2,true,Duplicate message text with separate alarm index
+24,FAULTS.F[24],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_024,24: Stacking Vacuum Fault,Vacuum System,2,true,Duplicate message text with separate alarm index
+25,FAULTS.F[25],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_025,25: Infeed Missing Tub,Material Flow,3,true,Initial category based on message text
+26,FAULTS.F[26],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_026,26: Infeed Jammed Tub,Material Flow,3,true,Initial category based on message text
+27,FAULTS.F[27],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_027,27: Index Width Auto Adjust Fault,Motion and Servo,3,true,Initial category based on message text
+28,FAULTS.F[28],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_028,28: Magazine Height Auto Adjust Fault,Motion and Servo,3,true,Initial category based on message text
+29,FAULTS.F[29],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_029,29: Tub missed lid Fault,Material Flow,3,true,Initial category based on message text
+30,FAULTS.F[30],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_030,30:00:00,Unknown,99,false,Message text incomplete and requires PLC code verification
+31,FAULTS.F[31],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_031,31: Door 7 Opened,Safety,1,true,Initial category based on message text
+32,FAULTS.F[32],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_032,32: Door 8 Opened,Safety,1,true,Initial category based on message text
+33,FAULTS.F[33],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_033,33: Estop 7 (Remote) Pressed,Safety,1,true,Initial category based on message text
+34,FAULTS.F[34],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_034,34: Estop 2 Pressed,Safety,1,true,Initial category based on message text
+35,FAULTS.F[35],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_035,35: Estop 3 Pressed,Safety,1,true,Initial category based on message text
+36,FAULTS.F[36],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_036,36: Estop 4 Pressed,Safety,1,true,Initial category based on message text
+37,FAULTS.F[37],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_037,37: Door 1 Opened,Safety,1,true,Initial category based on message text
+38,FAULTS.F[38],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_038,38: Door 2 Opened,Safety,1,true,Initial category based on message text
+39,FAULTS.F[39],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_039,39: Door 3 Opened,Safety,1,true,Initial category based on message text
+40,FAULTS.F[40],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_040,40: Door 4 Opened,Safety,1,true,Initial category based on message text
+41,FAULTS.F[41],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_041,41: Door 5 Opened,Safety,1,true,Initial category based on message text
+42,FAULTS.F[42],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_042,42: Door 6 Opened,Safety,1,true,Initial category based on message text
+43,FAULTS.F[43],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_043,43: Estop 5 Pressed,Safety,1,true,Initial category based on message text
+44,FAULTS.F[44],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_044,44: Estop 6 Pressed,Safety,1,true,Initial category based on message text
+45,FAULTS.F[45],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_045,45: Index Not In Position (Clear Machine Required),Process Interlock,2,true,Initial category based on message text
+46,FAULTS.F[46],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_046,46: Hotmelt Not Ready,Glue System,2,true,Initial category based on message text
+47,FAULTS.F[47],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_047,47: Erect Servo Fault,Motion and Servo,2,true,Initial category based on message text
+48,FAULTS.F[48],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_048,48: Index Servo Fault,Motion and Servo,2,true,Initial category based on message text
+49,FAULTS.F[49],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_049,49: Loading_A Servo Fault,Motion and Servo,2,true,Initial category based on message text
+50,FAULTS.F[50],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_050,50: Loading_B Servo Fault,Motion and Servo,2,true,Initial category based on message text
+51,FAULTS.F[51],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_051,51: Infeed Servo Fault,Motion and Servo,2,true,Initial category based on message text
+52,FAULTS.F[52],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_052,52: Stacking_A Servo Fault,Motion and Servo,2,true,Initial category based on message text
+53,FAULTS.F[53],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_053,53: Stacking_B Servo Fault,Motion and Servo,2,true,Initial category based on message text
+54,FAULTS.F[54],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_054,54: Infeed conveyor VFD Fault,Drives and Communications,2,true,Initial category based on message text
+55,FAULTS.F[55],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_055,55: Loading conveyor VFD Fault,Drives and Communications,2,true,Initial category based on message text
+56,FAULTS.F[56],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_056,56: Index Width VFD Fault,Drives and Communications,2,true,Initial category based on message text
+57,FAULTS.F[57],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_057,57: Magazine Height VFD Fault,Drives and Communications,2,true,Initial category based on message text
+58,FAULTS.F[58],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_058,58: Magazine Left Conveyor VFD Fault,Drives and Communications,2,true,Initial category based on message text
+59,FAULTS.F[59],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_059,59: Magazine Right Conveyor VFD Fault,Drives and Communications,2,true,Initial category based on message text
+60,FAULTS.F[60],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_060,60: Outfeed Sweeper VFD Fault,Drives and Communications,2,true,Initial category based on message text
+61,FAULTS.F[61],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_061,61: Magazine Low Level Fault,Material Supply,3,true,Initial category based on message text
+62,FAULTS.F[62],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_062,62:,Unknown,99,false,Blank or incomplete message requires PLC code verification
+63,FAULTS.F[63],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_063,63:,Unknown,99,false,Blank or incomplete message requires PLC code verification
+64,FAULTS.F[64],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_064,64: Magazine Low Level Warning,Material Supply,4,true,Warning-level event; ladder review indicates warning bits are handled separately from fault-active words so keep this excluded from primary downtime reasons unless policy changes
+65,FAULTS.F[65],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_065,65: Outfeed Full Warning,Downstream and Outfeed,4,true,Warning-level event; ladder review indicates warning bits are handled separately from fault-active words so keep this excluded from primary downtime reasons unless policy changes
+66,FAULTS.F[66],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_066,66: Downstream Machinery Stopped Warning,Downstream and Outfeed,4,true,Warning-level event; ladder review indicates warning bits are handled separately from fault-active words so keep this excluded from primary downtime reasons unless policy changes
+67,FAULTS.F[67],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_067,67: Hotmelt Glue Low Level Warning,Glue System,4,true,Warning-level event; ladder review indicates warning bits are handled separately from fault-active words so keep this excluded from primary downtime reasons unless policy changes
+68,FAULTS.F[68],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_068,64:,Unknown,99,false,Blank or duplicated numbering requires PLC code verification
+69,FAULTS.F[69],ns=2;s=HMPS.HMPS.Global.Faults.F_x.F_069,65:,Unknown,99,false,Blank or duplicated numbering requires PLC code verification

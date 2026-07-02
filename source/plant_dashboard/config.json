@@ -1,0 +1,11 @@
+{
+  "port": 8090,
+  "log_file": "logs/plant_dashboard.log",
+  "proxy_timeout_seconds": 5,
+  "proxy_targets": {
+    "f820":  "http://localhost:8086",
+    "hmps":  "http://localhost:8085",
+    "pch01": "http://localhost:8083",
+    "reports": "http://localhost:8084"
+  }
+}

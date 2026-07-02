@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Monitor</title>
+<link rel="stylesheet" href="/plant.css">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">⬡</div>
+      <div class="sidebar-title">Plant Monitor</div>
+    </div>
+
+    <ul class="nav-menu" id="nav-menu">
+
+      <li class="nav-section">PLANT FLOOR</li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="overview" href="#overview">
+          <span class="nav-icon">◈</span> Overview
+        </a>
+      </li>
+
+      <li class="nav-divider"></li>
+      <li class="nav-section">CAN LINE</li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="f820" href="#f820" style="--machine-accent: var(--amber)">
+          <span class="nav-dot" id="dot-f820"></span> Filler 820
+        </a>
+      </li>
+
+      <li class="nav-divider"></li>
+      <li class="nav-section">HMPS LINE</li>
+      <li class="nav-item">
+        <a class="nav-link" data-page="hmps" href="#hmps" style="--machine-accent: var(--purple)">
+          <span class="nav-dot" id="dot-hmps"></span> HMPS Case Packer
+        </a>
+      </li>
+
+      <li class="nav-divider"></li>
+      <li class="nav-section">PCH01 LINE</li>
+      <li class="nav-item nav-item--disabled">
+        <span class="nav-link nav-link--disabled" style="--machine-accent: var(--green)">
+          <span class="nav-dot nav-dot--offline"></span> VP1 Volpak <span class="nav-soon">soon</span>
+        </span>
+      </li>
+      <li class="nav-item nav-item--disabled">
+        <span class="nav-link nav-link--disabled" style="--machine-accent: var(--blue)">
+          <span class="nav-dot nav-dot--offline"></span> VP2 Volpak <span class="nav-soon">soon</span>
+        </span>
+      </li>
+
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="conn-status" id="conn-status">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-text">Connecting…</span>
+      </div>
+      <div class="sidebar-clock" id="sidebar-clock">--:--:--</div>
+    </div>
+  </nav>
+
+  <!-- ── Content area ── -->
+  <div class="content-area">
+    <div class="page-content" id="page-content">
+      <!-- page modules render here -->
+      <div class="loading-splash">
+        <div class="loading-spinner"></div>
+        <p>Loading…</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .shell -->
+
+<script src="/shell.js"></script>
+<script src="/pages/page-overview.js"></script>
+<script src="/pages/page-f820.js"></script>
+<script src="/pages/page-hmps.js"></script>
+<script>
+  Shell.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+Value	VP1_Downtime_Category(DINT)	VP1_Downtime_Reason(DINT)	Value
+	
+	1	 Pouch 	machine				Mechanical Breakdown			1
+									Electrical/ Control Fault		2
+									Tooling/ Wear Part Failure		3
+									Product Changeover				4
+									Setup & Adjustment				5
+									Cleaning & Sanitation			6
+									Reel Change/ Breakage			7
+									Machine Jam						8
+
+	2	Supply to Pouch Machine		No Raw Material					9
+									No Packaging					10
+									Bad Input Quality				11
+									Upstream Breakdown				12
+									Upstream Stoppage				13
+
+	3	Post Pouch Machine			Downstream Full					14
+									Downstream Breakdown			15
+									Downstream Changeover			16
+									Downstream Stoppage				17
+
+	4	Support Systems				Utilities Failure				18
+									No Operator						19
+									Stock Count						20
+									Quality Hold					21
+									Safety Stop						22
+
+
+Notes:
+Values will be written to the Tag value assigned in the HMI. 
+So if category is 'Supply to Pouch Machine', the tag 'VP1_Downtime_Category' will have a value of two, 
+and if we select 'No Packaging' as a reason, 'VP1_Downtime_Reason' will have a value of 10
+
+Workflow:
+1. PLC detects stoppage (VP1_Stopped = 1) and starts internal 10-minute timer
+2. At 10 minutes, PLC sets VP1_HMI_Popup_Trigger = 1
+3. HMI monitors trigger flag and displays popup when it becomes 1
+4. Operator selects category/reason → HMI writes values and sets VP1_Downtime_Acknowledged = 1
+5. Backend detects acknowledged flag via NATS → Updates event with category/reason text
+6. When machine restarts (VP1_Stopped = 0), PLC resets all flags to 0
+
+Phase 1 (Current): No enforcement - Operators can restart without entering data
+Phase 2 (Future): Add interlock only if compliance patterns show consistent data entry issues
+
+Timestamp Handling:
+No timestamp tags needed. Backend uses server time (time.Now()) when VP#_Downtime_Acknowledged flag detected.
+This provides timestamp accuracy within ~2 seconds (PLC Monitor polling interval).
+
+PLC Tag Responsibilities:
+- VP1_HMI_Popup_Trigger (BOOL): PLC WRITES (1 at 10min), HMI READS (shows popup)
+- VP1_Downtime_Category (DINT): HMI WRITES, Backend READS
+- VP1_Downtime_Reason (DINT): HMI WRITES, Backend READS
+- VP1_Downtime_Acknowledged (BOOL): HMI WRITES, Backend READS
+
+Add corresponding tags for VP2. The categories and reasons will be the same.

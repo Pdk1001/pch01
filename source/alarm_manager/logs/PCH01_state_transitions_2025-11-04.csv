@@ -1,0 +1,17 @@
+date,on_time,off_time,duration_seconds,plc,tag_name,message
+2025-11-04,11:22:29,11:31:17,528.00,PCH01,VP2_Stopped,Volpak 2 Filler Stopped
+2025-11-04,11:22:29,11:33:04,635.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:33:04,11:34:27,83.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:34:28,11:34:32,4.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:34:32,11:34:39,7.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:34:39,11:34:45,6.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:34:45,11:35:20,35.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:35:20,11:35:25,5.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:35:25,11:35:28,3.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:35:28,11:35:33,5.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:35:33,11:36:52,79.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:36:52,11:36:57,5.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:36:57,11:37:06,9.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:37:06,11:37:11,5.00,PCH01,VP1_Running,Volpak 1 Filler Running
+2025-11-04,11:37:11,11:38:54,103.00,PCH01,VP1_Stopped,Volpak 1 Filler Stopped
+2025-11-04,11:38:54,11:39:00,6.00,PCH01,VP1_Running,Volpak 1 Filler Running

@@ -1,5 +1,5 @@
 # PCH01 Production System — Cheat Sheet
-> **Last updated:** 2026-06-24 (rev 2)  
+> **Last updated:** 2026-07-02 (rev 5)  
 > NATS and PostgreSQL are on the server at `10.109.10.8`. All services below connect to them remotely.
 
 ---
@@ -10,8 +10,71 @@
 |---|---|---|---|
 | Filler820 Publisher | `source\filler820_publisher\filler820_publisher.exe` | — | `plc.Filler820` (publish) |
 | Filler820 Monitor | `source\filler820_monitor\filler820_monitor.exe` | **8086** | `plc.Filler820` (subscribe) |
-| HMPS Publisher | `Services\hmps\hmps_publisher.exe` | — | `plc.HMPS` (publish) |
-| HMPS Downtime Tracker | `Services\hmps\downtime_tracker.exe` | **8083** | `plc.HMPS` (subscribe) |
+| HMPS Publisher | `source\hmps_publisher_recovered\hmps_publisher.exe` | — | `plc.HMPS` (publish) |
+| HMPS Downtime Tracker | `source\downtime_tracker\downtime_tracker_hmps.exe` | **8085** | `plc.HMPS` (subscribe) |
+| Plant Dashboard | `source\plant_dashboard\plant_dashboard.exe` | **8090** | — (proxy gateway) |
+
+---
+
+## Plant Dashboard — Unified Monitor
+
+The Plant Dashboard (`plant_dashboard`) is a single unified web UI that proxies data from all machine services. It does **not** connect to NATS or PostgreSQL directly — it forwards requests to each machine's API.
+
+```
+http://localhost:8090
+```
+
+### Startup (all local services)
+
+Start each in its own terminal, in order:
+
+```powershell
+# 1 — Filler 820 Publisher (reads OPC UA → publishes to NATS)
+cd "d:\PCH01_Production\source\filler820_publisher" ; .\filler820_publisher.exe
+
+# 2 — Filler 820 Monitor (subscribes NATS → PostgreSQL → serves :8086)
+cd "d:\PCH01_Production\source\filler820_monitor"  ; .\filler820_monitor.exe
+
+# 3 — HMPS Downtime Tracker (subscribes NATS → PostgreSQL → serves :8085)
+cd "d:\PCH01_Production\source\downtime_tracker" ; .\downtime_tracker_hmps.exe
+
+# 4 — Plant Dashboard proxy (serves :8090, proxies → :8086 and :8085)
+cd "d:\PCH01_Production\source\plant_dashboard" ; .\plant_dashboard.exe
+```
+
+Open browser: **http://localhost:8090**
+
+### Startup (dashboard only — read from live server services)
+
+If the HMPS downtime tracker is already running on the server (port 8085), update `config.json` to point at the server IP, then start only the dashboard:
+
+```powershell
+# Edit config.json target for hmps:
+#   "hmps": "http://10.109.10.8:8085"
+cd "d:\PCH01_Production\source\plant_dashboard" ; .\plant_dashboard.exe
+```
+
+### proxy_targets (config.json)
+
+```json
+{
+  "port": 8090,
+  "proxy_targets": {
+    "f820":    "http://localhost:8086",
+    "hmps":    "http://localhost:8085",
+    "pch01":   "http://localhost:8083",
+    "reports": "http://localhost:8084"
+  }
+}
+```
+
+### API status check
+
+```powershell
+Invoke-WebRequest http://localhost:8090/api/status -UseBasicParsing | Select-Object Content
+```
+
+Returns `{"services":{"f820":"online","hmps":"online",...}}`
 
 ---
 
@@ -85,8 +148,10 @@ Shift opened: 2026-06-24 DAY id=1 cansAtStart=...
 **Dashboard:** http://localhost:8086  
 **Health:**    http://localhost:8086/health
 
+**Note:** The standalone F820 dashboard at :8086 still works, but the unified Plant Dashboard at http://localhost:8090 is now the primary UI. The Plant Dashboard proxies all F820 API calls through `/proxy/f820/`.
+
 **Dashboard layout:** Three-tab interface (Stoppages / Shift Reports / Fault Codes).
-Top section: Machine State card (left) + 3 KPI cards (Stoppages, Cans Produced, Shift Elapsed) + Time Distribution card.
+Top section: Machine State card (left) + KPI cards + Time Distribution card.
 
 **Dashboard backup/revert:** The previous single-card layout is preserved as `web/index_v1.html`.
 To revert:
@@ -112,26 +177,61 @@ cd "d:\PCH01_Production\source\filler820_monitor"  ; .\filler820_monitor.exe
 ### HMPS Publisher (if needed)
 
 ```powershell
-cd "d:\PCH01_Production\Services\hmps"
+cd "d:\PCH01_Production\source\hmps_publisher_recovered"
 .\hmps_publisher.exe
 ```
 
-- OPC UA: `opc.tcp://10.109.10.8:49320` (channel `HMPS`)
+- OPC UA: `opc.tcp://10.109.10.8:49320` (KEPServer, channel `HMPS`, device `HMPS`)
 - NATS:   `nats://10.109.10.8:4222`
 - Topic:  `plc.HMPS`
+- Tags:   `config/tags.csv` (425 enabled, read in 100-tag chunks per request)
+- Payload format: `{ "plc": "HMPS", "tags": { "CYCLE_STOPPED": false, ... }, "timestamp": "..." }`
+
+> **Note:** Always use `source\hmps_publisher_recovered\` — not `source\hmps_publisher\` (rebuilt version has wrong payload format).
+
+> **Note:** The Python `plc_nats_service_python` previously published `plc.HMPS` by reading `Shift_Log_Info` directly from the HMPS PLC via EtherNet/IP. That service is superseded by this Go publisher and should be discontinued on the server.
+
+**OPC UA node ID format:** `ns=2;s=HMPS.HMPS.Global.<TagName>`  
+Example: `ns=2;s=HMPS.HMPS.Global.Cycle_Stopped`
+
+**KEPServer channel list (confirmed 2026-07-02 via OPC UA browse):**
+CanWasher, Demo Filler, Filler_820, Filler_Rebuilt, HMPS, KS_Line_01, KS_Line_02,
+Main_Line, Pouch_Line_01, Pouch_Line_02, POWER, Rebuilt Filler, Ref_Compressor1-3,
+Refrigiration, Retorts, SLC_ETH_PRC1, SLC_ETH_PRC2, VOLPAK, Water_Cooling, Water_Treatment
+
+**If tags return StatusBad — diagnose HMPS PLC connection in Kepware:**
+
+```powershell
+# Check if HMPS PLC is connected in Kepware (run from dev machine)
+cd "d:\PCH01_Production\source\opc_browser"
+.\opc_browser.exe -node "ns=2;s=HMPS.HMPS._System" 2>&1 | Select-String "_Error|_NoError|_SecondsInError|_FailedConnection"
+```
+
+| System tag | Healthy | Problem |
+|---|---|---|
+| `_NoError` | `true` | `false` = device in error |
+| `_Error` | `false` | `true` = device in error |
+| `_FailedConnection` | `false` | `true` = PLC unreachable |
+| `_SecondsInError` | `0` | >0 = seconds since last good comms |
+
+> **Known issue (2026-07-02):** HMPS PLC has been offline in Kepware for ~10 hours (`_SecondsInError=37075`). Publisher connects and publishes but all tag reads return StatusBad → empty `tags: {}`. Will recover automatically when Kepware reconnects to the PLC. Also: stale open stoppage in `hmps_production` DB (id=33, opened 2026-03-30) — close it after HMPS PLC comes back online.
 
 ---
 
 ### HMPS Downtime Tracker (if needed)
 
 ```powershell
-cd "d:\PCH01_Production\Services\hmps"
-.\downtime_tracker_production.exe -config hmps_config.json
+cd "d:\PCH01_Production\source\downtime_tracker"
+.\downtime_tracker_hmps.exe -config hmps_config.json
 ```
 
 - Subscribes to `plc.HMPS`
 - PostgreSQL DB: `hmps_production` on `10.109.10.8`
-- API port: `:8083`
+- API port: `:8085`
+- Config:  `hmps_config.json` (pass explicitly with `-config` flag)
+- Fault map: `config/HMPS_category_mapping.csv`
+
+> **Live server instance:** `HMPS_DowntimeTracker` is running on the server at `http://10.109.10.8:8085`. Do **not** start a local instance while the server service is running — both would subscribe to `plc.HMPS` and write duplicate events to `hmps_production`. Swap the binary on the server during a maintenance window only.
 
 ---
 
@@ -144,12 +244,59 @@ Test-NetConnection 10.109.10.8 -Port 4222
 # Is PostgreSQL reachable?
 Test-NetConnection 10.109.10.8 -Port 5432
 
-# Is Filler 820 dashboard up?
+# Is Filler 820 monitor up?
 Invoke-WebRequest http://localhost:8086/health -UseBasicParsing | Select-Object StatusCode, Content
+
+# Is Plant Dashboard up?
+Invoke-WebRequest http://localhost:8090/api/status -UseBasicParsing | Select-Object -Expand Content
 
 # Does the filler820_production DB exist on the server?
 # Run in pgAdmin or psql: \l
 ```
+
+---
+
+## Filler 820 Monitor — Live API Fields (2026-07-01)
+
+`GET http://localhost:8086/api/filler820/live` returns:
+
+| Field | Type | Notes |
+|---|---|---|
+| `seq_run/stopped/held/holding/ready/…` | bool | PackML state booleans |
+| `seq_st_code` | int | PackML numeric state (50=RUN, 60=HELD, 80=STOPPED, 100=IDLE) |
+| `seq_step` | int | Sequencer step number (0=Idle, 10-40=Starting, 3000-3010=Holding, etc.) |
+| `seq_fault_code` | int | SEQ fault code (0=none) |
+| `em_step` | int | EM module step (0=inactive) |
+| `em_fault_code` | int | EM fault code |
+| `em_automan` | bool | true=AUTO, false=MANUAL |
+| `build_back_en` | bool | Downstream accumulation active |
+| `build_back_acc_ms` | int | Build-back timer accumulated ms |
+| `can_production_cnt` | int | Production counter (resets on shift start) |
+| `can_total_cnt` | int | Lifetime total counter |
+| `cans_per_min` | int | Live rate |
+| `recipe_type_id` | int | Active recipe integer ID from PLC |
+| `recipe_name` | string | Recipe name string (empty if not loaded or path wrong) |
+| `at` | string | ISO timestamp of last message |
+
+**SEQ Step reference (from L5X SEQ_F820, exported 2026-06-24):**
+
+| Step | Description |
+|---|---|
+| 0 | Idle — awaiting START |
+| 10 | Starting — enable infeed conveyor (MOT11019) |
+| 20 | Starting — enable main drive (MOT11018) + MOT11026 |
+| 30 | Starting — open filling valve (VY11022) |
+| 40+ | Running |
+| 3000 | Holding — de-energise drives |
+| 3010 | Holding complete |
+| 4000 | Restarting — resume from held |
+| 4010 | Restarting complete |
+| 5000 | Stopping — de-energise drives |
+| 5010 | Stopping complete |
+| 6000 | Aborting — set safe state |
+| 6010 | Aborting complete |
+
+**Time distribution fix (2026-07-01):** Prior to this date, the monitor's state time accumulation used overlapping `if` blocks, causing `heldSeconds`, `stoppedSeconds`, `buildBackSeconds`, and `faultSeconds` to increment simultaneously. This inflated totals by ~1.6×. Fixed in source and binary: now uses an exclusive `switch` (priority: fault > held > build-back > running > stopped). Any shift data before this fix will have inflated counters.
 
 ---
 

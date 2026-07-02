@@ -1,0 +1,19 @@
+{
+  "nats_url": "nats://10.109.10.8:4222",
+  "nats_topic": "plc.PCH01",
+  "database_driver": "postgres",
+  "database_dsn": "host=10.109.10.8 port=5432 user=pch01_dt password=wwAdmin dbname=pch01_downtime sslmode=disable",
+  "database_path": "./data/downtime_tracker.db",
+  "api_port": 8083,
+  "api_host": "localhost",
+  "min_stoppage_duration": 30,
+  "hmi_threshold_duration": 600,
+  "acknowledgment_timeout": 5,
+  "tag_flutter_window": 10,
+  "report_generation_time": "07:05",
+  "monitored_tags": ["VP1_Stopped", "VP2_Stopped"],
+  "downtime_mode": "pch01_hmi_assisted",
+  "machine_id": "PCH01",
+  "hmps_fault_config": "",
+  "snapshot_test_interval_minutes": 0
+}

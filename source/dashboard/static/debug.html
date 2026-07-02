@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Dashboard</title>
+    <style>
+        body { font-family: monospace; }
+        #debug-log { background: #f0f0f0; padding: 10px; height: 400px; overflow-y: scroll; border: 1px solid #ccc; }
+        .error { color: red; }
+        .warn { color: orange; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Debug Dashboard - WebSocket Connection</h1>
+    <div id="status">Status: <span id="connection-text">Connecting...</span></div>
+    <div id="debug-log"></div>
+    
+    <script>
+        // Override console to show on page
+        const logDiv = document.getElementById('debug-log');
+        const originalLog = console.log;
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        
+        function addToLog(level, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const p = document.createElement('p');
+            p.className = level;
+            p.textContent = `[${timestamp}] ${level.toUpperCase()}: ${message}`;
+            logDiv.appendChild(p);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            addToLog('info', args.join(' '));
+            originalLog.apply(console, args);
+        };
+        
+        console.warn = function(...args) {
+            addToLog('warn', args.join(' '));
+            originalWarn.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            addToLog('error', args.join(' '));
+            originalError.apply(console, args);
+        };
+        
+        // Utility functions (simplified from utils.js)
+        function updateConnectionStatus(isConnected) {
+            const statusText = document.getElementById('connection-text');
+            if (statusText) {
+                statusText.textContent = isConnected ? 'Connected' : 'Disconnected';
+                statusText.style.color = isConnected ? 'green' : 'red';
+            }
+        }
+        
+        function log(level, message) {
+            console[level](message);
+        }
+        
+        function safeJsonParse(jsonString) {
+            try {
+                return JSON.parse(jsonString);
+            } catch (error) {
+                log('error', `JSON parse error: ${error.message}`);
+                return null;
+            }
+        }
+        
+        // Simplified WebSocket client
+        class DebugWebSocketClient {
+            constructor() {
+                this.ws = null;
+                this.reconnectInterval = 5000;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 10;
+                this.isConnected = false;
+                this.url = this.getWebSocketURL();
+                
+                log('info', `Initializing WebSocket client`);
+                log('info', `WebSocket URL: ${this.url}`);
+                this.connect();
+            }
+            
+            getWebSocketURL() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const host = window.location.host;
+                const url = `${protocol}//${host}/ws`;
+                log('info', `Generated WebSocket URL: ${url} (protocol: ${protocol}, host: ${host})`);
+                return url;
+            }
+            
+            connect() {
+                try {
+                    log('info', `Attempting to connect to WebSocket at ${this.url}`);
+                    log('info', `Connection attempt #${this.reconnectAttempts + 1}`);
+                    
+                    this.ws = new WebSocket(this.url);
+                    
+                    this.ws.onopen = () => {
+                        log('info', '✅ WebSocket connected successfully!');
+                        this.isConnected = true;
+                        this.reconnectAttempts = 0;
+                        updateConnectionStatus(true);
+                    };
+                    
+                    this.ws.onmessage = (event) => {
+                        log('info', `📨 WebSocket message received: ${event.data}`);
+                    };
+                    
+                    this.ws.onclose = (event) => {
+                        log('warn', `❌ WebSocket closed: Code=${event.code}, Reason="${event.reason}", WasClean=${event.wasClean}`);
+                        this.isConnected = false;
+                        updateConnectionStatus(false);
+                        this.scheduleReconnect();
+                    };
+                    
+                    this.ws.onerror = (error) => {
+                        log('error', `🚨 WebSocket error occurred`);
+                        log('error', `Error object: ${JSON.stringify(error)}`);
+                        this.isConnected = false;
+                        updateConnectionStatus(false);
+                    };
+                    
+                } catch (error) {
+                    log('error', `❌ Exception during WebSocket connection: ${error.message}`);
+                    log('error', `Error stack: ${error.stack}`);
+                    this.scheduleReconnect();
+                }
+            }
+            
+            scheduleReconnect() {
+                if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+                    log('error', `❌ Maximum reconnection attempts (${this.maxReconnectAttempts}) reached. Stopping.`);
+                    return;
+                }
+                
+                this.reconnectAttempts++;
+                const delay = this.reconnectInterval;
+                
+                log('info', `⏰ Scheduling reconnection attempt ${this.reconnectAttempts} in ${delay}ms`);
+                
+                setTimeout(() => {
+                    if (!this.isConnected) {
+                        log('info', `🔄 Executing reconnection attempt ${this.reconnectAttempts}`);
+                        this.connect();
+                    } else {
+                        log('info', `⏭️  Skipping reconnection - already connected`);
+                    }
+                }, delay);
+            }
+        }
+        
+        // Initialize debug client
+        log('info', 'Starting debug WebSocket client...');
+        const debugClient = new DebugWebSocketClient();
+        
+        // Add manual reconnect button
+        const button = document.createElement('button');
+        button.textContent = 'Force Reconnect';
+        button.onclick = () => {
+            log('info', '🔄 Manual reconnection triggered');
+            if (debugClient.ws) {
+                debugClient.ws.close();
+            }
+            debugClient.reconnectAttempts = 0;
+            setTimeout(() => debugClient.connect(), 1000);
+        };
+        document.body.insertBefore(button, logDiv);
+    </script>
+</body>
+</html>

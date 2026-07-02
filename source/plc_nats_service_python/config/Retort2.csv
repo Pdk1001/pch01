@@ -1,0 +1,4 @@
+topic_name,ip_address,tag_name,update_rate,description
+Retort2,10.109.97.164,Retort_Temp.eu_val,2.5,Retort 1 Temperature
+Retort2,10.109.97.164,Retort_Press.eu_val,2.5,Retort 1 Pressure
+Retort2,10.109.97.164,Chart_Recorder_Trigger,1,Retort 1 Trigger

@@ -355,6 +355,214 @@ HMPS_DowntimeTracker (C:\Services\hmps\downtime_tracker_hmps.exe)
 | OPC Endpoint | `opc.tcp://10.109.10.8:49320` (TopServer 6 / KEPServer) |
 | NATS Topic | `plc.HMPS` |
 | Publisher Exe | `C:\Services\hmps\hmps_publisher.exe` |
+
+---
+
+## Source Code Recovery — 2026-07-01 (opc_server folder recovered)
+
+**Date:** 2026-07-01  
+**Source:** `D:\opc_server\` — a partially recovered historical dev repo from a previously unrecovered drive.  
+**Discovery document in recovered folder:** `D:\opc_server\project_discovery.md` — written 2026-06-03 by the developer, after the original crash. This is the most authoritative description of the system state at the time of the second attempt at recovery. It supersedes the February 2026 deployment package notes wherever they conflict.
+
+### What Was Found in D:\opc_server\
+
+70 Go source files across 7 Go modules. Full source recovered for services that were previously listed as lost:
+
+| Module | Path in opc_server | Date | Description |
+|---|---|---|---|
+| `alarm_manager` | `alarm_manager/` | Oct 2025 | Alarm detection, SQLite `alarm_data.db`, OEE metrics |
+| `downtime_tracker` | `downtime_tracker/` | Apr 2026 | **Most complete.** Dual SQLite/PostgreSQL, PCH01 + HMPS modes in one binary |
+| `production_monitor` | `production_monitor/` | Feb 2026 | Shift summary service, SQLite only (PostgreSQL migration was planned but not in source) |
+| `dashboard` | `dashboard/` | Mar 2026 | Go backend + all JS/CSS frontend including HMPS pages |
+| `hmps_publisher` | `hmps_publisher/` | Mar 2026 | Original OPC UA → NATS Go publisher with correct payload format |
+| `plc_nats_service` (Python) | `deployed on server discovered/plc_server/PLC_NATS_Service/` | Dec 2024 | **The currently live server publisher.** Python service (poc.py, PyInstaller exe) |
+
+Additional findings:
+- Full Python source for the live **PLC NATS Service** (`poc.py`, `hmps_subscriber.py`) — this service publishes ALL NATS topics (`plc.PCH01`, `plc.HMPS`, `plc.KS_Line`, `plc.Retort1-6`) on the live server
+- Deployed dashboard artefacts (`dashboard.exe` v1.1, all missing JS/CSS files)
+- Deployed alarm manager binary (matches Feb 2026 build)
+- Config files: `hmps_config.json`, `pch01_config.json` for the downtime tracker (PostgreSQL-targeted)
+
+### What Was Imported to This Workspace
+
+All imports were additive — **no existing files were overwritten**.
+
+| Destination | Source | Files |
+|---|---|---|
+| `source/alarm_manager/` | `opc_server/alarm_manager/` | 59 files (Go source + database) |
+| `source/downtime_tracker/` | `opc_server/downtime_tracker/` | 54 files (Go source, configs, tools) |
+| `source/production_monitor/` | `opc_server/production_monitor/` | 37 files (Go source, tools) |
+| `source/dashboard/` | `opc_server/dashboard/` + deployed static | 56 files including all JS/CSS |
+| `source/hmps_publisher_recovered/` | `opc_server/hmps_publisher/` | Reference copy — correct NATS format |
+| `source/plc_nats_service_python/` | `opc_server/deployed on server discovered/.../src/` | Python source of live server publisher |
+
+### Still Missing
+
+- **Reporting API Go source** — not found anywhere. Binary only (`reporting_api_production.exe`, port 8084). All recovery locations searched. This service must be rebuilt from scratch if needed.
+- Production monitor PostgreSQL source — the recovered source is SQLite-only; the PostgreSQL migration was planned but not committed.
+
+### Critical Finding — hmps_publisher Payload Format
+
+The **rebuilt** `source/hmps_publisher/main.go` (done June 22, 2026 during initial recovery) uses the **wrong** NATS message format:
+```json
+{ "topic": "plc.HMPS", "timestamp": "...", "tags": { "CYCLE_STOPPED": { "value": false, "quality": "Good" } } }
+```
+
+The **original** `source/hmps_publisher_recovered/main.go` uses the **correct** format that matches the PCH01 contract and that all downstream services (downtime_tracker, dashboard, alarm_manager) expect:
+```json
+{ "plc": "HMPS", "timestamp": "...", "tags": { "CYCLE_STOPPED": false, ... } }
+```
+
+**Before building any new HMPS publisher, the source must be replaced with the recovered version.**
+
+### Critical Finding — Architecture at Crash Time (June 2026)
+
+The `project_discovery.md` document clarifies that by June 2026 (at crash time), the architecture had diverged from the Feb 2026 docs in important ways:
+
+| Component | Feb 2026 doc assumed | June 2026 reality |
+|---|---|---|
+| PLC data publisher | Go `plc_monitor_production.exe` | **Python `plc_nats_service.exe`** — handles PCH01, HMPS, KS_Line, Retort1-6 |
+| HMPS publisher | Go `hmps_publisher.exe` on server | Python service handles HMPS too; Go publisher may be retired |
+| PCH01 Downtime Tracker | Running on server | Running on **dev machine** (port 8083, SQLite) — data was lost when dev offline |
+| Dashboard | Running on server | Running on **dev machine** (port 8081) |
+| KS_Line PLC | Not documented | Added — IP `10.109.99.124`, published to `plc.KS_Line`, no Go source exists |
+| PostgreSQL migration | Planned | pch01_downtime had 7 real events (April 2026), pch01_production still empty |
+
+---
+
+## Updated Phase Checklist — 2026-07-01
+
+### Phase 1 — Map the Live Server ✅ COMPLETE
+
+### Phase 2 — Source Code Recovery ✅ SUBSTANTIALLY COMPLETE
+
+| Service | Source | Status |
+|---|---|---|
+| `hmps_publisher` | `source/hmps_publisher_recovered/` | ✅ Recovered — original, correct format |
+| `hmps_downtime_tracker` / HMPS mode | `source/downtime_tracker/` | ✅ Recovered — dual-mode binary |
+| `alarm_manager` | `source/alarm_manager/` | ✅ Recovered |
+| `production_monitor` | `source/production_monitor/` | ✅ Recovered (SQLite only) |
+| `dashboard` | `source/dashboard/` | ✅ Recovered (source is behind v1.1 exe — frontend JS bridges gap) |
+| `plc_nats_service` (Python) | `source/plc_nats_service_python/` | ✅ Recovered (currently live) |
+| `filler820_monitor` | `source/filler820_monitor/` | ✅ Active development |
+| `filler820_publisher` | `source/filler820_publisher/` | ✅ Active development |
+| `reporting_api` | — | ❌ **Source NOT FOUND** — binary only |
+| `plc_monitor` (Go, PCH01) | — | ⚠️ Feb 2026 binary. Python service now covers PCH01 on server |
+| `KS_Line` (any) | — | ❌ **No Go source** — Python service only |
+
+### Phase 3 — Unified Dashboard ✅ COMPLETE (2026-07-01)
+
+`source/plant_dashboard/` is built and working at http://localhost:8090.
+
+| Component | Status |
+|---|---|
+| Go proxy backend (`main.go`) | ✅ Built (`plant_dashboard.exe`) |
+| CSS design system (`plant.css`) | ✅ Complete |
+| Shell navigation (`shell.js`) | ✅ Complete |
+| Filler 820 page (`page-f820.js`) | ✅ Complete — live data, all fields correct |
+| HMPS page (`page-hmps.js`) | ✅ Complete — needs HMPS services running |
+| Overview page (`page-overview.js`) | ✅ Complete |
+| VP1/VP2 pages | ⏳ Deferred — PCH01 DT must move to server first |
+
+### Phase 4 — HMPS Rebuild
+
+See section below.
+
+### Phase 5 — PCH01 PostgreSQL Migration
+
+- Downtime tracker source supports PostgreSQL (`pch01_config.json` has correct DSN)
+- Production monitor needs PostgreSQL path added (SQLite only in recovered source)
+- Pattern to follow: `source/downtime_tracker/` HMPS implementation (dual-driver, `Rebind()`)
+
+---
+
+## HMPS Rebuild Plan — 2026-07-01
+
+### Objective
+
+Produce two deployable HMPS binaries that can replace the currently running HMPS services on the server during the next maintenance window:
+1. `hmps_publisher.exe` — OPC UA (KEPServer) → NATS
+2. `downtime_tracker_hmps.exe` — NATS → PostgreSQL + REST API :8085
+
+The server's live services **must not be disturbed** until the new binaries are fully tested locally.
+
+### Service 1: hmps_publisher
+
+**Source:** `source/hmps_publisher_recovered/main.go` (original March 2026 — correct payload format)
+
+**Config:** `source/hmps_publisher_recovered/config/tags.csv` — 30+ tags including 70 FAULTS.F[n] bits, HMPS normalized reporting tags, and native fallback tags. This is the authoritative tag list.
+
+**NATS payload contract:**
+```json
+{ "plc": "HMPS", "timestamp": "2026-07-01T07:00:00Z", "tags": { "CYCLE_STOPPED": false, "HMPS_CASE_COUNTER": 1234, ... } }
+```
+
+**Build steps:**
+1. Copy `source/hmps_publisher_recovered/` content over `source/hmps_publisher/` (replace main.go and go.mod)
+2. Copy `source/hmps_publisher_recovered/config/tags.csv` → `source/hmps_publisher/config/tags.csv`
+3. Run `go mod tidy` in `source/hmps_publisher/`
+4. Run `go build -ldflags="-s -w" -o hmps_publisher.exe .`
+5. Test against local NATS listener
+
+**Known behaviour:**
+- Retries OPC UA connection indefinitely on failure
+- Batch-reads all enabled tags per publish interval (default 1s)
+- Skips tags with non-OK OPC status (logs warning, does not halt)
+- Tags with `Enabled=false` in CSV are loaded but excluded from publish
+- FAULTS.F[n] are comment lines in tags.csv — check all are `Enabled=true`
+
+### Service 2: hmps_downtime_tracker (downtime_tracker in HMPS mode)
+
+**Source:** `source/downtime_tracker/` — single binary, mode controlled by config file
+
+**Config to use:** `source/downtime_tracker/hmps_config.json`
+```json
+{
+  "nats_url": "nats://10.109.10.8:4222",
+  "nats_topic": "plc.HMPS",
+  "database_driver": "postgres",
+  "database_dsn": "host=localhost port=5432 user=hmps password=hmps_secure_2026 dbname=hmps_production sslmode=disable",
+  "api_port": 8085,
+  "downtime_mode": "hmps_auto_reason",
+  "machine_id": "HMPS",
+  "hmps_fault_config": "config/HMPS_category_mapping.csv",
+  "report_generation_time": "07:05",
+  "min_stoppage_duration": 30,
+  "tag_flutter_window": 10
+}
+```
+
+**Fault mapping file required:** `source/downtime_tracker/config/HMPS_category_mapping.csv`  
+This file is available at `Services/hmps/HMPS_category_mapping.csv` in this workspace — copy it before building.
+
+**Build steps:**
+1. Ensure Go module dependencies are up to date: `go mod tidy` in `source/downtime_tracker/`
+2. Run `go build -ldflags="-s -w" -o downtime_tracker_hmps.exe .`
+3. Place alongside `hmps_config.json` and `config/HMPS_category_mapping.csv`
+4. Test locally pointing at production NATS (read-only observation first)
+
+**Key behaviour (hmps_auto_reason mode):**
+- Stop trigger: `CYCLE_STOPPED` tag goes `true`
+- Resume trigger: `CYCLE_STOPPED` returns `false`
+- Fault reason: scans `FAULTS.F[n]` bits; first active fault → lookup in HMPS_category_mapping.csv
+- If no fault bit active at stop: reason = "Unclassified / No fault bits active"
+- Shift snapshot triggered at 07:00 daily (reads HMPS_DS_*/HMPS_NS_* tags from NATS)
+- Reports written to `hmps_daily_reports` PostgreSQL table
+- Flutter window: stoppages < 10s merged/discarded
+
+### HMPS Deployment Checklist (for maintenance window)
+
+- [ ] Build and test both binaries locally
+- [ ] Confirm `plc.HMPS` NATS message format matches `{ "plc": "HMPS", ... }` with live capture
+- [ ] Confirm `hmps_production` PostgreSQL schema is compatible (no migration needed if table structure unchanged)
+- [ ] Back up current server binaries: `C:\Services\hmps\hmps_publisher.exe`, `C:\Services\hmps\downtime_tracker_hmps.exe`
+- [ ] Copy new binaries + config + HMPS_category_mapping.csv to `C:\Services\hmps\` on server
+- [ ] Stop `HMPS_Publisher` service on server
+- [ ] Stop `HMPS_DowntimeTracker` service on server
+- [ ] Start `HMPS_Publisher` service — verify OPC UA connection in logs
+- [ ] Start `HMPS_DowntimeTracker` service — verify NATS subscription + DB connection in logs
+- [ ] Monitor for 10 minutes: confirm stoppages being recorded correctly
+- [ ] Rollback plan: restore backed-up binaries if any issue
 | Publisher Args | `-endpoint opc.tcp://10.109.10.8:49320 -nats nats://10.109.10.8:4222 -tags config/tags.csv -interval 1s` |
 | Downtime Exe | `C:\Services\hmps\downtime_tracker_hmps.exe` |
 | Downtime Mode | `hmps_auto_reason` — auto-classifies stops using `HMPS_category_mapping.csv` |

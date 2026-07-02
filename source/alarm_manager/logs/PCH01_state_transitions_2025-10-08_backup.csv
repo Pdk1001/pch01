@@ -1,0 +1,35 @@
+date,time,plc,tag_name,event,message,on_time,off_time,duration_seconds
+2025-10-08,05:38:38,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,
+2025-10-08,06:08:16,PCH01,VP2_Running,OFF,Volpak 2 Filler Running,05:38:38,06:08:16,1778.00
+2025-10-08,06:08:16,PCH01,VP2_Running,OFF,05:32:05,06:08:16,2171.00
+2025-10-08,06:08:16,PCH01,VP2_Stopped,ON,Volpak 2 Filler Stopped,,,
+2025-10-08,06:08:16,PCH01,VP2_Stopped,ON,,,
+2025-10-08,06:08:49,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,
+2025-10-08,06:08:49,PCH01,VP2_Running,ON,,,
+2025-10-08,06:08:49,PCH01,VP2_Stopped,OFF,06:08:16,06:08:49,33.00
+2025-10-08,06:08:49,PCH01,VP2_Stopped,OFF,Volpak 2 Filler Stopped,06:08:16,06:08:49,33.00
+2025-10-08,06:09:11,PCH01,VP2_Running,OFF,Volpak 2 Filler Running,06:08:49,06:09:11,22.00
+2025-10-08,06:09:11,PCH01,VP2_Running,OFF,06:08:49,06:09:11,22.00
+2025-10-08,06:09:11,PCH01,VP2_Stopped,ON,Volpak 2 Filler Stopped,,,
+2025-10-08,06:09:11,PCH01,VP2_Stopped,ON,,,
+2025-10-08,06:09:37,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,
+2025-10-08,06:09:37,PCH01,VP2_Running,ON,,,
+2025-10-08,06:09:37,PCH01,VP2_Stopped,OFF,Volpak 2 Filler Stopped,06:09:11,06:09:37,26.00
+2025-10-08,06:09:37,PCH01,VP2_Stopped,OFF,06:09:11,06:09:37,26.00
+2025-10-08,06:10:08,PCH01,VP2_Running,OFF,06:09:37,06:10:08,31.00
+2025-10-08,06:10:08,PCH01,VP2_Running,OFF,Volpak 2 Filler Running,06:09:37,06:10:08,31.00
+2025-10-08,06:10:08,PCH01,VP2_Stopped,ON,,,
+2025-10-08,06:10:08,PCH01,VP2_Stopped,ON,Volpak 2 Filler Stopped,,,
+2025-10-08,06:10:09,PCH01,VP2_Running,ON,,,
+2025-10-08,06:10:09,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,
+2025-10-08,06:10:09,PCH01,VP2_Stopped,OFF,06:10:08,06:10:09,1.00
+2025-10-08,06:10:09,PCH01,VP2_Stopped,OFF,Volpak 2 Filler Stopped,06:10:08,06:10:09,1.00
+2025-10-08,06:13:17,PCH01,VP2_Running,OFF,06:10:09,06:13:17,188.00
+2025-10-08,06:13:17,PCH01,VP2_Running,OFF,Volpak 2 Filler Running,06:10:09,06:13:17,188.00
+2025-10-08,06:13:17,PCH01,VP2_Stopped,ON,,,
+2025-10-08,06:13:17,PCH01,VP2_Stopped,ON,Volpak 2 Filler Stopped,,,
+2025-10-08,06:13:18,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,
+2025-10-08,06:13:18,PCH01,VP2_Running,ON,,,
+2025-10-08,06:13:18,PCH01,VP2_Stopped,OFF,Volpak 2 Filler Stopped,06:13:17,06:13:18,1.00
+2025-10-08,06:13:18,PCH01,VP2_Stopped,OFF,06:13:17,06:13:18,1.00
+2025-10-08,08:20:21,PCH01,VP2_Running,ON,Volpak 2 Filler Running,,,

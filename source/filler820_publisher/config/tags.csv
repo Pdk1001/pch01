@@ -38,4 +38,4 @@ INFEED_CAN_COUNT,ns=2;s=Filler_820.Device1.Global.InfeedCanCount,Long,true,Cans 
 CANS_PER_MIN,ns=2;s=Filler_820.Device1.Global.CanPerMin,Long,true,Live cans-per-minute rate
 # ─── Recipe ───────────────────────────────────────────────────────────────────
 RECIPE_TYPE_ID,ns=2;s=Filler_820.Device1.Global.CURRENT_RECIPE.TypeID,Short,true,Active recipe type ID
-RECIPE_NAME,ns=2;s=Filler_820.Device1.Global.CURRENT_RECIPE.Name.DATA,String,false,Active recipe name string (disabled - verify string array handling first)
+RECIPE_NAME,ns=2;s=Filler_820.Device1.Global.CURRENT_RECIPE.Name.DATA,String,true,Active recipe name string

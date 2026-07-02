@@ -90,9 +90,11 @@ type PlcSnapshot struct {
 	SeqInterlock     bool      `json:"seq_interlock"`
 	SeqAlarm         bool      `json:"seq_alarm"`
 	SeqStCode        int64     `json:"seq_st_code"`
+	SeqStep          int64     `json:"seq_step"`
 	SeqFaultCode     int64     `json:"seq_fault_code"`
 	EmStFlt          bool      `json:"em_st_flt"`
 	EmFaultCode      int64     `json:"em_fault_code"`
+	EmStep           int64     `json:"em_step"`
 	EmAutoMan        bool      `json:"em_automan"`
 	CanStop          bool      `json:"can_stop"`
 	BuildBackEn      bool      `json:"build_back_en"`
@@ -101,6 +103,7 @@ type PlcSnapshot struct {
 	CanTotalCnt      int64     `json:"can_total_cnt"`
 	CansPerMin       int64     `json:"cans_per_min"`
 	RecipeTypeID     int64     `json:"recipe_type_id"`
+	RecipeName       string    `json:"recipe_name,omitempty"`
 }
 
 func boolVal(tags map[string]TagValue, name string) bool {
@@ -115,6 +118,17 @@ func boolVal(tags map[string]TagValue, name string) bool {
 		return v != 0
 	}
 	return false
+}
+
+func strVal(tags map[string]TagValue, name string) string {
+	tv, ok := tags[name]
+	if !ok || tv.Quality != "Good" {
+		return ""
+	}
+	if s, ok := tv.Value.(string); ok {
+		return strings.TrimRight(s, "\x00")
+	}
+	return ""
 }
 
 func intVal(tags map[string]TagValue, name string) int64 {
@@ -151,9 +165,11 @@ func decodeSnapshot(msg *NATSMessage) *PlcSnapshot {
 		SeqInterlock:     boolVal(t, "SEQ_INTERLOCK"),
 		SeqAlarm:         boolVal(t, "SEQ_ALARM"),
 		SeqStCode:        intVal(t, "SEQ_ST_CODE"),
+		SeqStep:          intVal(t, "SEQ_STEP"),
 		SeqFaultCode:     intVal(t, "SEQ_FAULT_CODE"),
 		EmStFlt:          boolVal(t, "EM_ST_FLT"),
 		EmFaultCode:      intVal(t, "EM_FAULT_CODE"),
+		EmStep:           intVal(t, "EM_STEP"),
 		EmAutoMan:        boolVal(t, "EM_AUTOMAN"),
 		CanStop:          boolVal(t, "CAN_STOP"),
 		BuildBackEn:      boolVal(t, "BUILD_BACK_EN"),
@@ -162,6 +178,7 @@ func decodeSnapshot(msg *NATSMessage) *PlcSnapshot {
 		CanTotalCnt:      intVal(t, "CAN_TOTAL_COUNT"),
 		CansPerMin:       intVal(t, "CANS_PER_MIN"),
 		RecipeTypeID:     intVal(t, "RECIPE_TYPE_ID"),
+		RecipeName:       strVal(t, "RECIPE_NAME"),
 	}
 }
 
@@ -837,19 +854,19 @@ func (m *Monitor) tick(now time.Time) {
 	m.lastAt = localNow
 
 	if m.shift != nil {
-		if snap.SeqRun {
-			m.shift.runSeconds += delta
-		} else {
-			m.shift.stoppedSeconds += delta
-		}
-		if snap.SeqHeld || snap.SeqHolding {
-			m.shift.heldSeconds += delta
-		}
-		if snap.BuildBackEn {
-			m.shift.buildBackSeconds += delta
-		}
-		if snap.SeqFltGen || snap.SeqEStop {
+		// Mutually exclusive state accounting — priority order matches plant reality:
+		// fault/estop > held/holding > build-back (downstream full) > running > stopped
+		switch {
+		case snap.SeqFltGen || snap.SeqEStop:
 			m.shift.faultSeconds += delta
+		case snap.SeqHeld || snap.SeqHolding:
+			m.shift.heldSeconds += delta
+		case snap.BuildBackEn:
+			m.shift.buildBackSeconds += delta
+		case snap.SeqRun:
+			m.shift.runSeconds += delta
+		default:
+			m.shift.stoppedSeconds += delta
 		}
 		if snap.RecipeTypeID > 0 {
 			m.shift.lastRecipeID = snap.RecipeTypeID
