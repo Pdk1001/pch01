@@ -7,6 +7,7 @@ When this prompt is used, first gather context from:
 - README.md
 - docs/README.md
 - PROJECT_RECOVERY.md
+- docs/OFFSITE_DASHBOARD_PLAN.md  ← active workstream: off-site website (PHP shared hosting + Go relay)
 - any other nearby docs needed for the current task
 
 Then:
