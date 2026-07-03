@@ -170,17 +170,17 @@ Shell.register('frb', (() => {
         }
       }
 
-      set('f820-mode',     d.em_automan ? 'AUTO' : 'MANUAL');
-      set('f820-stcode',   d.seq_st_code != null ? d.seq_st_code : '—');
-      set('f820-step',     stepLabel(d.seq_step));
-      set('f820-em-step',  d.em_step > 0 ? d.em_step : '—');
-      set('f820-recipe',   d.recipe_name ? d.recipe_name : (d.recipe_type_id > 0 ? `ID ${d.recipe_type_id}` : '—'));
-      set('f820-cpm',      d.cans_per_min != null ? Shell.fmt.rate(d.cans_per_min) : '—');
+      set('frb-mode',     d.em_automan ? 'AUTO' : 'MANUAL');
+      set('frb-stcode',   d.seq_st_code != null ? d.seq_st_code : '—');
+      set('frb-step',     stepLabel(d.seq_step));
+      set('frb-em-step',  d.em_step > 0 ? d.em_step : '—');
+      set('frb-recipe',   d.recipe_name ? d.recipe_name : (d.recipe_type_id > 0 ? `ID ${d.recipe_type_id}` : '—'));
+      set('frb-cpm',      d.cans_per_min != null ? Shell.fmt.rate(d.cans_per_min) : '—');
       const cansThisShift = cansAtShiftStart > 0 ? Math.max(0, (d.can_production_cnt || 0) - cansAtShiftStart) : null;
-      set('f820-produced', cansThisShift != null ? Shell.fmt.num(cansThisShift) : '—');
-      set('f820-total',    Shell.fmt.num(d.can_total_cnt));
-      set('f820-bb',       d.build_back_en ? 'YES' : 'No');
-      set('f820-updated',  'Updated ' + Shell.fmt.time(d.at));
+      set('frb-produced', cansThisShift != null ? Shell.fmt.num(cansThisShift) : '—');
+      set('frb-total',    Shell.fmt.num(d.can_total_cnt));
+      set('frb-bb',       d.build_back_en ? 'YES' : 'No');
+      set('frb-updated',  'Updated ' + Shell.fmt.time(d.at));
 
       Shell.setDot('frb', state);
     } catch { Shell.setDot('frb', 'offline'); }
@@ -191,7 +191,7 @@ Shell.register('frb', (() => {
       const d = await Shell.api('frb/api/frb/shifts/current');
 
       cansAtShiftStart = d.cans_at_start || 0;
-      set('f820-shift-label', `${d.shift_type || '—'} — started ${Shell.fmt.time(d.started_at)}`);
+      set('frb-shift-label', `${d.shift_type || '—'} — started ${Shell.fmt.time(d.started_at)}`);
 
       const run  = d.running_seconds    || 0;
       const stop = d.stopped_seconds    || 0;

@@ -1,7 +1,7 @@
 # Filler Rebuilt — Implementation Strategy
-> **Status:** Ready to implement — reconnaissance complete  
+> **Status:** ✅ Phases 0–3 complete — running locally on `feature/filler-rebuilt-monitor`  
 > **Created:** 2026-07-03  
-> **Updated:** 2026-07-03 (OPC UA browse complete, all unknowns resolved)  
+> **Updated:** 2026-07-03 (OPC UA browse complete, all services built and tested, commit `20b79ed`)  
 
 ---
 

@@ -29,6 +29,7 @@ PostgreSQL 15  (10.109.10.8:5432)  db: [device]_production
 |---|---|---|---|---|---|
 | HMPS Line | `hmps_publisher` | `hmps_downtime_tracker` | `hmps_production` | — | `plc.HMPS` |
 | Filler 820 | `filler820_publisher` | `filler820_monitor` | `filler820_production` | 8086 | `plc.Filler820` |
+| Filler Rebuilt | `filler_rebuilt_publisher` | `filler_rebuilt_monitor` | `filler_rebuilt_production` | 8087 | `plc.FillerRebuilt` |
 
 ---
 

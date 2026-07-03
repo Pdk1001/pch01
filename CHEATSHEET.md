@@ -1,5 +1,5 @@
 # PCH01 Production System — Cheat Sheet
-> **Last updated:** 2026-07-02 (rev 5)  
+> **Last updated:** 2026-07-03 (rev 6)  
 > NATS and PostgreSQL are on the server at `10.109.10.8`. All services below connect to them remotely.
 
 ---
@@ -10,6 +10,8 @@
 |---|---|---|---|
 | Filler820 Publisher | `source\filler820_publisher\filler820_publisher.exe` | — | `plc.Filler820` (publish) |
 | Filler820 Monitor | `source\filler820_monitor\filler820_monitor.exe` | **8086** | `plc.Filler820` (subscribe) |
+| FillerRebuilt Publisher | `source\filler_rebuilt_publisher\filler_rebuilt_publisher.exe` | — | `plc.FillerRebuilt` (publish) |
+| FillerRebuilt Monitor | `source\filler_rebuilt_monitor\filler_rebuilt_monitor.exe` | **8087** | `plc.FillerRebuilt` (subscribe) |
 | HMPS Publisher | `source\hmps_publisher_recovered\hmps_publisher.exe` | — | `plc.HMPS` (publish) |
 | HMPS Downtime Tracker | `source\downtime_tracker\downtime_tracker_hmps.exe` | **8085** | `plc.HMPS` (subscribe) |
 | Plant Dashboard | `source\plant_dashboard\plant_dashboard.exe` | **8090** | — (proxy gateway) |
@@ -30,16 +32,22 @@ Start each in its own terminal, in order:
 
 ```powershell
 # 1 — Filler 820 Publisher (reads OPC UA → publishes to NATS)
-cd "d:\PCH01_Production\source\filler820_publisher" ; .\filler820_publisher.exe
+& "d:\PCH01_Production\source\filler820_publisher\filler820_publisher.exe"
 
 # 2 — Filler 820 Monitor (subscribes NATS → PostgreSQL → serves :8086)
-cd "d:\PCH01_Production\source\filler820_monitor"  ; .\filler820_monitor.exe
+& "d:\PCH01_Production\source\filler820_monitor\filler820_monitor.exe" -config "d:\PCH01_Production\source\filler820_monitor\config\config.json"
 
-# 3 — HMPS Downtime Tracker (subscribes NATS → PostgreSQL → serves :8085)
-cd "d:\PCH01_Production\source\downtime_tracker" ; .\downtime_tracker_hmps.exe
+# 3 — Filler Rebuilt Publisher (reads OPC UA → publishes to NATS)
+& "d:\PCH01_Production\source\filler_rebuilt_publisher\filler_rebuilt_publisher.exe" -tags "d:\PCH01_Production\source\filler_rebuilt_publisher\config\tags.csv"
 
-# 4 — Plant Dashboard proxy (serves :8090, proxies → :8086 and :8085)
-cd "d:\PCH01_Production\source\plant_dashboard" ; .\plant_dashboard.exe
+# 4 — Filler Rebuilt Monitor (subscribes NATS → PostgreSQL → serves :8087)
+& "d:\PCH01_Production\source\filler_rebuilt_monitor\filler_rebuilt_monitor.exe" -config "d:\PCH01_Production\source\filler_rebuilt_monitor\config\config.json"
+
+# 5 — HMPS Downtime Tracker (subscribes NATS → PostgreSQL → serves :8085)
+& "d:\PCH01_Production\source\downtime_tracker\downtime_tracker_hmps.exe" -config "d:\PCH01_Production\source\downtime_tracker\hmps_config.json"
+
+# 6 — Plant Dashboard proxy (serves :8090, proxies → :8086, :8087, :8085)
+& "d:\PCH01_Production\source\plant_dashboard\plant_dashboard.exe" -config "d:\PCH01_Production\source\plant_dashboard\config.json"
 ```
 
 Open browser: **http://localhost:8090**
@@ -61,6 +69,7 @@ cd "d:\PCH01_Production\source\plant_dashboard" ; .\plant_dashboard.exe
   "port": 8090,
   "proxy_targets": {
     "f820":    "http://localhost:8086",
+    "frb":     "http://localhost:8087",
     "hmps":    "http://localhost:8085",
     "pch01":   "http://localhost:8083",
     "reports": "http://localhost:8084"
@@ -235,6 +244,51 @@ cd "d:\PCH01_Production\source\downtime_tracker"
 
 ---
 
+### Filler Rebuilt Publisher (if needed)
+
+```powershell
+& "d:\PCH01_Production\source\filler_rebuilt_publisher\filler_rebuilt_publisher.exe" `
+  -tags "d:\PCH01_Production\source\filler_rebuilt_publisher\config\tags.csv"
+```
+
+- OPC UA: `opc.tcp://10.109.10.8:49320` (KEPServer, channel `Filler_Rebuilt`, device `Device1`)
+- NATS:   `nats://10.109.10.8:4222`
+- Topic:  `plc.FillerRebuilt`
+- Tags:   `config/tags.csv` (33 enabled tags)
+- OPC UA node root: `ns=2;s=Filler_Rebuilt.Device1.Global`
+
+> **Note:** Use `-tags` with an absolute path when running from outside the publisher directory. NSSM on the server sets `AppDirectory` so the relative path works there.
+
+> **Shared chassis:** `Filler_Rebuilt.Device1` hosts both `SEQ_FillerRebuilt` AND `SEQ_Filler820` — both fillers run on the same CompactLogix controller. The Filler_820 publisher reads through the `Filler_820` channel; no conflict.
+
+---
+
+### Filler Rebuilt Monitor + Dashboard
+
+Subscribes to `plc.FillerRebuilt`, tracks shift state, records downtime events in PostgreSQL (`filler_rebuilt_production`), and serves the web dashboard.
+
+```powershell
+& "d:\PCH01_Production\source\filler_rebuilt_monitor\filler_rebuilt_monitor.exe" `
+  -config "d:\PCH01_Production\source\filler_rebuilt_monitor\config\config.json"
+```
+
+- NATS:      `nats://10.109.10.8:4222`
+- PostgreSQL: `host=10.109.10.8 port=5432 user=postgres dbname=filler_rebuilt_production`
+- API port:  `:8087`
+- Shifts:    DAY 07:00–19:00 / NIGHT 19:00–07:00 (Africa/Johannesburg)
+
+**Dashboard:** http://localhost:8087  
+**Health:**    http://localhost:8087/health  
+**Live API:**  http://localhost:8087/api/frb/live
+
+**State machine:** identical to Filler_820 — uses `SEQ_FillerRebuilt.*` and `FREBUILT_EM.*` PackML tags.
+
+**Plant Dashboard proxy key:** `frb` → `/proxy/frb/api/frb/*`
+
+> **Fault codes:** `config/fault_codes.csv` was seeded from Filler_820's CSV as a starting point. SEQ fault codes 60+ are machine-specific — update from observed faults or by exporting the `SEQ_FillerRebuilt` routine L5X.
+
+---
+
 ## Quick Checks
 
 ```powershell
@@ -246,6 +300,9 @@ Test-NetConnection 10.109.10.8 -Port 5432
 
 # Is Filler 820 monitor up?
 Invoke-WebRequest http://localhost:8086/health -UseBasicParsing | Select-Object StatusCode, Content
+
+# Is Filler Rebuilt monitor up?
+Invoke-WebRequest http://localhost:8087/health -UseBasicParsing | Select-Object StatusCode, Content
 
 # Is Plant Dashboard up?
 Invoke-WebRequest http://localhost:8090/api/status -UseBasicParsing | Select-Object -Expand Content
@@ -543,6 +600,16 @@ go build -ldflags="-s -w" -o filler820_publisher.exe .
 cd "d:\PCH01_Production\source\filler820_monitor"
 $env:GOOS="windows"; $env:GOARCH="amd64"
 go build -ldflags="-s -w" -o filler820_monitor.exe .
+
+# Filler Rebuilt Publisher
+cd "d:\PCH01_Production\source\filler_rebuilt_publisher"
+$env:GOOS="windows"; $env:GOARCH="amd64"
+go build -ldflags="-s -w" -o filler_rebuilt_publisher.exe .
+
+# Filler Rebuilt Monitor
+cd "d:\PCH01_Production\source\filler_rebuilt_monitor"
+$env:GOOS="windows"; $env:GOARCH="amd64"
+go build -ldflags="-s -w" -o filler_rebuilt_monitor.exe .
 ```
 
 After rebuilding, stop the service on the server, copy the new exe, and restart:
