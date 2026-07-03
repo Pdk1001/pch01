@@ -30,6 +30,28 @@ Shell.register('overview', (() => {
       ],
     },
     {
+      key:      'frb',
+      label:    'Filler Rebuilt',
+      sub:      'Can Filling Line',
+      accent:   '#0d9488',
+      liveApi:  'frb/api/frb/live',
+      stateField: d => {
+        if (d.seq_estop)      return 'ESTOP';
+        if (d.seq_interlock)  return 'INTERLOCK';
+        if (d.seq_flt_gen)    return 'FAULT';
+        if (d.seq_held)       return 'HELD';
+        if (d.seq_stopped)    return 'STOPPED';
+        if (d.seq_run)        return 'RUNNING';
+        if (d.seq_ready)      return 'IDLE';
+        return 'UNKNOWN';
+      },
+      kpis: d => [
+        { label: 'Cans/min',      value: Shell.fmt.rate(d.cans_per_min)  },
+        { label: 'Total counter', value: Shell.fmt.num(d.can_total_cnt)  },
+        { label: 'Build back',    value: d.build_back_en ? 'YES' : 'No'  },
+      ],
+    },
+    {
       key:      'hmps',
       label:    'HMPS',
       sub:      'Case Packing Line',

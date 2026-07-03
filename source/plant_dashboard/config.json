@@ -3,9 +3,10 @@
   "log_file": "logs/plant_dashboard.log",
   "proxy_timeout_seconds": 5,
   "proxy_targets": {
-    "f820":  "http://localhost:8086",
-    "hmps":  "http://localhost:8085",
-    "pch01": "http://localhost:8083",
+    "f820":    "http://localhost:8086",
+    "frb":     "http://localhost:8087",
+    "hmps":    "http://localhost:8085",
+    "pch01":   "http://localhost:8083",
     "reports": "http://localhost:8084"
   }
 }

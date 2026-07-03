@@ -1,0 +1,9 @@
+{
+    "nats_url": "nats://10.109.10.8:4222",
+    "nats_topic": "plc.FillerRebuilt",
+    "postgres_dsn": "host=10.109.10.8 port=5432 user=postgres password=wwAdmin dbname=filler_rebuilt_production sslmode=disable",
+    "api_port": ":8087",
+    "day_shift_start": "07:00",
+    "night_shift_start": "19:00",
+    "timezone": "Africa/Johannesburg"
+}
