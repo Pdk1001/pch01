@@ -121,6 +121,7 @@ You will be prompted for three passwords:
 - `postgres` superuser password
 - `reporting` user password
 - `replicator` user password
+- `pch01_2026` pch01_dt password # for all tables created
 
 Store all passwords in the company password vault.
 
