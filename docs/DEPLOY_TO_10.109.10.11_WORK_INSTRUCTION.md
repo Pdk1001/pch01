@@ -23,6 +23,8 @@
 
 ## Part 1 — Copy deployment files to `10.109.10.11`
 
+### Option A — Using PowerShell from the dev machine
+
 Run from the dev machine (`d:\PCH01_Production`).
 
 ```powershell
@@ -41,6 +43,31 @@ $dashDest = "\\10.109.10.11\d$\Installers\operator_dashboard"
 New-Item -ItemType Directory -Force -Path $dashDest
 Copy-Item "d:\PCH01_Production\deploy\operator_dashboard\*" $dashDest -Recurse -Force
 ```
+
+### Option B — Copy manually via RDP / File Explorer
+
+If PowerShell copying fails, use RDP Clipboard or File Explorer:
+
+1. On the dev machine, locate:
+   - `d:\PCH01_Production\deploy\historical_reporting_server`
+   - `d:\PCH01_Production\deploy\pch01_downtime_tracker`
+   - `d:\PCH01_Production\deploy\operator_dashboard`
+
+2. RDP to `10.109.10.11`.
+
+3. In the RDP session, create these folders on `D:\`:
+   ```text
+   D:\Installers\pgsql15
+   D:\Installers\pch01_downtime
+   D:\Installers\operator_dashboard
+   ```
+
+4. Copy each deployment folder's **contents** into the matching `D:\Installers\...` folder:
+   - Copy `deploy\historical_reporting_server\*` → `D:\Installers\pgsql15\`
+   - Copy `deploy\pch01_downtime_tracker\*` → `D:\Installers\pch01_downtime\`
+   - Copy `deploy\operator_dashboard\*` → `D:\Installers\operator_dashboard\`
+
+> **Tip:** If RDP clipboard is slow, zip each `deploy\...` folder on the dev machine, copy the zip file(s) via RDP clipboard or a shared network folder, then extract inside the RDP session.
 
 ---
 
