@@ -106,6 +106,16 @@ cd C:\Installers\pgsql15
 .\install_postgresql.ps1
 ```
 
+> **Note:** If PostgreSQL fails to start after install with an error about `effective_io_concurrency`, the template has already been fixed in the repository. For the current install, run the fix manually:
+> ```powershell
+> $pgData = 'C:\Program Files\PostgreSQL\15\data'
+> (Get-Content "$pgData\postgresql.conf") `
+>     -replace '^effective_io_concurrency = 200', 'effective_io_concurrency = 0' `
+>     -replace '^random_page_cost = 1.1', 'random_page_cost = 4.0' `
+>     | Set-Content "$pgData\postgresql.conf"
+> Start-Service postgresql-x64-15
+> ```
+
 You will be prompted for three passwords:
 
 - `postgres` superuser password
