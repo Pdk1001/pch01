@@ -25,21 +25,21 @@
 
 ### Option A — Using PowerShell from the dev machine
 
-Run from the dev machine (`d:\PCH01_Production`).
+Run from the dev machine (`d:\PCH01_Production`). Adjust the drive letter on `.11` if you are using `C:\Installers` instead of `D:\Installers`.
 
 ```powershell
 # PostgreSQL installer
-$pgDest = "\\10.109.10.11\d$\Installers\pgsql15"
+$pgDest = "\\10.109.10.11\c$\Installers\pgsql15"
 New-Item -ItemType Directory -Force -Path $pgDest
 Copy-Item "d:\PCH01_Production\deploy\historical_reporting_server\*" $pgDest -Recurse -Force
 
 # PCH01 downtime tracker
-$dtDest = "\\10.109.10.11\d$\Installers\pch01_downtime"
+$dtDest = "\\10.109.10.11\c$\Installers\pch01_downtime"
 New-Item -ItemType Directory -Force -Path $dtDest
 Copy-Item "d:\PCH01_Production\deploy\pch01_downtime_tracker\*" $dtDest -Recurse -Force
 
 # Operator dashboard
-$dashDest = "\\10.109.10.11\d$\Installers\operator_dashboard"
+$dashDest = "\\10.109.10.11\c$\Installers\operator_dashboard"
 New-Item -ItemType Directory -Force -Path $dashDest
 Copy-Item "d:\PCH01_Production\deploy\operator_dashboard\*" $dashDest -Recurse -Force
 ```
@@ -55,17 +55,17 @@ If PowerShell copying fails, use RDP Clipboard or File Explorer:
 
 2. RDP to `10.109.10.11`.
 
-3. In the RDP session, create these folders on `D:\`:
+3. In the RDP session, create these folders (use the drive letter available on `.11`, e.g. `C:\` or `D:\`):
    ```text
-   D:\Installers\pgsql15
-   D:\Installers\pch01_downtime
-   D:\Installers\operator_dashboard
+   C:\Installers\pgsql15
+   C:\Installers\pch01_downtime
+   C:\Installers\operator_dashboard
    ```
 
-4. Copy each deployment folder's **contents** into the matching `D:\Installers\...` folder:
-   - Copy `deploy\historical_reporting_server\*` → `D:\Installers\pgsql15\`
-   - Copy `deploy\pch01_downtime_tracker\*` → `D:\Installers\pch01_downtime\`
-   - Copy `deploy\operator_dashboard\*` → `D:\Installers\operator_dashboard\`
+4. Copy each deployment folder's **contents** into the matching folder:
+   - Copy `deploy\historical_reporting_server\*` → `C:\Installers\pgsql15\`
+   - Copy `deploy\pch01_downtime_tracker\*` → `C:\Installers\pch01_downtime\`
+   - Copy `deploy\operator_dashboard\*` → `C:\Installers\operator_dashboard\`
 
 > **Tip:** If RDP clipboard is slow, zip each `deploy\...` folder on the dev machine, copy the zip file(s) via RDP clipboard or a shared network folder, then extract inside the RDP session.
 
@@ -78,10 +78,31 @@ If PowerShell copying fails, use RDP Clipboard or File Explorer:
 1. RDP to `10.109.10.11`.
 2. Open **PowerShell as Administrator**.
 
-### 2.2 Run the installer
+### 2.2 (Optional) Offline installer download
+
+If `10.109.10.11` has no internet access, download the PostgreSQL 15 installer on the dev machine first and copy it into the `pgsql15` folder before running the install script.
+
+On the dev machine:
 
 ```powershell
-cd D:\Installers\pgsql15
+Invoke-WebRequest `
+    -Uri 'https://get.enterprisedb.com/postgresql/postgresql-15.12-1-windows-x64.exe' `
+    -OutFile 'd:\PCH01_Production\deploy\historical_reporting_server\postgresql-15.12-1-windows-x64.exe' `
+    -UseBasicParsing
+```
+
+Then copy it to `.11` so it ends up as:
+
+```text
+C:\Installers\pgsql15\postgresql-15.12-1-windows-x64.exe
+```
+
+The installer script will detect the file and skip the download.
+
+### 2.3 Run the installer
+
+```powershell
+cd C:\Installers\pgsql15
 .\install_postgresql.ps1
 ```
 
@@ -93,7 +114,7 @@ You will be prompted for three passwords:
 
 Store all passwords in the company password vault.
 
-### 2.3 Verify local connection
+### 2.4 Verify local connection
 
 ```powershell
 & 'C:\Program Files\PostgreSQL\15\bin\psql.exe' -U reporting -h localhost -d historical -c 'SELECT version();'
@@ -101,7 +122,7 @@ Store all passwords in the company password vault.
 
 Expected output: `PostgreSQL 15.x ...`
 
-### 2.4 Verify remote connectivity from dev machine
+### 2.5 Verify remote connectivity from dev machine
 
 From the dev machine:
 
@@ -120,7 +141,7 @@ Expected: `TcpTestSucceeded = True`
 On `10.109.10.11`, edit:
 
 ```
-D:\Installers\pch01_downtime\create_pch01_downtime_db.sql
+C:\Installers\pch01_downtime\create_pch01_downtime_db.sql
 ```
 
 Replace `<SET_STRONG_PASSWORD>` with a strong password for the `pch01_dt` user.
@@ -129,7 +150,7 @@ Replace `<SET_STRONG_PASSWORD>` with a strong password for the `pch01_dt` user.
 
 ```powershell
 $env:PGPASSWORD = '<postgres_superuser_password>'
-& 'C:\Program Files\PostgreSQL\15\bin\psql.exe' -U postgres -h localhost -f 'D:\Installers\pch01_downtime\create_pch01_downtime_db.sql'
+& 'C:\Program Files\PostgreSQL\15\bin\psql.exe' -U postgres -h localhost -f 'C:\Installers\pch01_downtime\create_pch01_downtime_db.sql'
 Remove-Item Env:\PGPASSWORD
 ```
 
@@ -148,8 +169,8 @@ Expected: `pch01_downtime` and `pch01_dt`.
 ### 4.1 Copy package to service directory
 
 ```powershell
-New-Item -ItemType Directory -Force -Path 'D:\Services\pch01_downtime'
-Copy-Item 'D:\Installers\pch01_downtime\package\*' 'D:\Services\pch01_downtime\' -Recurse -Force
+New-Item -ItemType Directory -Force -Path 'C:\Services\pch01_downtime'
+Copy-Item 'C:\Installers\pch01_downtime\package\*' 'C:\Services\pch01_downtime\' -Recurse -Force
 ```
 
 ### 4.2 Set the PostgreSQL password
@@ -157,7 +178,7 @@ Copy-Item 'D:\Installers\pch01_downtime\package\*' 'D:\Services\pch01_downtime\'
 Edit:
 
 ```
-D:\Services\pch01_downtime\config\pch01_config.json
+C:\Services\pch01_downtime\config\pch01_config.json
 ```
 
 Replace `<SET_PASSWORD>` in the `database_dsn` field with the `pch01_dt` password.
@@ -173,8 +194,8 @@ Expected: `TcpTestSucceeded = True`
 ### 4.4 Install NSSM service
 
 ```powershell
-cd D:\Services\pch01_downtime
-D:\Installers\pch01_downtime\install_service.ps1
+cd C:\Services\pch01_downtime
+C:\Installers\pch01_downtime\install_service.ps1
 ```
 
 ### 4.5 Verify service
@@ -200,15 +221,15 @@ Expected: JSON with `status` = `healthy` or similar.
 ### 5.1 Copy package to service directory
 
 ```powershell
-New-Item -ItemType Directory -Force -Path 'D:\Services\operator_dashboard'
-Copy-Item 'D:\Installers\operator_dashboard\package\*' 'D:\Services\operator_dashboard\' -Recurse -Force
+New-Item -ItemType Directory -Force -Path 'C:\Services\operator_dashboard'
+Copy-Item 'C:\Installers\operator_dashboard\package\*' 'C:\Services\operator_dashboard\' -Recurse -Force
 ```
 
 ### 5.2 Install NSSM service
 
 ```powershell
-cd D:\Services\operator_dashboard
-D:\Installers\operator_dashboard\install_service.ps1
+cd C:\Services\operator_dashboard
+C:\Installers\operator_dashboard\install_service.ps1
 ```
 
 ### 5.3 Verify service
@@ -237,7 +258,7 @@ Or open in browser: `http://10.109.10.11:8089/#downtime`
 
 1. Check that `PCH01_DowntimeTracker_v2` logs show NATS connection:
    ```powershell
-   Get-Content 'D:\Services\pch01_downtime\logs\service_stdout.log' -Tail 30
+   Get-Content 'C:\Services\pch01_downtime\logs\service_stdout.log' -Tail 30
    ```
 
 2. Open `http://10.109.10.11:8089/#downtime` in a browser.
@@ -309,7 +330,7 @@ nssm remove PCH01_OperatorDashboard confirm
 |---|---|---|
 | `Test-NetConnection 10.109.10.11 5432` fails | Firewall blocks PostgreSQL | Check Windows Firewall rule on `.11` |
 | Downtime tracker cannot connect to NATS | `.11` cannot reach `.8:4222` | Open firewall path; confirm NATS running on `.8` |
-| Dashboard shows blank page | Static files missing | Verify `D:\Services\operator_dashboard\static\index.html` exists |
+| Dashboard shows blank page | Static files missing | Verify `C:\Services\operator_dashboard\static\index.html` exists |
 | API health returns error | Database connection failed | Check `database_dsn` password and `pch01_dt` user |
 | Duplicate stoppage events | Old `.8` tracker also running | Stop `PCH01_DowntimeTracker_v2` on `.8` only after validation |
 

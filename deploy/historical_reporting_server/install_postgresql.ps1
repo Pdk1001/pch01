@@ -14,7 +14,7 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$InstallerUrl = 'https://get.enterprisedb.com/postgresql/postgresql-15.12-1-windows-x64.exe',
-    [string]$InstallerPath = 'C:\Installers\postgresql-15.12-1-windows-x64.exe',
+    [string]$InstallerPath = '',
     [string]$PgData = 'C:\Program Files\PostgreSQL\15\data',
     [string]$PlantSubnet = '10.109.10.0/24',
     [string]$ProductionServerIp = '10.109.10.8'
@@ -22,13 +22,30 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Resolve installer path: default to the folder containing this script.
+if ([string]::IsNullOrWhiteSpace($InstallerPath)) {
+    $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
+    $InstallerPath = Join-Path $scriptDir 'postgresql-15.12-1-windows-x64.exe'
+}
+
 # ---------------------------------------------------------------------------
-# 1. Download installer
+# 1. Download installer (skip if already present for offline installs)
 # ---------------------------------------------------------------------------
-Write-Host 'STEP 1: Downloading PostgreSQL 15 installer...' -ForegroundColor Cyan
+Write-Host 'STEP 1: PostgreSQL 15 installer...' -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path (Split-Path $InstallerPath) | Out-Null
-if (-not (Test-Path $InstallerPath)) {
-    Invoke-WebRequest -Uri $InstallerUrl -OutFile $InstallerPath -UseBasicParsing
+if (Test-Path $InstallerPath) {
+    Write-Host "  Using existing installer: $InstallerPath" -ForegroundColor Green
+} else {
+    Write-Host "  Downloading from $InstallerUrl ..." -ForegroundColor Yellow
+    try {
+        Invoke-WebRequest -Uri $InstallerUrl -OutFile $InstallerPath -UseBasicParsing
+        Write-Host "  Download complete." -ForegroundColor Green
+    } catch {
+        Write-Host "  ERROR: Download failed: $_" -ForegroundColor Red
+        Write-Host "  To install offline, place the EDB installer at:" -ForegroundColor Yellow
+        Write-Host "    $InstallerPath" -ForegroundColor Yellow
+        exit 1
+    }
 }
 
 # ---------------------------------------------------------------------------
