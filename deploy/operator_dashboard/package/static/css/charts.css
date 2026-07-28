@@ -1,0 +1,639 @@
+/* Chart-Specific Styles for PCH01 Dashboard Redesign */
+/* Created: January 19, 2026 */
+
+/* ===========================
+   Chart Container Styles
+   =========================== */
+
+.chart-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Chart Grid Layouts */
+.chart-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.chart-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* Responsive grid for smaller screens */
+@media (max-width: 1200px) {
+    .chart-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .chart-grid-2,
+    .chart-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===========================
+   Pie Chart Containers
+   =========================== */
+
+.pie-chart-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.pie-chart-container h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.pie-chart-wrapper {
+    position: relative;
+    height: 300px;
+}
+
+/* ===========================
+   Gauge Chart Containers
+   =========================== */
+
+.gauge-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    min-height: 280px;
+}
+
+.gauge-container h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.gauge-wrapper {
+    position: relative;
+    height: 220px;
+}
+
+.gauge-label {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+/* ===========================
+   Bar Chart Containers
+   =========================== */
+
+.bar-chart-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.bar-chart-container h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.bar-chart-wrapper {
+    position: relative;
+    height: 350px;
+}
+
+/* ===========================
+   Line Chart Containers
+   =========================== */
+
+.line-chart-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.line-chart-container h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.line-chart-wrapper {
+    position: relative;
+    height: 300px;
+}
+
+/* ===========================
+   Heatmap Container
+   =========================== */
+
+.heatmap-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.heatmap-container h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.heatmap-wrapper {
+    position: relative;
+    min-height: 350px;
+}
+
+/* ===========================
+   Chart Loading States
+   =========================== */
+
+.chart-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    color: #666;
+    font-size: 1rem;
+}
+
+.chart-loading::before {
+    content: "⏳ ";
+    margin-right: 8px;
+}
+
+.chart-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    color: #DC3545;
+    font-size: 1rem;
+}
+
+.chart-error::before {
+    content: "⚠️ ";
+    margin-right: 8px;
+}
+
+.chart-no-data {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    color: #999;
+    font-size: 1rem;
+}
+
+.chart-no-data::before {
+    content: "📊 ";
+    margin-right: 8px;
+}
+
+/* ===========================
+   Chart Headers
+   =========================== */
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.chart-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.chart-subtitle {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 5px 0 0 0;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* ===========================
+   Chart Legend Overrides
+   =========================== */
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+
+.chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.chart-legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+}
+
+/* ===========================
+   Analytics Section Layout
+   =========================== */
+
+.analytics-section {
+    margin-bottom: 30px;
+}
+
+.analytics-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px 8px 0 0;
+    margin-bottom: 0;
+}
+
+.analytics-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.analytics-content {
+    background: #F8F9FA;
+    border: 1px solid #DEE2E6;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 20px;
+}
+
+/* ===========================
+   Production Page Specific
+   =========================== */
+
+.production-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.production-gauges-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1200px) {
+    .production-gauges-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .production-gauges-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===========================
+   Sparkline Styles (Overview Page)
+   =========================== */
+
+.sparkline-container {
+    display: inline-block;
+    width: 80px;
+    height: 30px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+.trend-indicator {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.trend-indicator.up {
+    color: #28A745;
+}
+
+.trend-indicator.down {
+    color: #DC3545;
+}
+
+.trend-indicator.neutral {
+    color: #6C757D;
+}
+
+.trend-indicator::before {
+    margin-right: 4px;
+    font-size: 1rem;
+}
+
+.trend-indicator.up::before {
+    content: "↑";
+}
+
+.trend-indicator.down::before {
+    content: "↓";
+}
+
+.trend-indicator.neutral::before {
+    content: "→";
+}
+
+/* ===========================
+   Interactive Chart Elements
+   =========================== */
+
+.chart-tooltip {
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.chart-clickable {
+    cursor: pointer;
+}
+
+.chart-clickable:hover {
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+/* ===========================
+   Chart Export Buttons
+   =========================== */
+
+.chart-export-btn {
+    background: #6C757D;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.chart-export-btn:hover {
+    background: #5A6268;
+}
+
+.chart-export-btn:active {
+    background: #4E5459;
+}
+
+/* ===========================
+   Timeline Chart Styles (Equipment Detail)
+   =========================== */
+
+.timeline-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.timeline-wrapper {
+    position: relative;
+    height: 100px;
+    background: #F8F9FA;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.timeline-segment {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.timeline-segment:hover {
+    opacity: 0.85;
+}
+
+.timeline-segment.running {
+    background: #28A745;
+}
+
+.timeline-segment.stopped {
+    background: #DC3545;
+}
+
+.timeline-segment.unknown {
+    background: #6C757D;
+}
+
+.timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* ===========================
+   Pareto Chart Styles
+   =========================== */
+
+.pareto-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.pareto-info {
+    background: #FFF3CD;
+    border-left: 4px solid #FDB813;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #856404;
+}
+
+/* ===========================
+   Treemap Styles
+   =========================== */
+
+.treemap-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.treemap-wrapper {
+    position: relative;
+    min-height: 400px;
+}
+
+.treemap-box {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.treemap-box:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+}
+
+.treemap-label {
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 5px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.treemap-value {
+    font-size: 1.2rem;
+    margin-top: 5px;
+}
+
+/* Equipment-specific treemap colors */
+.treemap-box.vp1 {
+    background: #28A745;
+}
+
+.treemap-box.vp2 {
+    background: #FD7E14;
+}
+
+/* ===========================
+   Responsive Adjustments
+   =========================== */
+
+@media (max-width: 1400px) {
+    .chart-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .production-charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .bar-chart-wrapper,
+    .line-chart-wrapper {
+        height: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .chart-container,
+    .pie-chart-container,
+    .gauge-container {
+        padding: 15px;
+    }
+    
+    .chart-title {
+        font-size: 1rem;
+    }
+    
+    .analytics-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .timeline-wrapper {
+        height: 80px;
+    }
+}
+
+/* ===========================
+   Print Styles
+   =========================== */
+
+@media print {
+    .chart-container,
+    .pie-chart-container,
+    .gauge-container,
+    .bar-chart-container {
+        page-break-inside: avoid;
+        box-shadow: none;
+    }
+    
+    .chart-export-btn,
+    .chart-controls {
+        display: none;
+    }
+}

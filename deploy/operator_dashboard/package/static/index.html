@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCH01 Operator Station</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/downtime.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>🏭 OPERATOR STATION</h2>
+                <p style="font-size: 0.85rem; color: #888; margin-top: 0.5rem;">VP1/VP2 Downtime</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-section-label">OPERATIONS</li>
+                <li class="nav-item">
+                    <a href="#overview" class="nav-link active" data-page="overview">
+                        <span class="nav-icon">📊</span>
+                        Live Status
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#downtime" class="nav-link" data-page="downtime">
+                        <span class="nav-icon">⏸️</span>
+                        Downtime Tracking
+                        <span class="downtime-badge" id="downtime-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="connection-text">Connecting...</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 id="page-title">Live Status</h1>
+                <div class="status-indicators">
+                    <div class="last-update" id="last-update">
+                        Last Update: --:--:--
+                    </div>
+                    <div class="system-time" id="system-time"></div>
+                </div>
+            </header>
+
+            <!-- Overview Page (Live Status) -->
+            <main class="dashboard-main page-content" id="overview-page">
+                <!-- VP1 Filler Card -->
+                <section class="equipment-card overview-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 1 FILLER (VP1)</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="status-display">
+                            <div class="status-label">Status:</div>
+                            <div class="status-indicator" id="vp1-status">
+                                <span class="status-dot unknown" id="vp1-status-dot"></span>
+                                <span class="status-text" id="vp1-status-text">UNKNOWN</span>
+                            </div>
+                        </div>
+                        <div class="batch-counter">
+                            <div class="batch-label">Pouches This Shift:</div>
+                            <div class="batch-value" id="vp1-batch">0</div>
+                        </div>
+                        <div class="shift-metrics-compact">
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Runtime:</span>
+                                    <span class="metric-value-compact" id="vp1-current-runtime">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Downtime:</span>
+                                    <span class="metric-value-compact" id="vp1-current-downtime">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VP2 Filler Card -->
+                <section class="equipment-card overview-card vp2-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 2 FILLER (VP2)</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="status-display">
+                            <div class="status-label">Status:</div>
+                            <div class="status-indicator" id="vp2-status">
+                                <span class="status-dot unknown" id="vp2-status-dot"></span>
+                                <span class="status-text" id="vp2-status-text">UNKNOWN</span>
+                            </div>
+                        </div>
+                        <div class="batch-counter">
+                            <div class="batch-label">Pouches This Shift:</div>
+                            <div class="batch-value" id="vp2-batch">0</div>
+                        </div>
+                        <div class="shift-metrics-compact">
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Runtime:</span>
+                                    <span class="metric-value-compact" id="vp2-current-runtime">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Downtime:</span>
+                                    <span class="metric-value-compact" id="vp2-current-downtime">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pending Reasons Panel -->
+                <section class="equipment-card" id="overview-pending-section" style="display:none;">
+                    <div class="equipment-header">
+                        <h2>⚠️ Stoppages Needing Reason Entry</h2>
+                        <button class="btn btn-primary" onclick="refreshOverviewPending()">🔄 Refresh</button>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Start Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overview-pending-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Downtime Tracking Page -->
+            <main class="dashboard-main page-content hidden" id="downtime-page">
+                <!-- Active Stoppages Alert -->
+                <section class="downtime-alert" id="active-stoppages-alert" style="display: none;">
+                    <div class="alert-content">
+                        <span class="alert-icon">🚨</span>
+                        <span class="alert-text">
+                            <strong id="active-count">0</strong> Active Stoppages Require Attention
+                        </span>
+                    </div>
+                </section>
+
+                <!-- Shift Summary Cards -->
+                <section class="downtime-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Current Shift</div>
+                            <div class="summary-value" id="current-shift-name">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏸️</div>
+                        <div class="summary-content">
+                            <div class="summary-label">VP1 Downtime</div>
+                            <div class="summary-value" id="vp1-downtime-minutes">-- min</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏸️</div>
+                        <div class="summary-content">
+                            <div class="summary-label">VP2 Downtime</div>
+                            <div class="summary-value" id="vp2-downtime-minutes">-- min</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🔢</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Total Events</div>
+                            <div class="summary-value" id="total-events-count">0</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Stoppages Table -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>⚠️ Active &amp; Unacknowledged Stoppages</h2>
+                        <button class="btn btn-primary" id="refresh-active-stoppages">🔄 Refresh</button>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="active-stoppages-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="active-stoppages-body">
+                                    <tr class="no-data"><td colspan="6">Loading active stoppages...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Downtime History -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>📜 Recent Downtime History</h2>
+                        <div class="history-controls">
+                            <select id="history-hours" class="form-select">
+                                <option value="24" selected>Last 24 Hours</option>
+                                <option value="48">Last 48 Hours</option>
+                                <option value="168">Last 7 Days</option>
+                            </select>
+                            <select id="history-equipment" class="form-select">
+                                <option value="">All Equipment</option>
+                                <option value="VP1">VP1 Only</option>
+                                <option value="VP2">VP2 Only</option>
+                            </select>
+                            <button class="btn btn-primary" id="refresh-history">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Category</th>
+                                        <th>Reason</th>
+                                        <th>Operator</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body">
+                                    <tr class="no-data"><td colspan="8">Loading downtime history...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Downtime Reason Modal -->
+    <div id="downtime-reason-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Enter Downtime Reason</h3>
+                <span class="close" id="close-reason-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="stoppage-info">
+                    <div class="info-row">
+                        <span class="info-label">Equipment:</span>
+                        <span class="info-value" id="modal-equipment">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Start Time:</span>
+                        <span class="info-value" id="modal-start-time">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration:</span>
+                        <span class="info-value" id="modal-duration">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Shift:</span>
+                        <span class="info-value" id="modal-shift">-</span>
+                    </div>
+                </div>
+                <form id="downtime-reason-form">
+                    <input type="hidden" id="stoppage-event-id" value="">
+                    <div class="form-group">
+                        <label class="form-label" for="reason-category">Reason Category: <span class="required">*</span></label>
+                        <select id="reason-category" class="form-select" required>
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reason-specific">Specific Reason: <span class="required">*</span></label>
+                        <select id="reason-specific" class="form-select" required disabled>
+                            <option value="">-- Select Category First --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reason-comment">Additional Comment:</label>
+                        <textarea id="reason-comment" class="form-textarea" rows="3" placeholder="Enter any additional details..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="operator-name">Operator Name: <span class="required">*</span></label>
+                        <input type="text" id="operator-name" class="form-input" required placeholder="Enter your name">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-reason">Cancel</button>
+                        <button type="submit" class="btn btn-success">Submit Reason</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/websocket.js"></script>
+    <script src="/static/js/production.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/downtime.js"></script>
+    <script>
+        // Pending reasons panel on the Overview page
+        const PENDING_API = `http://${window.location.hostname}:8083/api/downtime`;
+
+        async function refreshOverviewPending() {
+            try {
+                const r = await fetch(`${PENDING_API}/active`);
+                const data = await r.json();
+                const stoppages = Array.isArray(data) ? data : (data.value || []);
+                const pending = stoppages.filter(s => !s.acknowledged && !s.stoppage_end_time);
+                const section = document.getElementById('overview-pending-section');
+                const tbody = document.getElementById('overview-pending-body');
+                if (!pending.length) { section.style.display = 'none'; return; }
+                section.style.display = '';
+                tbody.innerHTML = pending.map(s => {
+                    const start = new Date(s.stoppage_start_time);
+                    const elapsed = Math.floor((Date.now() - start.getTime()) / 1000);
+                    const dur = Math.floor(elapsed/3600) + 'h ' + Math.floor((elapsed%3600)/60) + 'm';
+                    const shift = (s.shift_type||'') + ' - Day ' + (s.shift_day||'');
+                    return `<tr>
+                        <td><strong>${s.equipment_name}</strong></td>
+                        <td>${start.toLocaleTimeString()}</td>
+                        <td><strong>${dur}</strong></td>
+                        <td>${shift}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="openReasonModal(${s.id})">Enter Reason</button></td>
+                    </tr>`;
+                }).join('');
+            } catch(e) { /* silent */ }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshOverviewPending();
+            setInterval(refreshOverviewPending, 15000);
+        });
+    </script>
+</body>
+</html>

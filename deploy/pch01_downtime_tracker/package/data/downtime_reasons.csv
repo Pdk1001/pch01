@@ -1,0 +1,23 @@
+category,reason,description,display_order,reason_code
+Pouch Machine,Mechanical Breakdown,Machine mechanical component failure,1,1
+Pouch Machine,Electrical/Control Fault,Electrical system or PLC control issues,2,2
+Pouch Machine,Tooling/Wear Part Failure,Tooling or consumable wear parts need replacement,3,3
+Pouch Machine,Product Changeover,Product type or format changeover,4,4
+Pouch Machine,Setup & Adjustment,Machine setup or parameter adjustment,5,5
+Pouch Machine,Cleaning & Sanitation,Scheduled or unscheduled cleaning,6,6
+Pouch Machine,Reel Change/Breakage,Film reel change or film breakage,7,7
+Pouch Machine,Machine Jam,Product jam or blockage in machine,8,8
+Supply to Pouch Machine,No Raw Material,Product/ingredient shortage,9,9
+Supply to Pouch Machine,No Packaging,Packaging material shortage (film labels),10,10
+Supply to Pouch Machine,Bad Input Quality,Incoming material quality issues,11,11
+Supply to Pouch Machine,Upstream Breakdown,Upstream equipment failure,12,12
+Supply to Pouch Machine,Upstream Stoppage,Upstream equipment stopped,13,13
+Post Pouch Machine,Downstream Full,Accumulation table or downstream buffer full,14,14
+Post Pouch Machine,Downstream Breakdown,Downstream equipment failure,15,15
+Post Pouch Machine,Downstream Changeover,Downstream equipment changeover in progress,16,16
+Post Pouch Machine,Downstream Stoppage,Downstream equipment stopped,17,17
+Support Systems,Utilities Failure,Power air water or other utility failure,18,18
+Support Systems,No Operator,Operator unavailable,19,19
+Support Systems,Stock Count,Inventory counting or verification,20,20
+Support Systems,Quality Hold,Production hold due to quality issue,21,21
+Support Systems,Safety Stop,Emergency stop or safety interlock activation,22,22
