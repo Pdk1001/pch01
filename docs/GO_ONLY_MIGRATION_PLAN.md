@@ -4,7 +4,8 @@
 > **Created:** 2026-07-28  
 > **Branch:** `feature/migrate-to-10.109.10.11`  
 > **Scope:** Migrate only Go-based applications. Leave Python services (`PLC NATS Service`, retort datalogger, etc.) untouched on `10.109.10.8`.  
-> **Starting point:** The active VP1/VP2 HMI/reason-entry workstream (industrial PC operator station).
+> **Starting point:** The active VP1/VP2 HMI/reason-entry workstream (industrial PC operator station).  
+> **Discovery (2026-07-28):** `plc.PCH01` messages are already published to NATS on `10.109.10.8:4222` by the existing `PCH01_PLCMonitor_v2` / Python PLC NATS Service. No new PCH01 publisher is needed for the first phase.
 
 ---
 
@@ -28,8 +29,8 @@ The VP1/VP2 operator reason-entry project is the ideal migration starter because
 |---|---|---|
 | PCH01 Downtime Tracker | `source/downtime_tracker/` | Deploy as central VP1/VP2 downtime API |
 | PCH01 Operator Dashboard | `source/dashboard/` (operator_station.html + downtime.js) | Deploy as web UI on `.11` |
-| PCH01 Publisher | **To be built** | Read PCH01 PLC tags via TopServer OPC UA on `.8`, publish `plc.PCH01` to NATS on `.11` |
-| NATS Server | Download binary | Install on `.11` |
+| PCH01 Publisher | **Not needed for Phase 1** | Existing `plc.PCH01` traffic already available on `nats://10.109.10.8:4222` |
+| NATS Server | Download binary | Install on `.11` for future services; Phase 1 can consume `.8` NATS directly |
 | PostgreSQL 15 | EDB installer | Install on `.11` |
 | PCH01 Monitor / Reporting API | Later phase | Out of scope for this starter |
 
@@ -50,13 +51,9 @@ The VP1/VP2 operator reason-entry project is the ideal migration starter because
         │
         │ EtherNet/IP
         ▼
-[TopServer 6 on 10.109.10.8:49320]  ← still reads PLC, stays on .8
+[TopServer 6 / PCH01_PLCMonitor_v2 on 10.109.10.8]  ← unchanged
         │
-        │ OPC UA
-        ▼
-[pch01_publisher on 10.109.10.11]   ← NEW Go service
-        │
-        │ NATS  nats://10.109.10.11:4222
+        │ NATS  nats://10.109.10.8:4222  (existing)
         ▼
 [pch01_downtime_tracker on 10.109.10.11]  ← port 8083
         │ PostgreSQL 10.109.10.11:5432 / pch01_downtime
@@ -69,10 +66,11 @@ The VP1/VP2 operator reason-entry project is the ideal migration starter because
 
 Key design decisions:
 
-- **TopServer stays on `.8`.** The new `pch01_publisher` reads OPC UA from `.8:49320` but publishes NATS messages to `.11:4222`.
-- **Downtime tracker runs on `.11`.** This becomes the authoritative reason-entry database.
+- **No new publisher for Phase 1.** The existing NATS stream on `.8` already carries `plc.PCH01` with `VP1_Stopped`, `VP2_Stopped`, `Shift_Day`, and all production tags.
+- **Downtime tracker on `.11` subscribes directly to `.8` NATS.** This is a read-only consumer and does not affect `.8` services.
+- **Downtime tracker writes to PostgreSQL on `.11`.** This becomes the authoritative reason-entry database for the new operator station.
 - **Operator dashboard runs on `.11`.** Industrial PC opens a browser to `.11:8089`.
-- **No changes to `.8` services.** We add nothing to `.8` except network traffic.
+- **No changes to `.8` services.** We only add a NATS subscriber and an inbound PostgreSQL connection from the plant subnet.
 
 ---
 
@@ -97,26 +95,23 @@ Use the existing Phase 1 guide:
 
 Additions:
 
-1. Install NATS Server.
+1. Install NATS Server on `.11` for future phases (optional for Phase 1).
 2. Create PostgreSQL database `pch01_downtime` with owner `pch01_dt`.
-3. Create Windows Firewall rules for ports `4222`, `5432`, `8083`, `8089` from plant subnet.
+3. Create Windows Firewall rules for ports `5432`, `8083`, `8089` from plant subnet.
+4. Ensure `.11` can reach `.8:4222` (NATS).
 
-### Step 2 — Build `pch01_publisher`
+### Step 2 — Confirm NATS data availability (done)
 
-Use `source/filler820_publisher/` or `source/hmps_publisher_recovered/` as the template.
+Verified: `plc.PCH01` is already published to `nats://10.109.10.8:4222` with the flat `plc`/`tags` contract. The payload includes:
 
-#### Required files
+- `VP1_Stopped`, `VP2_Stopped`
+- `VP1_Running`, `VP2_Running`
+- `Shift_Day`, `Active_Index`, `Morning_Shift_Flag`
+- All pouch/runtime/downtime arrays
 
-```
-source/pch01_publisher/
-    main.go
-    go.mod
-    go.sum
-    config/
-        tags.csv
-```
+This matches exactly what `source/downtime_tracker/monitor/stoppage_monitor.go` expects (`PLCData.Tags map[string]interface{}`).
 
-#### Tags to publish
+No publisher build is required for Phase 1.
 
 The legacy PCH01 PLC monitor publishes 68 tags. For the downtime tracker we need at minimum:
 
@@ -154,7 +149,7 @@ Use the flat `plc`/`tags` contract to match the downtime tracker expectation:
 
 ```json
 {
-  "nats_url": "nats://10.109.10.11:4222",
+  "nats_url": "nats://10.109.10.8:4222",
   "nats_topic": "plc.PCH01",
   "database_driver": "postgres",
   "database_dsn": "host=10.109.10.11 port=5432 user=pch01_dt password=<SECURE> dbname=pch01_downtime sslmode=disable",
@@ -302,9 +297,6 @@ On the new industrial PC:
 
 | File | Purpose |
 |---|---|
-| `source/pch01_publisher/main.go` | New PCH01 OPC UA → NATS publisher |
-| `source/pch01_publisher/go.mod` | Module file |
-| `source/pch01_publisher/config/tags.csv` | Minimal PCH01 tag list |
 | `source/operator_dashboard/main.go` | Minimal static-file server for operator station |
 | `source/operator_dashboard/go.mod` | Module file |
 | `deploy/pch01_downtime/pch01_config.json` | Production config for `.11` |
@@ -325,8 +317,8 @@ On the new industrial PC:
 
 | Risk | Mitigation |
 |---|---|
-| New publisher cannot read all PCH01 tags from TopServer | Start with minimal tag set; expand later |
 | Downtime tracker source still has emoji/checkmarks | Strip before building production exe |
+| `.11` cannot reach `.8:4222` | Verify with `Test-NetConnection 10.109.10.8 -Port 4222` |
 | Two downtime trackers (.8 and .11) could both run | Keep `.8` tracker stopped during testing; cut over only after validation |
 | PostgreSQL not yet installed on `.11` | Execute Phase 0 install first |
 | Operator station UI points to wrong API host | Serve from `.11`; `downtime.js` uses `window.location.hostname` |
@@ -336,8 +328,7 @@ On the new industrial PC:
 
 ## 8. Acceptance criteria
 
-- [ ] `pch01_publisher` on `.11` publishes `plc.PCH01` with `VP1_Stopped`, `VP2_Stopped`, and `Shift_Day`.
-- [ ] `PCH01_DowntimeTracker` on `.11` receives NATS messages and creates stoppage rows in PostgreSQL.
+- [ ] `PCH01_DowntimeTracker` on `.11` receives existing `plc.PCH01` NATS messages from `.8` and creates stoppage rows in PostgreSQL.
 - [ ] Operator station on `.11:8089` loads without errors.
 - [ ] Operator can enter category, reason, and operator name for a VP1/VP2 stoppage.
 - [ ] Acknowledged stoppage persists in PostgreSQL `pch01_downtime` on `.11`.
