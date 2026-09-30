@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_USER: pch01_user
       POSTGRES_PASSWORD: pch01_password
-      POSTGRES_DB: pch01_production
+      # POSTGRES_DB not set - let init.sql create all databases
     ports:
       - "5432:5432"
     volumes:
@@ -17,7 +17,7 @@ services:
       # Persist data between runs (optional)
       - pch01_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pch01_user"]
+      test: ["CMD-SHELL", "pg_isready -U pch01_user -d pch01_production"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -32,11 +32,12 @@ services:
       - "4222:4222"        # Default NATS port
       - "8222:8222"        # HTTP monitoring port (optional)
     command: "-js"         # Enable JetStream for message persistence
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/health"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+    # Health check disabled - nats starts quickly and is verified by test binaries
+    # healthcheck:
+    #   test: ["CMD-SHELL", "echo PING | nc localhost 4222"]
+    #   interval: 5s
+    #   timeout: 5s
+    #   retries: 5
     networks:
       - pch01_local
 
@@ -50,7 +51,7 @@ services:
       NATS_URL: "nats://nats:4222"
     depends_on:
       nats:
-        condition: service_healthy
+        condition: service_started
     networks:
       - pch01_local
     # This container just provides shell access; uncomment if you want web UI
