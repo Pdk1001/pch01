@@ -5,11 +5,11 @@ import "time"
 // TagDef holds the definition for a single EtherNet/IP tag loaded from tags.csv
 // For gologix, we use ControlLogix path format (e.g., "SEQ_FIL.ST_RUN")
 type TagDef struct {
-	Name             string
-	NodeID           string // ControlLogix tag path (e.g., "Device1.Global.SEQ_Filler820.ST_RUN")
-	DataType         string
-	Enabled          bool
-	Description      string
+	Name        string
+	NodeID      string // ControlLogix tag path (e.g., "Device1.Global.SEQ_Filler820.ST_RUN")
+	DataType    string
+	Enabled     bool
+	Description string
 }
 
 // TagValue is the per-tag payload published to NATS as part of the message

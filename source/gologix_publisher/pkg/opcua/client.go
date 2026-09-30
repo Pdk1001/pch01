@@ -99,4 +99,3 @@ func (c *Client) Disconnect() error {
 	}
 	return nil
 }
-

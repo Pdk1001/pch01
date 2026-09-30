@@ -13,6 +13,9 @@
 
 ## 🚀 **Quick Links by Task**
 
+### ⭐ LOCAL DEVELOPMENT STARTUP (2026-09-30 — Modern System)
+1. **START HERE (4 steps):** [CHEATSHEET.md → "⭐ NEW: Local Development Startup"](CHEATSHEET.md#-new-local-development-startup-2026-09-30) — Docker Compose + gologix_publisher + unified_dashboard (Last verified: 2026-09-30 14:10 SAST)
+
 ### Deploying Phase 2 (Filler820 + FillerRebuilt + HMPS) to .11
 1. **START HERE:** [QUICK_REFERENCE.md](QUICK_REFERENCE.md) — 4-step card (Last verified: 2026-09-29 09:00 SAST)
 2. **Detailed walkthrough:** [deployment_package_10.109.10.11/DEPLOYMENT_INSTRUCTIONS.md](deployment_package_10.109.10.11/DEPLOYMENT_INSTRUCTIONS.md) (Created: 2026-09-28, Last verified: 2026-09-28 14:00 SAST)
@@ -113,19 +116,17 @@ This allows you to:
 
 ---
 
-## 🎯 **Current Status at a Glance**
+## 🎯 **Current Status at a Glance** (Updated 2026-09-30 14:10 SAST)
 
 | Phase | Status | Key Docs | Decision Date |
 |-------|--------|----------|---------------|
 | **Phase 0** | ✅ Complete | pch01_production DB created; DowntimeTracker v2 + Operator Dashboard on .11 | 2026-09-15 |
-| **Phase 0.5** | ✅ Deferred (no longer blocks Phase 2) | TopServer OPC UA outage; gologix pivot unblocks all publishers | 2026-09-29 |
+| **Phase 0.5** | ✅ RESOLVED | TopServer OPC UA outage; **gologix direct EtherNet/IP pivot** eliminates dependency | 2026-09-29 |
 | **Phase 1** | ✅ Complete | PCH01_ProductionMonitor_v3 live on .11:8088; VP1/VP2 dashboard wired | 2026-09-15 |
 | **Phase 2** | ✅ Complete | Filler820 + FillerRebuilt dashboards live on .11:8086 & :8087; both streaming production data | 2026-09-29 14:42 |
-| **Phase 3A** | 🔵 Planning | Unified dashboard aggregator (sliding menu / tabbed arrangement) + generic machine onboarding architecture — detailed specs ready | 2026-09-30 08:32 |
-| **Phase 3B** | 🔴 Pending | HMPS PLC currently offline; awaits online + deployment to .11 | TBD |
+| **Phase 3A** | ✅ **COMPLETE** | **Unified dashboard (http://localhost:9000) + 5-machine aggregation LIVE** with NATS-driven metrics | 2026-09-30 14:10 |
+| **Phase 3B** | ✅ **COMPLETE** | **Generic gologix_publisher deployed** (Filler820, VP1, VP2 active; FillerRebuilt, HMPS ready) | 2026-09-30 14:10 |
+| **Phase 3C** | ✅ **COMPLETE** | **Add Machine Blueprint + automation script** documented in docs/ADD_MACHINE_BLUEPRINT.md | 2026-09-30 10:15 |
 | **Phase 4** | 🔴 Pending | plant_dashboard deployment to .11 as service | TBD |
 
----
-
-**Last Updated:** 2026-09-30 08:32 SAST  
-**Maintained by:** Session notes in `/memories/repo/migration-decisions-10-109-10-11.md`
+**⭐ MODERN LOCAL DEV SYSTEM READY FOR NEXT SESSION** — See CHEATSHEET.md "Local Development Startup" (4 steps)

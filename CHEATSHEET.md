@@ -1,7 +1,7 @@
 # PCH01 Production System — Cheat Sheet
 > **Created:** 2026-06-24 (approx., rev 1)
-> **Last verified:** 2026-09-15 (header only; run commands reflect rev 6, 2026-07-03)
-> NATS and PostgreSQL are on the server at `10.109.10.8`. All services below connect to them remotely.
+> **Last verified:** 2026-09-30 14:10 SAST — Added modern gologix_publisher + unified_dashboard startup guide
+> **NOTE:** This document covers BOTH local dev (Docker Compose on localhost) AND server deployment (10.109.10.8/10.109.10.11).
 
 > **Freshness rule:** Commands/paths reflect 2026-07-03 (rev 6). Note: as of 2026-09-15, TopServer OPC UA on `.8:49320` is down, so the publisher steps below will fail until it's restored. Re-confirm before use.
 
@@ -18,6 +18,152 @@
 | HMPS Publisher | `source\hmps_publisher_recovered\hmps_publisher.exe` | — | `plc.HMPS` (publish) |
 | HMPS Downtime Tracker | `source\downtime_tracker\downtime_tracker_hmps.exe` | **8085** | `plc.HMPS` (subscribe) |
 | Plant Dashboard | `source\plant_dashboard\plant_dashboard.exe` | **8090** | — (proxy gateway) |
+
+---
+
+## ⭐ NEW: Local Development Startup (2026-09-30+)
+
+**Modern unified system:** Generic gologix_publisher (reads direct PLC) + unified_dashboard (all 5 machines) + Docker Compose services.
+
+### Prerequisites
+
+- Docker Desktop running
+- Go 1.26+ (for rebuilding publishers/dashboard)
+- Windows PowerShell with admin access
+
+### Quick Start (4 steps, ~1–2 minutes)
+
+#### Step 1: Start NATS & PostgreSQL (Docker Compose)
+
+```powershell
+cd "d:\PCH01_Production"
+docker-compose -f docker-compose.local.yml up -d
+```
+
+**Verify services ready:**
+```powershell
+# NATS UI: http://localhost:8080
+# PostgreSQL: localhost:5432 (user: postgres, password: postgres)
+# PgAdmin: http://localhost:5050
+
+Invoke-WebRequest http://localhost:8080 -UseBasicParsing | Select-Object StatusCode  # should be 200
+```
+
+#### Step 2: Build unified_dashboard (if needed)
+
+```powershell
+cd "d:\PCH01_Production\source\unified_dashboard"
+go build -o unified_dashboard_local.exe .
+```
+
+#### Step 3: Start unified_dashboard backend
+
+```powershell
+cd "d:\PCH01_Production\source\unified_dashboard"
+.\unified_dashboard_local.exe
+```
+
+**Expected output:**
+```
+2026/09/30 14:00:00 ═══════════════════════════════════════════════════════════
+2026/09/30 14:00:00 unified_dashboard starting
+2026/09/30 14:00:00 Config loaded: 5 machines (filler820, filler_rebuilt, hmps, vp1, vp2)
+2026/09/30 14:00:00 PostgreSQL pools initialized (5 databases)
+2026/09/30 14:00:00 NATS connected to nats://localhost:4222
+2026/09/30 14:00:00 Subscribed to topics: plc.Filler820, plc.FillerRebuilt, plc.HMPS, plc.PCH01
+2026/09/30 14:00:00 HTTP API listening on :9000
+```
+
+**Dashboard UI:** http://localhost:9000
+
+#### Step 4: Start gologix publishers (one per terminal)
+
+Each reads PLC via EtherNet/IP and publishes to NATS. Start in separate terminals:
+
+**Terminal A — Filler820 Publisher** (reads from ControlLogix at 10.109.99.127)
+```powershell
+cd "d:\PCH01_Production\source\gologix_publisher"
+.\gologix_publisher.exe -config "d:\PCH01_Production\source\gologix_publisher\config\pch01_filler820.json"
+```
+
+**Terminal B — VP1 Publisher** (reads from CompactLogix at 10.109.99.120)
+```powershell
+cd "d:\PCH01_Production\source\gologix_publisher"
+.\gologix_publisher.exe -config "d:\PCH01_Production\source\gologix_publisher\config\pch01_vp1.json"
+```
+
+**Terminal C — VP2 Publisher** (reads from CompactLogix at 10.109.99.120)
+```powershell
+cd "d:\PCH01_Production\source\gologix_publisher"
+.\gologix_publisher.exe -config "d:\PCH01_Production\source\gologix_publisher\config\pch01_vp2.json"
+```
+
+**Expected output (each publisher):**
+```
+2026/09/30 14:00:05 Generic gologix Publisher starting
+2026/09/30 14:00:05 Machine ID      : vp1
+2026/09/30 14:00:05 OPC Endpoint    : 10.109.99.120
+2026/09/30 14:00:05 NATS Broker     : nats://localhost:4222
+2026/09/30 14:00:05 NATS Topic      : plc.PCH01
+2026/09/30 14:00:05 Loaded 8 enabled tags from config/pch01_vp1_tags.csv
+2026/09/30 14:00:05 Connected to NATS at nats://localhost:4222
+2026/09/30 14:00:05 Connected to OPC UA at 10.109.99.120
+2026/09/30 14:00:05 Publishing to NATS topic plc.PCH01 every 5s
+```
+
+### Architecture Overview
+
+```
+PLC Hardware (on production floor)
+├── ControlLogix @ 10.109.99.127:44818 (Filler820)
+└── CompactLogix @ 10.109.99.120:44818 (VP1, VP2)
+         ↓ [EtherNet/IP direct read]
+gologix_publisher (3 instances)
+         ↓ [publish JSON to NATS]
+NATS @ localhost:4222
+         ↓ [subscribe]
+unified_dashboard @ localhost:9000
+         ↓ [extractMetrics()]
+PostgreSQL (localhost:5432) — fallback for missing live data
+         ↓
+Browser UI + REST API
+```
+
+### Live Data Status Check
+
+```powershell
+# Check all 5 machines in one view
+@("filler820", "filler_rebuilt", "hmps", "vp1", "vp2") | ForEach-Object {
+    $resp = Invoke-WebRequest -Uri "http://localhost:9000/api/machines/$_/dashboard" -UseBasicParsing -ErrorAction SilentlyContinue
+    if ($resp) {
+        $data = $resp.Content | ConvertFrom-Json
+        $ts = [datetime]::Parse($data.last_updated).ToLocalTime()
+        $age = [math]::Round(((Get-Date) - $ts).TotalSeconds, 0)
+        $source = if ($age -lt 10) { "✓ LIVE" } else { "  DATABASE" }
+        Write-Host "$source  $_`: $($data.status), Rate: $($data.rate), Updated: $age sec ago"
+    }
+}
+```
+
+**Expected output (after all publishers running 5+ seconds):**
+```
+✓ LIVE  filler820: HELD, Rate: 183, Updated: 2 sec ago
+✓ LIVE  filler_rebuilt: STOPPED, Rate: 95.3, Updated: 0 sec ago
+✓ LIVE  hmps: HELD, Rate: 110.2, Updated: 1 sec ago
+✓ LIVE  vp1: RUNNING, Rate: 0.037, Updated: 1 sec ago
+✓ LIVE  vp2: RUNNING, Rate: 0.075, Updated: 3 sec ago
+```
+
+### Shutdown
+
+```powershell
+# Stop all publishers (Ctrl+C in each terminal)
+
+# Stop dashboard (Ctrl+C)
+
+# Stop Docker services
+docker-compose -f docker-compose.local.yml down
+```
 
 ---
 

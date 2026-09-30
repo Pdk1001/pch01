@@ -74,11 +74,11 @@ func (dp *DatabasePool) Close() error {
 
 // Aggregator provides methods to query across all machine databases
 type Aggregator struct {
-	dbPool     *DatabasePool
-	pgDSN      string                       // PostgreSQL connection string for .11 server
-	natsConn   *natsgo.Conn                 // NATS connection
-	natsCache  map[string]*json.RawMessage  // map[machineID]latest NATS message
-	natsMutex  sync.RWMutex                 // protect natsCache
+	dbPool    *DatabasePool
+	pgDSN     string                      // PostgreSQL connection string for .11 server
+	natsConn  *natsgo.Conn                // NATS connection
+	natsCache map[string]*json.RawMessage // map[machineID]latest NATS message
+	natsMutex sync.RWMutex                // protect natsCache
 }
 
 // NewAggregator creates a new aggregator

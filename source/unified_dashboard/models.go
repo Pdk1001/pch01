@@ -56,10 +56,10 @@ type UserConfig struct {
 
 // AppConfig represents the complete configuration
 type AppConfig struct {
-	Machines []Machine         `json:"machines"`
-	Server   ServerConfig      `json:"server"`
-	NATS     NATSServerConfig  `json:"nats"`
-	Users    UserConfig        `json:"users"`
+	Machines []Machine        `json:"machines"`
+	Server   ServerConfig     `json:"server"`
+	NATS     NATSServerConfig `json:"nats"`
+	Users    UserConfig       `json:"users"`
 }
 
 // ========== API Response Models ==========
