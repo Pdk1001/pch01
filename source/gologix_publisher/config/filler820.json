@@ -1,0 +1,19 @@
+{
+  "machine": {
+    "id": "filler820",
+    "name": "Filler 820"
+  },
+  "opc": {
+    "endpoint": "opc.tcp://10.109.10.8:49320"
+  },
+  "nats": {
+    "url": "nats://10.109.10.8:4222",
+    "topic": "plc.Filler820"
+  },
+  "tags": {
+    "file": "config/tags.csv"
+  },
+  "poll": {
+    "interval": "1s"
+  }
+}

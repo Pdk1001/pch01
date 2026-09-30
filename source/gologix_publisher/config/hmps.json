@@ -1,0 +1,19 @@
+{
+  "machine": {
+    "id": "hmps",
+    "name": "HMPS"
+  },
+  "opc": {
+    "endpoint": "opc.tcp://10.109.10.8:49320"
+  },
+  "nats": {
+    "url": "nats://10.109.10.8:4222",
+    "topic": "plc.HMPS"
+  },
+  "tags": {
+    "file": "config/tags.csv"
+  },
+  "poll": {
+    "interval": "1s"
+  }
+}

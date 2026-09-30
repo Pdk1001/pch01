@@ -1,0 +1,19 @@
+{
+  "machine": {
+    "id": "filler_rebuilt",
+    "name": "Filler Rebuilt"
+  },
+  "opc": {
+    "endpoint": "opc.tcp://10.109.10.8:49320"
+  },
+  "nats": {
+    "url": "nats://10.109.10.8:4222",
+    "topic": "plc.FillerRebuilt"
+  },
+  "tags": {
+    "file": "config/tags.csv"
+  },
+  "poll": {
+    "interval": "1s"
+  }
+}
