@@ -1,5 +1,10 @@
 # PCH01 Documentation Index
 
+> **⚠️ CRITICAL REQUIREMENT**  
+> **ALL new documents MUST include timestamp headers:** `Created: YYYY-MM-DD HH:MM TZ` and `Last verified: YYYY-MM-DD HH:MM TZ`  
+> See [docs/DOCUMENTATION_STANDARDS.md](docs/DOCUMENTATION_STANDARDS.md) for complete enforcement rules, templates, and examples.  
+> This requirement is non-negotiable for auditing, timeline tracking, and document quality.
+
 > **Master Reference for Date-Stamped Documents**  
 > Use this index to navigate documentation by topic and verify freshness via timestamps.  
 > All entries show `Last verified: YYYY-MM-DD HH:MM TZ` so you can walk back timelines and confirm which facts are current.

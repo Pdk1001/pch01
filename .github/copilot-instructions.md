@@ -1,8 +1,14 @@
 # PCH01 Production Monitoring Workspace Instructions
 
+⚠️ **DOCUMENTATION REQUIREMENT** — [Read DOCUMENTATION_STANDARDS.md](../docs/DOCUMENTATION_STANDARDS.md)  
+**ALL new markdown documents MUST include timestamp headers.** See linked file for enforcement rules and examples.
+
+**🔖 [DOCUMENTATION INDEX](../DOCUMENTATION_INDEX.md)** — Master bookmark for all date-stamped docs. Use this to navigate by task, timeline, or freshness.
+
 Before starting any task, load project context from:
 - /memories/repo/pch01-project-overview.md
 - any /memories/session/ notes
+- DOCUMENTATION_INDEX.md (date-stamped document guide)
 - README.md
 - docs/README.md
 - PROJECT_RECOVERY.md
