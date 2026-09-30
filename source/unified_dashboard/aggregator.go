@@ -99,20 +99,71 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 		LastUpdated: time.Now().UTC(),
 	}
 
-	// Query latest production_metrics or shift_summaries
-	query := fmt.Sprintf(`
-		SELECT status, rate, produced_shift, total_counter
-		FROM %s
-		ORDER BY created_at DESC
-		LIMIT 1
-	`, machine.Database.Tables["metrics"])
+	// Handle VP1/VP2 (pch01_production) differently than other machines
+	if machine.Database.Name == "pch01_production" {
+		// VP1/VP2 use shift_summaries with different schema
+		query := fmt.Sprintf(`
+			SELECT machine, pouches_produced, pouches_end,
+			       running_seconds, stopped_seconds, efficiency_pct
+			FROM %s
+			WHERE shift_date = CURRENT_DATE
+			ORDER BY created_at DESC
+			LIMIT 1
+		`, machine.Database.Tables["metrics"])
 
-	row := conn.QueryRow(query)
-	if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter); err != nil {
-		if err == sql.ErrNoRows {
-			resp.Status = "OFFLINE"
+		var machineID string
+		var runningSeconds, stoppedSeconds sql.NullInt64
+		var efficiencyPct sql.NullFloat64
+
+		row := conn.QueryRow(query)
+		if err := row.Scan(&machineID, &resp.ProducedShift, &resp.TotalCounter,
+			&runningSeconds, &stoppedSeconds, &efficiencyPct); err != nil {
+			if err == sql.ErrNoRows {
+				resp.Status = "OFFLINE"
+			} else {
+				log.Printf("Error querying %s metrics: %v", machine.ID, err)
+				return a.getMockDashboard(machine), nil
+			}
 		} else {
-			log.Printf("Error querying %s metrics: %v", machine.ID, err)
+			// Determine status based on running/stopped seconds
+			if stoppedSeconds.Valid && stoppedSeconds.Int64 > 0 {
+				resp.Status = "STOPPED"
+			} else if runningSeconds.Valid && runningSeconds.Int64 > 0 {
+				resp.Status = "RUNNING"
+			}
+
+			// Calculate runtime/downtime in minutes
+			if runningSeconds.Valid {
+				resp.Runtime = int(runningSeconds.Int64 / 60)
+			}
+			if stoppedSeconds.Valid {
+				resp.Downtime = int(stoppedSeconds.Int64 / 60)
+			}
+			if efficiencyPct.Valid {
+				resp.Efficiency = efficiencyPct.Float64
+			}
+
+			// Estimate rate based on runtime
+			if resp.Runtime > 0 && resp.ProducedShift > 0 {
+				resp.Rate = float64(resp.ProducedShift) / float64(resp.Runtime)
+			}
+		}
+	} else {
+		// Standard machines (Filler820, FillerRebuilt, HMPS) use production_metrics
+		query := fmt.Sprintf(`
+			SELECT status, rate, produced_shift, total_counter
+			FROM %s
+			ORDER BY created_at DESC
+			LIMIT 1
+		`, machine.Database.Tables["metrics"])
+
+		row := conn.QueryRow(query)
+		if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter); err != nil {
+			if err == sql.ErrNoRows {
+				resp.Status = "OFFLINE"
+			} else {
+				log.Printf("Error querying %s metrics: %v", machine.ID, err)
+			}
 		}
 	}
 
@@ -365,17 +416,32 @@ func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, err
 
 // Mock data functions for local development/testing
 func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
-	statuses := []string{"RUNNING", "STOPPED", "HELD", "OFFLINE"}
-	rates := []float64{120.5, 95.3, 110.2, 0}
-	runtimes := []int{465, 420, 480, 0}            // Minutes (7.75h, 7h, 8h)
-	downtimes := []int{45, 60, 30, 0}              // Minutes
-	efficiencies := []float64{91.2, 87.5, 94.1, 0} // Percentage
+	statuses := []string{"RUNNING", "STOPPED", "HELD", "OFFLINE", "RUNNING", "STOPPED"}
+	rates := []float64{120.5, 95.3, 110.2, 0, 35.2, 31.8}                    // Cans/min for f820,frb,hmps; Pouches/min for vp1,vp2
+	runtimes := []int{465, 420, 480, 0, 450, 420}                            // Minutes
+	downtimes := []int{45, 60, 30, 0, 50, 60}                                // Minutes
+	efficiencies := []float64{91.2, 87.5, 94.1, 0, 85.3, 80.1}               // Percentage
 
 	statusIdx := 0
 	if machine.ID == "filler_rebuilt" {
 		statusIdx = 1
 	} else if machine.ID == "hmps" {
 		statusIdx = 2
+	} else if machine.ID == "vp1" {
+		statusIdx = 4
+	} else if machine.ID == "vp2" {
+		statusIdx = 5
+	}
+
+	// VP1/VP2 measure in pouches; others in cans/cases
+	produced := int64(1250 + len(machine.ID)*50)
+	total := int64(125420 + len(machine.ID)*1000)
+	if machine.ID == "vp1" {
+		produced = int64(1575 + len(machine.ID)*40)  // More pouches per shift
+		total = int64(98750 + len(machine.ID)*900)
+	} else if machine.ID == "vp2" {
+		produced = int64(1350 + len(machine.ID)*35)
+		total = int64(105600 + len(machine.ID)*950)
 	}
 
 	return &DashboardResponse{
@@ -383,8 +449,8 @@ func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
 		MachineName:   machine.Name,
 		Status:        statuses[statusIdx],
 		Rate:          rates[statusIdx],
-		ProducedShift: int64(1250 + len(machine.ID)*50),
-		TotalCounter:  int64(125420 + len(machine.ID)*1000),
+		ProducedShift: produced,
+		TotalCounter:  total,
 		Runtime:       runtimes[statusIdx],
 		Downtime:      downtimes[statusIdx],
 		Efficiency:    efficiencies[statusIdx],

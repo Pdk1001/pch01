@@ -185,6 +185,130 @@
           "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
         }
       ]
+    },
+    {
+      "id": "vp1",
+      "name": "VP1",
+      "description": "VOLPAK 1 Filler — Pouch Filling System",
+      "icon": "🎁",
+      "color": "#2196F3",
+      "database": {
+        "name": "pch01_production",
+        "tables": {
+          "metrics": "shift_summaries",
+          "downtime": "downtime_events",
+          "shifts": "shift_summaries",
+          "maintenance": "downtime_reasons",
+          "faults": "daily_downtime_reports",
+          "spare_parts": "downtime_events"
+        }
+      },
+      "nats_topic": "plc.PCH01",
+      "unit": "pouches/min",
+      "sub_items": [
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "icon": "📊",
+          "access_level": "operator",
+          "content_type": "realtime_metrics",
+          "refresh_interval_ms": 5000
+        },
+        {
+          "id": "reporting",
+          "name": "Reporting",
+          "icon": "📋",
+          "access_level": "supervisor",
+          "content_type": "shift_reports",
+          "export_formats": ["pdf", "csv", "json"]
+        },
+        {
+          "id": "analytics",
+          "name": "Analytics",
+          "icon": "📈",
+          "access_level": "manager",
+          "content_type": "trends_and_kpis",
+          "metrics": ["mtbf", "oee", "availability", "performance"]
+        },
+        {
+          "id": "maintenance",
+          "name": "Maintenance",
+          "icon": "🔧",
+          "access_level": "technician",
+          "content_type": "maintenance_data",
+          "features": ["fault_history", "maintenance_logs", "spare_parts", "equipment_health"]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "icon": "⚙️",
+          "access_level": "admin",
+          "content_type": "configuration",
+          "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
+        }
+      ]
+    },
+    {
+      "id": "vp2",
+      "name": "VP2",
+      "description": "VOLPAK 2 Filler — Pouch Filling System",
+      "icon": "🎁",
+      "color": "#E91E63",
+      "database": {
+        "name": "pch01_production",
+        "tables": {
+          "metrics": "shift_summaries",
+          "downtime": "downtime_events",
+          "shifts": "shift_summaries",
+          "maintenance": "downtime_reasons",
+          "faults": "daily_downtime_reports",
+          "spare_parts": "downtime_events"
+        }
+      },
+      "nats_topic": "plc.PCH01",
+      "unit": "pouches/min",
+      "sub_items": [
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "icon": "📊",
+          "access_level": "operator",
+          "content_type": "realtime_metrics",
+          "refresh_interval_ms": 5000
+        },
+        {
+          "id": "reporting",
+          "name": "Reporting",
+          "icon": "📋",
+          "access_level": "supervisor",
+          "content_type": "shift_reports",
+          "export_formats": ["pdf", "csv", "json"]
+        },
+        {
+          "id": "analytics",
+          "name": "Analytics",
+          "icon": "📈",
+          "access_level": "manager",
+          "content_type": "trends_and_kpis",
+          "metrics": ["mtbf", "oee", "availability", "performance"]
+        },
+        {
+          "id": "maintenance",
+          "name": "Maintenance",
+          "icon": "🔧",
+          "access_level": "technician",
+          "content_type": "maintenance_data",
+          "features": ["fault_history", "maintenance_logs", "spare_parts", "equipment_health"]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "icon": "⚙️",
+          "access_level": "admin",
+          "content_type": "configuration",
+          "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
+        }
+      ]
     }
   ],
   "server": {
