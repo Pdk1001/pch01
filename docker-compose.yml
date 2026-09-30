@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 15 — Matches .11 production setup
+  postgres:
+    image: postgres:15-alpine
+    container_name: pch01_postgres_local
+    environment:
+      POSTGRES_USER: pch01_user
+      POSTGRES_PASSWORD: pch01_password
+      POSTGRES_DB: pch01_production
+    ports:
+      - "5432:5432"
+    volumes:
+      # Initialize with schema on startup
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Persist data between runs (optional)
+      - pch01_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pch01_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pch01_local
+
+  # NATS Broker — Matches 10.109.10.8:4222
+  nats:
+    image: nats:latest
+    container_name: pch01_nats_local
+    ports:
+      - "4222:4222"        # Default NATS port
+      - "8222:8222"        # HTTP monitoring port (optional)
+    command: "-js"         # Enable JetStream for message persistence
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pch01_local
+
+  # (Optional) NATS Insights — Web UI for NATS monitoring
+  nats_insights:
+    image: natsio/nats-box:latest
+    container_name: pch01_nats_ui
+    ports:
+      - "8080:8080"
+    environment:
+      NATS_URL: "nats://nats:4222"
+    depends_on:
+      nats:
+        condition: service_healthy
+    networks:
+      - pch01_local
+    # This container just provides shell access; uncomment if you want web UI
+    # command: "server -p 8080"
+
+  # (Optional) pgAdmin — PostgreSQL management UI
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pch01_pgadmin_local
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@pch01.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pch01_local
+
+volumes:
+  pch01_postgres_data:
+
+networks:
+  pch01_local:
+    driver: bridge
