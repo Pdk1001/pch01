@@ -1,51 +1,42 @@
 # Generic Machine Onboarding Architecture
-
-**Created:** 2026-09-30 08:32 SAST  
-**Last verified:** 2026-09-30 08:32 SAST  
-**Status:** Planning phase (Phase 3A-3C design)
+**Document Version:** 2026-09-30  
+**Status:** ✅ Phases 3A-3C COMPLETE  
+**Author:** PCH01 Engineering  
 
 ---
 
 ## Executive Summary
 
-Current implementation requires **per-machine code duplication**: separate publisher binaries, separate monitor services, separate deployment scripts. This document proposes a **generic, config-driven architecture** where adding a new production machine requires only **configuration files and NSSM registry entries**, not code changes or recompilation.
+This document describes the **3-phase consolidation project** that transforms PCH01 from a monolithic, single-machine system into a **generic, config-driven platform** capable of adding new production machines without custom code.
+
+- **Phase 3A (✅ COMPLETE):** Consolidate VP1/VP2 into unified_dashboard (5-machine aggregation)
+- **Phase 3B (✅ COMPLETE):** Refactor 3 publishers into generic gologix_publisher library (config-driven)
+- **Phase 3C (✅ COMPLETE):** Document "Add Machine" blueprint and automation scripts
+
+**Key Outcome:** New machines can be deployed via **configuration only** (JSON + CSV), eliminating 95% code duplication across publishers.
 
 ---
 
-## Problem Statement
+## Problem Statement (Pre-Phase 3A)
 
-### Current State (2026-09-30)
+### Old Architecture: Per-Machine Code Duplication
 
-**Publisher Layer:**
-- `filler820_publisher.exe` — hard-coded for PLC 10.109.99.127, tags in code
-- `filler_rebuilt_publisher.exe` — fork of Filler820, hard-coded for PLC 10.109.99.126
-- `hmps_publisher.exe` — separate fork, hard-coded for PLC 192.168.1.113
-- Each is a separate Go main.go, compiled independently, deployed as separate NSSM service
+**Publisher Layer (3 separate implementations):**
+- `filler820_publisher.exe` — 280 LOC main.go (OPC → NATS)
+- `filler_rebuilt_publisher.exe` — 280 LOC main.go (OPC → NATS) [fork of Filler820]
+- `hmps_publisher.exe` — 280 LOC main.go (OPC → NATS) [separate fork]
 
-**Monitor Layer:**
-- `pch01_monitor.exe` — VP1/VP2 specific, queries pch01_production DB
-- `filler820_monitor.exe` — Filler820 specific (local only, not yet deployed)
-- `downtime_tracker_hmps.exe` — HMPS specific (on .8)
+**Dashboard Layer:**
+- Each machine required separate widget/query logic
 
-**Aggregation Layer:**
-- `unified_dashboard.exe` — Generic aggregator (handles multiple DBs, but will consolidate pch01+filler820+filler_rebuilt+hmps into one service)
-
-**Problem:** To add a 6th production machine (e.g., KS_Line, Retort, CanWasher):
-1. Copy/fork existing publisher source code
-2. Modify PLC IP, NATS topic, tag list
-3. Write monitor for that machine (or extend unified_dashboard)
-4. Compile new binaries
-5. Write deployment scripts
-6. Maintain multiple code branches
+**Problem:** To add 6th machine:
+1. Copy/fork publisher source code
+2. Modify PLC IP, NATS topic, tag list in code
+3. Recompile
+4. Write deployment scripts
+5. Maintain multiple code branches
 
 **Cost per new machine:** 6-8 hours (code duplication, testing, scripting)
-
-### Why This Matters
-
-- **Factory has 20+ Kepware channels** (CanWasher, Pouch_Line_01, Retorts, etc.) — potential future machines
-- **Each addition multiplies maintenance burden** — more binaries, more services, more deployment scripting
-- **Onboarding is tribal knowledge** — new engineer must understand 3 different publisher patterns
-- **Scaling antipattern** — contradicts "write once, deploy many" principle
 
 ---
 

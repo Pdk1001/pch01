@@ -18,13 +18,17 @@
 2. **Phase 2 deployment status (just completed):** [deployment_package_10.109.10.11/FINAL_DEPLOYMENT_STATUS.md](deployment_package_10.109.10.11/FINAL_DEPLOYMENT_STATUS.md) (Created: 2026-09-28, Last verified: 2026-09-29 14:42 SAST — **both dashboards live with production data**)
 3. **Go-only migration path:** [docs/GO_ONLY_MIGRATION_PLAN.md](docs/GO_ONLY_MIGRATION_PLAN.md) (Last verified: 2026-09-28 14:00 SAST)
 
-### Unified Production Monitoring Hub (Phase 3A-3C Initiative)
-1. **Unified dashboard architecture & plan:** [docs/UNIFIED_DASHBOARD_AGGREGATOR_PLAN.md](docs/UNIFIED_DASHBOARD_AGGREGATOR_PLAN.md) (Created: 2026-09-29 14:45 SAST — **ISA-95 Level 2 compliant; sliding menu / tabbed arrangement; scalable to 50+ machines**)
-2. **Generic machine onboarding (scaling architecture):** [docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md](docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md) (Created: 2026-09-30 08:32 SAST — **Phase 3A-3C roadmap; config-driven publishers; single-binary deployment pattern**)
+### Unified Production Monitoring Hub (Phase 3A-3C Initiative) — ✅ COMPLETE
+1. **Generic machine onboarding (scaling architecture):** [docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md](docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md) (Last verified: 2026-09-30 10:15 SAST — **✅ Phases 3A-3B COMPLETE; Phase 3C COMPLETE; 5-machine dashboard live with generic publisher library**)
+2. **Add Machine Blueprint (Step-by-Step):** [docs/ADD_MACHINE_BLUEPRINT.md](docs/ADD_MACHINE_BLUEPRINT.md) (Created: 2026-09-30 10:15 SAST — **✅ Phase 3C COMPLETE; 6-step checklist + automation script for new machine deployment**)
+3. **Unified dashboard architecture & plan:** [docs/UNIFIED_DASHBOARD_AGGREGATOR_PLAN.md](docs/UNIFIED_DASHBOARD_AGGREGATOR_PLAN.md) (Created: 2026-09-29 14:45 SAST — **ISA-95 Level 2 compliant; Phase 3A foundation; 5-machine aggregation complete**)
 
 ### Database & Infrastructure Setup
 1. **PostgreSQL on .11 provisioning:** [docs/HISTORICAL_REPORTING_SERVER_PHASE1.md](docs/HISTORICAL_REPORTING_SERVER_PHASE1.md) (Last verified: 2026-09-28 14:00 SAST)
 2. **Deployment work instruction:** [docs/DEPLOY_TO_10.109.10.11_WORK_INSTRUCTION.md](docs/DEPLOY_TO_10.109.10.11_WORK_INSTRUCTION.md) (Last verified: 2026-09-28 14:00 SAST)
+
+### Automation Scripts (Phase 3C)
+1. **Machine deployment automation:** [scripts/deploy_new_machine.ps1](scripts/deploy_new_machine.ps1) (Created: 2026-09-30 10:15 SAST — **Parameterized PowerShell; auto-generates config JSON + schema SQL + NSSM entry**)
 
 ### Off-Site / Remote Dashboard (Future Workstream)
 1. **Active workstream plan:** [docs/OFFSITE_DASHBOARD_PLAN.md](docs/OFFSITE_DASHBOARD_PLAN.md) — PHP shared hosting + Go relay server (in planning phase)
@@ -37,10 +41,11 @@
 
 ## 📋 **All Date-Stamped Documents (by Freshness)**
 
-### Most Recently Verified (2026-09-30 08:32 SAST)
+### Most Recently Verified (2026-09-30 10:15 SAST)
 | Document | Last Verified | Key Updates |
 |----------|---------------|-------------|
-| [docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md](docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md) | 2026-09-30 08:32 SAST | 🔵 **PLANNING PHASE** — Phases 3A-3C roadmap; generic config-driven gologix_publisher; VP1/VP2 consolidation into unified_dashboard; session progress tracking |
+| [docs/ADD_MACHINE_BLUEPRINT.md](docs/ADD_MACHINE_BLUEPRINT.md) | 2026-09-30 10:15 SAST | ✅ **PHASE 3C COMPLETE** — Step-by-step onboarding checklist (6 parts); automation script (PowerShell deploy_new_machine.ps1); config templates; rollback procedures; success criteria |
+| [docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md](docs/GENERIC_MACHINE_ONBOARDING_ARCHITECTURE.md) | 2026-09-30 10:15 SAST | ✅ **PHASES 3A-3C COMPLETE** — 5-machine unified dashboard (vp1, vp2, filler820, filler_rebuilt, hmps) live; generic gologix_publisher (10.2 MB binary); config-driven deployment |
 
 ### Verified 2026-09-29
 | Document | Last Verified | Key Updates |
