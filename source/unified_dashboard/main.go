@@ -34,6 +34,18 @@ func main() {
 	aggregator = NewAggregator(pgDSN)
 	defer aggregator.Close()
 
+	// Connect to NATS for real-time data
+	natsURL := Config.NATS.URL
+	machineList := make([]*Machine, 0, len(Config.Machines))
+	for i := range Config.Machines {
+		machineList = append(machineList, &Config.Machines[i])
+	}
+	if err := aggregator.ConnectNATS(natsURL, machineList); err != nil {
+		log.Printf("Warning: Could not connect to NATS: %v (will use database fallback)", err)
+	} else {
+		log.Printf("✓ Connected to NATS at %s", natsURL)
+	}
+
 	// Test database connections
 	for _, machine := range Config.Machines {
 		if _, err := aggregator.GetMachineDashboard(&machine); err != nil {

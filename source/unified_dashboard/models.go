@@ -10,9 +10,14 @@ type Machine struct {
 	Icon        string         `json:"icon"`
 	Color       string         `json:"color"`
 	Database    DatabaseConfig `json:"database"`
-	NATSTopic   string         `json:"nats_topic"`
+	NATS        NATSConfig     `json:"nats"`
 	Unit        string         `json:"unit"`
 	SubItems    []SubItem      `json:"sub_items"`
+}
+
+// NATSConfig contains NATS topic configuration for a machine
+type NATSConfig struct {
+	Topic string `json:"topic"`
 }
 
 // DatabaseConfig contains database connection and table information
@@ -39,6 +44,11 @@ type ServerConfig struct {
 	Timezone          string `json:"timezone"`
 }
 
+// NATSServerConfig contains NATS broker configuration
+type NATSServerConfig struct {
+	URL string `json:"url"`
+}
+
 // UserConfig contains user/role configuration
 type UserConfig struct {
 	Roles []string `json:"roles"`
@@ -46,9 +56,10 @@ type UserConfig struct {
 
 // AppConfig represents the complete configuration
 type AppConfig struct {
-	Machines []Machine    `json:"machines"`
-	Server   ServerConfig `json:"server"`
-	Users    UserConfig   `json:"users"`
+	Machines []Machine         `json:"machines"`
+	Server   ServerConfig      `json:"server"`
+	NATS     NATSServerConfig  `json:"nats"`
+	Users    UserConfig        `json:"users"`
 }
 
 // ========== API Response Models ==========

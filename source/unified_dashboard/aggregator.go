@@ -2,12 +2,14 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"log"
 	"sync"
 	"time"
 
 	_ "github.com/lib/pq"
+	natsgo "github.com/nats-io/nats.go"
 )
 
 // DatabasePool manages connections to all production databases
@@ -72,20 +74,99 @@ func (dp *DatabasePool) Close() error {
 
 // Aggregator provides methods to query across all machine databases
 type Aggregator struct {
-	dbPool *DatabasePool
-	pgDSN  string // PostgreSQL connection string for .11 server
+	dbPool     *DatabasePool
+	pgDSN      string                       // PostgreSQL connection string for .11 server
+	natsConn   *natsgo.Conn                 // NATS connection
+	natsCache  map[string]*json.RawMessage  // map[machineID]latest NATS message
+	natsMutex  sync.RWMutex                 // protect natsCache
 }
 
 // NewAggregator creates a new aggregator
 func NewAggregator(pgDSN string) *Aggregator {
 	return &Aggregator{
-		dbPool: NewDatabasePool(),
-		pgDSN:  pgDSN,
+		dbPool:    NewDatabasePool(),
+		pgDSN:     pgDSN,
+		natsCache: make(map[string]*json.RawMessage),
 	}
+}
+
+// getTagValue safely extracts a numeric value from NATS tag
+func getTagValue(tags map[string]interface{}, tagName string, defaultVal float64) float64 {
+	if tag, exists := tags[tagName]; exists {
+		if tagMap, ok := tag.(map[string]interface{}); ok {
+			if val, exists := tagMap["value"]; exists {
+				switch v := val.(type) {
+				case float64:
+					return v
+				case bool:
+					if v {
+						return 1.0
+					}
+					return 0.0
+				}
+			}
+		}
+	}
+	return defaultVal
+}
+
+// extractMetricsFromNATS converts NATS message tags into dashboard metrics
+func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) *DashboardResponse {
+	natsData := a.getNATSMetrics(machineID)
+	if natsData == nil {
+		return nil
+	}
+
+	resp := &DashboardResponse{
+		MachineID:   machine.ID,
+		MachineName: machine.Name,
+		LastUpdated: time.Now().UTC(),
+		Status:      "UNKNOWN",
+	}
+
+	tags, ok := natsData["tags"].(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	// Extract common metrics for Filler machines
+	// Status from SEQ_RUN tag
+	if runValue := getTagValue(tags, "SEQ_RUN", 0); runValue > 0 {
+		resp.Status = "RUNNING"
+	} else if heldValue := getTagValue(tags, "SEQ_HELD", 0); heldValue > 0 {
+		resp.Status = "HELD"
+	} else if stoppedValue := getTagValue(tags, "SEQ_STOPPED", 0); stoppedValue > 0 {
+		resp.Status = "STOPPED"
+	}
+
+	// Production rate (cans/min or pouches/min)
+	resp.Rate = getTagValue(tags, "CANS_PER_MIN", 0)
+
+	// Production counters
+	resp.ProducedShift = int64(getTagValue(tags, "CAN_PRODUCTION_COUNT", 0))
+	resp.TotalCounter = int64(getTagValue(tags, "CAN_TOTAL_COUNT", 0))
+
+	// Efficiency
+	resp.Efficiency = getTagValue(tags, "EFFICIENCY_PCT", 0)
+
+	// Add timestamp from NATS message if available
+	if ts, ok := natsData["timestamp"].(string); ok {
+		if parsedTime, err := time.Parse(time.RFC3339, ts); err == nil {
+			resp.LastUpdated = parsedTime
+		}
+	}
+
+	return resp
 }
 
 // GetMachineDashboard retrieves current dashboard data for a machine
 func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, error) {
+	// Try to get live data from NATS first
+	if natsResp := a.extractMetricsFromNATS(machine.ID, machine); natsResp != nil {
+		log.Printf("Retrieved live data from NATS for %s", machine.ID)
+		return natsResp, nil
+	}
+
 	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 	if err != nil {
 		log.Printf("Database unavailable for %s, using mock data", machine.ID)
@@ -641,6 +722,73 @@ func (a *Aggregator) getMockMaintenance(machine *Machine) *MaintenanceResponse {
 		SpareParts:      spareParts,
 		EquipmentHealth: *equipmentHealth,
 	}
+}
+
+// ConnectNATS connects to the NATS broker and subscribes to machine topics
+func (a *Aggregator) ConnectNATS(natsURL string, machines []*Machine) error {
+	conn, err := natsgo.Connect(natsURL,
+		natsgo.RetryOnFailedConnect(true),
+		natsgo.MaxReconnects(-1),
+		natsgo.ReconnectWait(5*time.Second),
+	)
+	if err != nil {
+		return fmt.Errorf("failed to connect to NATS at %s: %w", natsURL, err)
+	}
+
+	a.natsConn = conn
+	log.Printf("Connected to NATS at %s", natsURL)
+
+	// Subscribe to each machine's topic
+	for _, machine := range machines {
+		topic := machine.NATS.Topic
+		machineID := machine.ID
+
+		// Create closure to capture machineID
+		sub, err := conn.Subscribe(topic, func(m *natsgo.Msg) {
+			a.handleNATSMessage(machineID, m.Data)
+		})
+		if err != nil {
+			log.Printf("Failed to subscribe to %s topic: %v", topic, err)
+			continue
+		}
+
+		log.Printf("Subscribed to NATS topic: %s (machine: %s)", topic, machineID)
+		// Keep subscription active for the lifetime of the connection
+		_ = sub // Subscriptions will be cleaned up when NATS connection closes
+	}
+
+	return nil
+}
+
+// handleNATSMessage processes an incoming NATS message and updates the cache
+func (a *Aggregator) handleNATSMessage(machineID string, data []byte) {
+	var msg json.RawMessage
+	msg = json.RawMessage(data)
+
+	a.natsMutex.Lock()
+	defer a.natsMutex.Unlock()
+
+	a.natsCache[machineID] = &msg
+	log.Printf("✓ Received NATS message for %s (%d bytes)", machineID, len(data))
+}
+
+// getNATSMetrics extracts metrics from cached NATS message for a machine
+func (a *Aggregator) getNATSMetrics(machineID string) map[string]interface{} {
+	a.natsMutex.RLock()
+	cachedMsg := a.natsCache[machineID]
+	a.natsMutex.RUnlock()
+
+	if cachedMsg == nil {
+		return nil
+	}
+
+	var natsMsg map[string]interface{}
+	if err := json.Unmarshal(*cachedMsg, &natsMsg); err != nil {
+		log.Printf("Failed to unmarshal NATS message for %s: %v", machineID, err)
+		return nil
+	}
+
+	return natsMsg
 }
 
 // Close closes all database connections

@@ -1,4 +1,7 @@
 {
+  "nats": {
+    "url": "nats://localhost:4222"
+  },
   "machines": [
     {
       "id": "filler820",
@@ -17,7 +20,9 @@
           "spare_parts": "spare_parts_inventory"
         }
       },
-      "nats_topic": "filler820.metrics",
+      "nats": {
+        "topic": "plc.Filler820"
+      },
       "unit": "cans/min",
       "sub_items": [
         {
@@ -79,7 +84,9 @@
           "spare_parts": "spare_parts_inventory"
         }
       },
-      "nats_topic": "filler_rebuilt.metrics",
+      "nats": {
+        "topic": "plc.FillerRebuilt"
+      },
       "unit": "cans/min",
       "sub_items": [
         {
@@ -141,7 +148,9 @@
           "spare_parts": "spare_parts_inventory"
         }
       },
-      "nats_topic": "hmps.metrics",
+      "nats": {
+        "topic": "plc.HMPS"
+      },
       "unit": "cases/hour",
       "sub_items": [
         {
@@ -203,7 +212,9 @@
           "spare_parts": "downtime_events"
         }
       },
-      "nats_topic": "plc.PCH01",
+      "nats": {
+        "topic": "plc.PCH01"
+      },
       "unit": "pouches/min",
       "sub_items": [
         {
@@ -265,7 +276,9 @@
           "spare_parts": "downtime_events"
         }
       },
-      "nats_topic": "plc.PCH01",
+      "nats": {
+        "topic": "plc.PCH01"
+      },
       "unit": "pouches/min",
       "sub_items": [
         {
