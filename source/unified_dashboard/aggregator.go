@@ -129,7 +129,12 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 		return nil
 	}
 
-	// Extract common metrics for Filler machines
+	// Handle VP1/VP2 (VOLPAK) machines differently from Filler machines
+	if machineID == "vp1" || machineID == "vp2" {
+		return extractVPMetrics(machineID, tags, resp, natsData)
+	}
+
+	// Extract metrics for Filler machines (Filler820, FillerRebuilt, HMPS)
 	// Status from SEQ_RUN tag
 	if runValue := getTagValue(tags, "SEQ_RUN", 0); runValue > 0 {
 		resp.Status = "RUNNING"
@@ -148,6 +153,55 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 
 	// Efficiency
 	resp.Efficiency = getTagValue(tags, "EFFICIENCY_PCT", 0)
+
+	// Add timestamp from NATS message if available
+	if ts, ok := natsData["timestamp"].(string); ok {
+		if parsedTime, err := time.Parse(time.RFC3339, ts); err == nil {
+			resp.LastUpdated = parsedTime
+		}
+	}
+
+	return resp
+}
+
+// extractVPMetrics handles metric extraction for VP1/VP2 (VOLPAK) machines
+func extractVPMetrics(machineID string, tags map[string]interface{}, resp *DashboardResponse, natsData map[string]interface{}) *DashboardResponse {
+	// Determine which prefix to use (VP1_ or VP2_)
+	prefix := "VP1_"
+	if machineID == "vp2" {
+		prefix = "VP2_"
+	}
+
+	// Status from VP1_Running/VP2_Running flags
+	if runValue := getTagValue(tags, prefix+"Running", 0); runValue > 0 {
+		resp.Status = "RUNNING"
+	} else if stoppedValue := getTagValue(tags, prefix+"Stopped", 0); stoppedValue > 0 {
+		resp.Status = "STOPPED"
+	}
+
+	// Production count (pouches)
+	productionCount := getTagValue(tags, prefix+"Production_Count", 0)
+	resp.ProducedShift = int64(productionCount)
+	resp.TotalCounter = int64(productionCount) // For VP, use same value for both
+
+	// Rate calculation from timer accumulators (in seconds)
+	// Get current shift timers and calculate pouch rate
+	dsRunningSeconds := getTagValue(tags, prefix+"DS_Running_Timer", 0)
+	if dsRunningSeconds > 0 {
+		// Rough estimation: if we have production count and runtime, calculate pouches/min
+		minutesRunning := dsRunningSeconds / 60.0
+		if minutesRunning > 0 {
+			resp.Rate = productionCount / minutesRunning
+		}
+	}
+
+	// Efficiency (calculated as proportion of running time vs total shift time)
+	dsRunningSeconds = getTagValue(tags, prefix+"DS_Running_Timer", 0)
+	dsStoppedSeconds := getTagValue(tags, prefix+"DS_Stopped_Timer", 0)
+	totalShiftSeconds := dsRunningSeconds + dsStoppedSeconds
+	if totalShiftSeconds > 0 {
+		resp.Efficiency = (dsRunningSeconds / totalShiftSeconds) * 100.0
+	}
 
 	// Add timestamp from NATS message if available
 	if ts, ok := natsData["timestamp"].(string); ok {

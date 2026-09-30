@@ -1,0 +1,19 @@
+{
+  "machine": {
+    "id": "vp2",
+    "name": "VP2"
+  },
+  "opc": {
+    "endpoint": "10.109.99.120"
+  },
+  "nats": {
+    "url": "nats://localhost:4222",
+    "topic": "plc.PCH01"
+  },
+  "tags": {
+    "file": "D:\\PCH01_Production\\source\\gologix_publisher\\config\\pch01_vp2_tags.csv"
+  },
+  "poll": {
+    "interval": "5s"
+  }
+}

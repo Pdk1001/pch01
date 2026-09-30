@@ -1,0 +1,9 @@
+tag_name,controllogix_path,data_type,enabled,description
+VP2_Running,VP2_Running,BOOL,true,VP2 Running status
+VP2_Stopped,VP2_Stopped,BOOL,true,VP2 Stopped status
+VP2_Production_Count,VP2_Production_Info[0],DINT,true,VP2 Pouch production count
+VP2_DS_Running_Timer,VP2_DS_Running_Timer.ACC,DINT,true,VP2 Day Shift running time accumulator
+VP2_DS_Stopped_Timer,VP2_DS_Stopped_Timer.ACC,DINT,true,VP2 Day Shift stopped time accumulator
+VP2_NS_Running_Timer,VP2_NS_Running_Timer.ACC,DINT,true,VP2 Night Shift running time accumulator
+VP2_NS_Stopped_Timer,VP2_NS_Stopped_Timer.ACC,DINT,true,VP2 Night Shift stopped time accumulator
+Shift_Day,Shift_Day,DINT,true,Current day index (0=Sun..6=Sat)
