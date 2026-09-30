@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCH01 Production Monitoring Hub</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">📊 PCH01 Production Monitoring Hub</h1>
+                <div class="header-right">
+                    <div class="current-time" id="currentTime"></div>
+                    <div class="user-profile">
+                        <span id="username">Operator</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-layout">
+            <!-- Sidebar Menu -->
+            <aside class="app-sidebar">
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <h2 class="nav-title">Machines</h2>
+                        <ul class="machine-list" id="machineList">
+                            <!-- Populated by shell.js -->
+                        </ul>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="app-main">
+                <div class="breadcrumb" id="breadcrumb">
+                    <!-- Populated by shell.js -->
+                </div>
+
+                <!-- Dashboard View -->
+                <section id="view-dashboard" class="view-content">
+                    <div class="dashboard-container">
+                        <!-- Real-time metrics grid -->
+                        <div class="metrics-grid" id="dashboardMetrics">
+                            <!-- Populated by dashboard.js -->
+                        </div>
+                        
+                        <!-- Stoppages table -->
+                        <div class="stoppages-section">
+                            <h3>Recent Stoppages (Last 50)</h3>
+                            <table class="stoppages-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Code</th>
+                                        <th>Description</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stoppagesBody">
+                                    <!-- Populated by dashboard.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reporting View -->
+                <section id="view-reporting" class="view-content" style="display:none;">
+                    <div class="reporting-container">
+                        <h2>Shift Summary Report</h2>
+                        <div class="report-controls">
+                            <button class="btn btn-primary" id="exportPDF">📄 Export PDF</button>
+                            <button class="btn btn-secondary" id="exportCSV">📊 Export CSV</button>
+                        </div>
+                        <div class="report-content" id="reportContent">
+                            <!-- Populated by reporting.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics View -->
+                <section id="view-analytics" class="view-content" style="display:none;">
+                    <div class="analytics-container">
+                        <h2>Analytics & KPIs</h2>
+                        <div class="analytics-grid" id="analyticsContent">
+                            <!-- Populated by analytics.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Maintenance View -->
+                <section id="view-maintenance" class="view-content" style="display:none;">
+                    <div class="maintenance-container">
+                        <h2>Maintenance & Equipment Health</h2>
+                        <div class="maintenance-tabs">
+                            <button class="tab-btn active" data-tab="fault-history">📋 Fault History</button>
+                            <button class="tab-btn" data-tab="maintenance-logs">🔧 Maintenance Logs</button>
+                            <button class="tab-btn" data-tab="spare-parts">📦 Spare Parts</button>
+                            <button class="tab-btn" data-tab="equipment-health">❤️ Equipment Health</button>
+                        </div>
+                        <div class="maintenance-content" id="maintenanceContent">
+                            <!-- Populated by maintenance.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings View -->
+                <section id="view-settings" class="view-content" style="display:none;">
+                    <div class="settings-container">
+                        <h2>Settings</h2>
+                        <p>Configuration options for administrators</p>
+                        <!-- Settings content -->
+                    </div>
+                </section>
+
+                <!-- Loading State -->
+                <div id="loadingSpinner" class="loading-spinner" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Loading data...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorMessage" class="error-message" style="display:none;">
+                    <p id="errorText"></p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/shell.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/reporting.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/maintenance.js"></script>
+</body>
+</html>

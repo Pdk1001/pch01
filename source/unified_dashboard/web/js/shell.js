@@ -1,0 +1,273 @@
+// ============================================================
+// Shell.js — Navigation, Menu, and Layout Management
+// ============================================================
+
+class Shell {
+    constructor() {
+        this.currentMachine = null;
+        this.currentSubItem = null;
+        this.machines = [];
+        this.init();
+    }
+
+    async init() {
+        this.updateTime();
+        setInterval(() => this.updateTime(), 1000);
+        
+        await this.loadMachines();
+        this.setupEventListeners();
+    }
+
+    updateTime() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-ZA', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            timeZone: 'Africa/Johannesburg'
+        });
+        const dateStr = now.toLocaleDateString('en-ZA', {
+            weekday: 'short',
+            year: '2-digit',
+            month: '2-digit',
+            day: '2-digit',
+            timeZone: 'Africa/Johannesburg'
+        });
+        document.getElementById('currentTime').textContent = `${dateStr} ${timeStr}`;
+    }
+
+    async loadMachines() {
+        try {
+            const response = await fetch('/api/machines');
+            if (!response.ok) throw new Error('Failed to load machines');
+            
+            const data = await response.json();
+            this.machines = data.machines || [];
+            
+            this.renderMachineList();
+            
+            // Auto-select first machine
+            if (this.machines.length > 0) {
+                this.selectMachine(this.machines[0].machine.id, 'dashboard');
+            }
+        } catch (error) {
+            console.error('Error loading machines:', error);
+            this.showError('Failed to load machine list');
+        }
+    }
+
+    renderMachineList() {
+        const machineList = document.getElementById('machineList');
+        machineList.innerHTML = '';
+
+        for (const machineStatus of this.machines) {
+            const machine = machineStatus.machine;
+            const li = document.createElement('li');
+            li.className = 'machine-item';
+            li.dataset.machineId = machine.id;
+
+            const header = document.createElement('div');
+            header.className = 'machine-header';
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.innerHTML = `${machine.icon} ${machine.name}`;
+            
+            const statusSpan = document.createElement('span');
+            statusSpan.className = `machine-status ${machineStatus.status.toLowerCase()}`;
+            statusSpan.textContent = machineStatus.status;
+
+            header.appendChild(nameSpan);
+            header.appendChild(statusSpan);
+
+            header.addEventListener('click', () => {
+                li.classList.toggle('expanded');
+            });
+
+            li.appendChild(header);
+
+            // Sub-items
+            const subList = document.createElement('ul');
+            subList.className = 'subitems-list';
+
+            if (machine.sub_items && machine.sub_items.length > 0) {
+                for (const subItem of machine.sub_items) {
+                    const subLi = document.createElement('li');
+                    subLi.className = 'subitem';
+                    subLi.dataset.subItemId = subItem.id;
+                    subLi.innerHTML = `${subItem.icon} ${subItem.name}`;
+                    
+                    subLi.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.selectMachine(machine.id, subItem.id);
+                    });
+
+                    subList.appendChild(subLi);
+                }
+            }
+
+            li.appendChild(subList);
+            machineList.appendChild(li);
+        }
+    }
+
+    selectMachine(machineId, subItemId = 'dashboard') {
+        this.currentMachine = machineId;
+        this.currentSubItem = subItemId;
+
+        // Update active states in sidebar
+        document.querySelectorAll('.machine-item').forEach(item => {
+            item.classList.toggle('active', item.dataset.machineId === machineId);
+        });
+
+        document.querySelectorAll('.subitem').forEach(item => {
+            item.classList.toggle('active', item.dataset.subItemId === subItemId);
+        });
+
+        // Update breadcrumb
+        const machine = this.machines.find(m => m.machine.id === machineId)?.machine;
+        const subItem = machine?.sub_items?.find(s => s.id === subItemId);
+        if (machine) {
+            document.getElementById('breadcrumb').innerHTML = 
+                `<span>${machine.icon} ${machine.name}</span> 
+                 <span style="margin: 0 8px;">/</span> 
+                 <span>${subItem?.icon || '📊'} ${subItem?.name || 'Dashboard'}</span>`;
+        }
+
+        // Show/hide views
+        document.querySelectorAll('.view-content').forEach(view => {
+            view.style.display = 'none';
+        });
+        const viewId = `view-${subItemId}`;
+        const viewElement = document.getElementById(viewId);
+        if (viewElement) {
+            viewElement.style.display = 'block';
+        }
+
+        // Load content based on subitem
+        this.loadSubItemContent(machineId, subItemId);
+    }
+
+    async loadSubItemContent(machineId, subItemId) {
+        this.showLoading(true);
+
+        try {
+            let endpoint = '';
+            let contentLoader = null;
+
+            switch (subItemId) {
+                case 'dashboard':
+                    endpoint = `/api/machines/${machineId}/dashboard`;
+                    contentLoader = Dashboard.render.bind(Dashboard);
+                    break;
+                case 'reporting':
+                    endpoint = `/api/machines/${machineId}/reporting`;
+                    contentLoader = Reporting.render.bind(Reporting);
+                    break;
+                case 'analytics':
+                    endpoint = `/api/machines/${machineId}/analytics?days=30`;
+                    contentLoader = Analytics.render.bind(Analytics);
+                    break;
+                case 'maintenance':
+                    endpoint = `/api/machines/${machineId}/maintenance`;
+                    contentLoader = Maintenance.render.bind(Maintenance);
+                    break;
+                default:
+                    this.showLoading(false);
+                    return;
+            }
+
+            if (!endpoint) {
+                this.showLoading(false);
+                return;
+            }
+
+            const response = await fetch(endpoint);
+            if (!response.ok) throw new Error(`Failed to load ${subItemId} data`);
+
+            const data = await response.json();
+            
+            if (contentLoader) {
+                contentLoader(data, machineId);
+            }
+
+            this.showLoading(false);
+        } catch (error) {
+            console.error(`Error loading ${subItemId}:`, error);
+            this.showError(`Failed to load ${subItemId}`);
+        }
+    }
+
+    showLoading(visible) {
+        document.getElementById('loadingSpinner').style.display = visible ? 'flex' : 'none';
+    }
+
+    showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        document.getElementById('errorText').textContent = message;
+        errorDiv.style.display = 'block';
+        setTimeout(() => {
+            errorDiv.style.display = 'none';
+        }, 5000);
+    }
+
+    setupEventListeners() {
+        // Tab buttons in maintenance view
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // Load tab content
+                Maintenance.switchTab(btn.dataset.tab);
+            });
+        });
+
+        // Export buttons
+        document.getElementById('exportPDF')?.addEventListener('click', () => {
+            alert('PDF export coming soon');
+        });
+
+        document.getElementById('exportCSV')?.addEventListener('click', () => {
+            alert('CSV export coming soon');
+        });
+    }
+}
+
+// API helpers
+const API = {
+    async fetch(path) {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error(`API error: ${response.status}`);
+        return response.json();
+    },
+
+    fmtNum: (num) => {
+        return num.toLocaleString('en-ZA');
+    },
+
+    fmtTime: (isoString) => {
+        const date = new Date(isoString);
+        return date.toLocaleTimeString('en-ZA', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            hour12: false 
+        });
+    },
+
+    fmtDate: (isoString) => {
+        const date = new Date(isoString);
+        return date.toLocaleDateString('en-ZA');
+    },
+
+    fmtSeconds: (seconds) => {
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        if (hrs > 0) return `${hrs}h ${mins}m`;
+        return `${mins}m`;
+    }
+};
+
+// Initialize shell on page load
+let shell;
+document.addEventListener('DOMContentLoaded', () => {
+    shell = new Shell();
+});

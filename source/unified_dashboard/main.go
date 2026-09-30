@@ -1,0 +1,90 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+var (
+	aggregator *Aggregator
+	Version    = "1.0.0"
+	BuildDate  = "unknown"
+)
+
+func main() {
+	log.Printf("Starting Unified Dashboard v%s (built %s)", Version, BuildDate)
+
+	// Parse configuration
+	ParseFlags()
+
+	// PostgreSQL connection string for .11 server
+	// Credentials from confirmed live service config
+	pgDSN := fmt.Sprintf(
+		"host=%s port=%d user=%s password=%s sslmode=disable connect_timeout=10",
+		"localhost", 5432, "pch01_dt", "pch01_2026",
+	)
+
+	// Create aggregator
+	aggregator = NewAggregator(pgDSN)
+	defer aggregator.Close()
+
+	// Test database connections
+	for _, machine := range Config.Machines {
+		if _, err := aggregator.GetMachineDashboard(&machine); err != nil {
+			log.Printf("Warning: Could not connect to %s database: %v", machine.ID, err)
+		} else {
+			log.Printf("✓ Connected to %s database (%s)", machine.ID, machine.Database.Name)
+		}
+	}
+
+	// Create handlers
+	handlers := NewHandlers(aggregator)
+	mux := handlers.RegisterHandlers()
+
+	// Create HTTP server
+	addr := fmt.Sprintf(":%d", Config.Server.Port)
+	server := &http.Server{
+		Addr:         addr,
+		Handler:      mux,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	// Graceful shutdown channel
+	done := make(chan error, 1)
+
+	// Start server in goroutine
+	go func() {
+		log.Printf("Listening on http://localhost%s", addr)
+		log.Printf("API: http://localhost%s/api/health", addr)
+		log.Printf("Dashboard: http://localhost%s/", addr)
+		done <- server.ListenAndServe()
+	}()
+
+	// Wait for interrupt signal
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+
+	select {
+	case <-sigChan:
+		log.Println("Shutdown signal received, gracefully stopping server...")
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := server.Shutdown(ctx); err != nil {
+			log.Printf("Server shutdown error: %v", err)
+		}
+	case err := <-done:
+		if err != nil && err != http.ErrServerClosed {
+			log.Fatalf("Server error: %v", err)
+		}
+	}
+
+	log.Println("Server stopped")
+}

@@ -1,0 +1,198 @@
+{
+  "machines": [
+    {
+      "id": "filler820",
+      "name": "Filler 820",
+      "description": "Can Filler — Amantrini",
+      "icon": "🏭",
+      "color": "#FF9800",
+      "database": {
+        "name": "filler820_production",
+        "tables": {
+          "metrics": "production_metrics",
+          "downtime": "downtime_events",
+          "shifts": "shift_summaries",
+          "maintenance": "maintenance_logs",
+          "faults": "fault_history",
+          "spare_parts": "spare_parts_inventory"
+        }
+      },
+      "nats_topic": "filler820.metrics",
+      "unit": "cans/min",
+      "sub_items": [
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "icon": "📊",
+          "access_level": "operator",
+          "content_type": "realtime_metrics",
+          "refresh_interval_ms": 5000
+        },
+        {
+          "id": "reporting",
+          "name": "Reporting",
+          "icon": "📋",
+          "access_level": "supervisor",
+          "content_type": "shift_reports",
+          "export_formats": ["pdf", "csv", "json"]
+        },
+        {
+          "id": "analytics",
+          "name": "Analytics",
+          "icon": "📈",
+          "access_level": "manager",
+          "content_type": "trends_and_kpis",
+          "metrics": ["mtbf", "oee", "availability", "performance"]
+        },
+        {
+          "id": "maintenance",
+          "name": "Maintenance",
+          "icon": "🔧",
+          "access_level": "technician",
+          "content_type": "maintenance_data",
+          "features": ["fault_history", "maintenance_logs", "spare_parts", "equipment_health"]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "icon": "⚙️",
+          "access_level": "admin",
+          "content_type": "configuration",
+          "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
+        }
+      ]
+    },
+    {
+      "id": "filler_rebuilt",
+      "name": "Filler Rebuilt",
+      "description": "Rebuilt Filler System",
+      "icon": "🏭",
+      "color": "#4CAF50",
+      "database": {
+        "name": "filler_rebuilt_production",
+        "tables": {
+          "metrics": "production_metrics",
+          "downtime": "downtime_events",
+          "shifts": "shift_summaries",
+          "maintenance": "maintenance_logs",
+          "faults": "fault_history",
+          "spare_parts": "spare_parts_inventory"
+        }
+      },
+      "nats_topic": "filler_rebuilt.metrics",
+      "unit": "cans/min",
+      "sub_items": [
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "icon": "📊",
+          "access_level": "operator",
+          "content_type": "realtime_metrics",
+          "refresh_interval_ms": 5000
+        },
+        {
+          "id": "reporting",
+          "name": "Reporting",
+          "icon": "📋",
+          "access_level": "supervisor",
+          "content_type": "shift_reports",
+          "export_formats": ["pdf", "csv", "json"]
+        },
+        {
+          "id": "analytics",
+          "name": "Analytics",
+          "icon": "📈",
+          "access_level": "manager",
+          "content_type": "trends_and_kpis",
+          "metrics": ["mtbf", "oee", "availability", "performance"]
+        },
+        {
+          "id": "maintenance",
+          "name": "Maintenance",
+          "icon": "🔧",
+          "access_level": "technician",
+          "content_type": "maintenance_data",
+          "features": ["fault_history", "maintenance_logs", "spare_parts", "equipment_health"]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "icon": "⚙️",
+          "access_level": "admin",
+          "content_type": "configuration",
+          "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
+        }
+      ]
+    },
+    {
+      "id": "hmps",
+      "name": "HMPS",
+      "description": "High-Speed Multi-Pack Sealer",
+      "icon": "📦",
+      "color": "#9C27B0",
+      "database": {
+        "name": "hmps_production",
+        "tables": {
+          "metrics": "production_metrics",
+          "downtime": "downtime_events",
+          "shifts": "shift_summaries",
+          "maintenance": "maintenance_logs",
+          "faults": "fault_history",
+          "spare_parts": "spare_parts_inventory"
+        }
+      },
+      "nats_topic": "hmps.metrics",
+      "unit": "cases/hour",
+      "sub_items": [
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "icon": "📊",
+          "access_level": "operator",
+          "content_type": "realtime_metrics",
+          "refresh_interval_ms": 5000
+        },
+        {
+          "id": "reporting",
+          "name": "Reporting",
+          "icon": "📋",
+          "access_level": "supervisor",
+          "content_type": "shift_reports",
+          "export_formats": ["pdf", "csv", "json"]
+        },
+        {
+          "id": "analytics",
+          "name": "Analytics",
+          "icon": "📈",
+          "access_level": "manager",
+          "content_type": "trends_and_kpis",
+          "metrics": ["mtbf", "oee", "availability", "performance"]
+        },
+        {
+          "id": "maintenance",
+          "name": "Maintenance",
+          "icon": "🔧",
+          "access_level": "technician",
+          "content_type": "maintenance_data",
+          "features": ["fault_history", "maintenance_logs", "spare_parts", "equipment_health"]
+        },
+        {
+          "id": "settings",
+          "name": "Settings",
+          "icon": "⚙️",
+          "access_level": "admin",
+          "content_type": "configuration",
+          "editable_fields": ["thresholds", "tag_mappings", "alert_rules"]
+        }
+      ]
+    }
+  ],
+  "server": {
+    "port": 9000,
+    "refresh_interval_ms": 5000,
+    "timezone": "Africa/Johannesburg"
+  },
+  "users": {
+    "roles": ["operator", "supervisor", "technician", "manager", "admin"]
+  }
+}
