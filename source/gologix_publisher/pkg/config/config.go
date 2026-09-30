@@ -31,6 +31,34 @@ type Config struct {
 	} `json:"poll"`
 }
 
+// Custom JSON unmarshaler for Config to handle time.Duration
+func (c *Config) UnmarshalJSON(data []byte) error {
+	type ConfigAlias Config
+	aux := &struct {
+		Poll struct {
+			Interval string `json:"interval"`
+		} `json:"poll"`
+		*ConfigAlias
+	}{
+		ConfigAlias: (*ConfigAlias)(c),
+	}
+
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+
+	// Parse interval as duration string (e.g., "1s", "100ms")
+	if aux.Poll.Interval != "" {
+		dur, err := time.ParseDuration(aux.Poll.Interval)
+		if err != nil {
+			return err
+		}
+		c.Poll.Interval = dur
+	}
+
+	return nil
+}
+
 // LoadConfig reads and parses a JSON configuration file
 func LoadConfig(path string) (*Config, error) {
 	data, err := os.ReadFile(path)

@@ -1,0 +1,8 @@
+tag_name,node_id,data_type,enabled
+Production_Rate,ns=2;s=Filler820/ProductionRate,float,true
+Total_Count,ns=2;s=Filler820/TotalCount,int64,true
+Machine_Status,ns=2;s=Filler820/Status,string,true
+Runtime_Minutes,ns=2;s=Filler820/RuntimeMinutes,int32,true
+Downtime_Minutes,ns=2;s=Filler820/DowntimeMinutes,int32,true
+Efficiency_Percent,ns=2;s=Filler820/EfficiencyPercent,float,true
+Produced_Shift,ns=2;s=Filler820/ProducedShift,int64,true
