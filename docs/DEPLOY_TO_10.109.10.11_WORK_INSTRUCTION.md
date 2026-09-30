@@ -4,6 +4,7 @@
 > **Audience:** Developer / system administrator performing the deployment.  
 > **Scope:** Go-only services. No Python services on `10.109.10.8` are modified.  
 > **Created:** 2026-07-28  
+> **Last verified:** 2026-09-28 14:00 SAST — PostgreSQL 15 confirmed installed on .11; pch01_production DB created; pch01_dt password = pch01_2026; postgres superuser = wwAdmin  
 > **Branch:** `feature/migrate-to-10.109.10.11`
 
 ---

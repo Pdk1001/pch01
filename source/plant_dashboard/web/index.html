@@ -49,15 +49,15 @@
 
       <li class="nav-divider"></li>
       <li class="nav-section">PCH01 LINE</li>
-      <li class="nav-item nav-item--disabled">
-        <span class="nav-link nav-link--disabled" style="--machine-accent: var(--green)">
-          <span class="nav-dot nav-dot--offline"></span> VP1 Volpak <span class="nav-soon">soon</span>
-        </span>
+      <li class="nav-item">
+        <a class="nav-link" data-page="vp1" href="#vp1" style="--machine-accent: var(--green)">
+          <span class="nav-dot" id="dot-vp1"></span> VP1 Volpak
+        </a>
       </li>
-      <li class="nav-item nav-item--disabled">
-        <span class="nav-link nav-link--disabled" style="--machine-accent: var(--blue)">
-          <span class="nav-dot nav-dot--offline"></span> VP2 Volpak <span class="nav-soon">soon</span>
-        </span>
+      <li class="nav-item">
+        <a class="nav-link" data-page="vp2" href="#vp2" style="--machine-accent: var(--blue)">
+          <span class="nav-dot" id="dot-vp2"></span> VP2 Volpak
+        </a>
       </li>
 
     </ul>
@@ -68,6 +68,14 @@
         <span id="conn-text">Connecting…</span>
       </div>
       <div class="sidebar-clock" id="sidebar-clock">--:--:--</div>
+      <div class="display-size-control">
+        <label for="display-size-select" class="display-size-label">Display Size</label>
+        <select id="display-size-select" class="display-size-select">
+          <option value="normal">Normal</option>
+          <option value="large" selected>Large</option>
+          <option value="hall">Hall</option>
+        </select>
+      </div>
     </div>
   </nav>
 
@@ -89,6 +97,7 @@
 <script src="/pages/page-f820.js"></script>
 <script src="/pages/page-frb.js"></script>
 <script src="/pages/page-hmps.js"></script>
+<script src="/pages/page-vp.js"></script>
 <script>
   Shell.init();
 </script>

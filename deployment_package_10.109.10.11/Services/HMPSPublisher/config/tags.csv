@@ -1,0 +1,17 @@
+﻿tag_name,controllogix_path,data_type,enabled,description
+CYCLE_STOPPED,Cycle_Stopped,Boolean,true,Downtime trigger
+CYCLE_RUNNING,Cycle_Running,Boolean,true,Run state signal
+PRODUCTION_RUNNING,Production_Running,Boolean,true,Production running state
+CARTON_PUSHED_OUT_ONS,Carton_Pushed_Out_ONS,Boolean,true,Cases packed pulse
+BATCH_COUNT,Batch_Count,Long,true,HMPS batch counter
+TOTAL_BATCH_COUNT,Total_Batch_Count,Long,true,HMPS total batch counter
+RECIPE_INDICATOR,Recipe_Indicator,Integer,true,Active product recipe
+HMPS_CURRENT_RECIPE,HMPS_CURRENT_RECIPE,String,true,Current recipe name
+HMPS_DS_CASES_PACKED,HMPS_DS_CASES_PACKED,Long,true,Day shift cases packed
+HMPS_CASE_COUNTER,HMPS_CASE_COUNTER,Long,true,Total case counter
+LINE_SPEED,LINE_SPEED,Long,true,Cases per hour rate
+PROD_RATE_PERCENT,PROD_RATE_PERCENT,Integer,true,Production rate percent
+FAULT_CODE_ACTIVE,FAULT_CODE_ACTIVE,Integer,true,Active fault code
+FAULT_CODE_DISPLAY,FAULT_CODE_DISPLAY,String,true,Fault code display message
+EM_FAULT,EM_FAULT,Boolean,true,Equipment module fault
+EM_ST_CODE,EM_ST_CODE,Integer,true,EM state code

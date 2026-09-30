@@ -139,7 +139,7 @@ class Dashboard {
         // Update VP1 data
         if (data.equipment && data.equipment.vp1) {
             console.log('Updating VP1 data:', data.equipment.vp1);
-            this.updateVP1Data(data.equipment.vp1);
+            this.updateVP1Data(data.equipment.vp1, data.tags);
             
             // Update VP1 shift performance data
             if (data.equipment.vp1.shift_performance) {
@@ -151,7 +151,7 @@ class Dashboard {
         // Update VP2 data
         if (data.equipment && data.equipment.vp2) {
             console.log('Updating VP2 data:', data.equipment.vp2);
-            this.updateVP2Data(data.equipment.vp2);
+            this.updateVP2Data(data.equipment.vp2, data.tags);
             
             // Update shift performance data
             if (data.equipment.vp2.shift_performance) {
@@ -161,35 +161,47 @@ class Dashboard {
         }
 
         // Update Overview page production metrics (Phase 3 - V2 Architecture)
-        if (data.tags) {
-            this.updateOverviewProductionMetrics(data.tags);
+        if (data.plc_tags) {
+            this.updateOverviewProductionMetrics(data.plc_tags);
         }
     }
 
     updateVP1Data(vp1Data) {
         const status = vp1Data.status || 'unknown';
-        const batchCount = vp1Data.batch_count || 0;
+        // Use pouch count from shift performance if available, otherwise use batch_count
+        const pouchCount = vp1Data.shift_performance?.pouch_count ?? vp1Data.batch_count ?? 0;
 
         // Update overview page
         this.updateStatusDisplay('vp1-status', { status: status, text: status.toUpperCase() });
-        this.updateBatchCount('vp1-batch', batchCount);
+        this.updateBatchCount('vp1-batch', pouchCount);
 
         // Update detail page
         this.updateStatusDisplay('vp1-detail-status', { status: status, text: status.toUpperCase() });
-        this.updateBatchCount('vp1-detail-batch', batchCount);
+        this.updateBatchCount('vp1-detail-batch', pouchCount);
+        
+        // Update shift performance if available (from Downtime Tracker API)
+        if (vp1Data.shift_performance) {
+            this.updateShiftDisplay('vp1', vp1Data.shift_performance);
+        }
     }
 
     updateVP2Data(vp2Data) {
         const status = vp2Data.status || 'unknown';
-        const batchCount = vp2Data.batch_count || 0;
+        // Use pouch count from shift performance if available, otherwise use batch_count
+        const pouchCount = vp2Data.shift_performance?.pouch_count ?? vp2Data.batch_count ?? 0;
 
         // Update overview page
         this.updateStatusDisplay('vp2-status', { status: status, text: status.toUpperCase() });
-        this.updateBatchCount('vp2-batch', batchCount);
+        this.updateBatchCount('vp2-batch', pouchCount);
 
         // Update detail page
         this.updateStatusDisplay('vp2-detail-status', { status: status, text: status.toUpperCase() });
-        this.updateBatchCount('vp2-detail-batch', batchCount);
+        this.updateBatchCount('vp2-detail-batch', pouchCount);
+        
+        // Update shift performance if available (from Downtime Tracker API)
+        if (vp2Data.shift_performance) {
+            this.updateShiftDisplay('vp2', vp2Data.shift_performance);
+        }
     }
 
     updateShiftPerformance(shiftData) {
@@ -202,6 +214,54 @@ class Dashboard {
         // This function is deprecated - now using array-based extraction from tags
         // Kept for backward compatibility but data comes from updateOverviewProductionMetrics
         console.log('VP1 shift performance (legacy - use Overview metrics):', shiftData);
+    }
+    
+    /**
+     * Update shift display for an equipment (from Downtime Tracker API)
+     * @param {string} equipment - 'vp1' or 'vp2'
+     * @param {object} shiftData - Shift performance data from API
+     */
+    updateShiftDisplay(equipment, shiftData) {
+        if (!shiftData) return;
+        
+        // Format shift type and date for display
+        const shiftLabel = shiftData.shift_type || '--';
+        const shiftDate = shiftData.shift_date || '';
+        
+        // Update shift label (e.g., "Day Shift" or "Night Shift")
+        this.updateElement(`${equipment}-shift-index`, shiftLabel);
+        
+        // Update runtime (not available for current shift - would need shift start time)
+        if (shiftData.runtime_minutes !== null && shiftData.runtime_minutes !== undefined) {
+            const runtimeMinutes = shiftData.runtime_minutes;
+            const runtimeHours = Math.floor(runtimeMinutes / 60);
+            const runtimeMins = runtimeMinutes % 60;
+            this.updateElement(`${equipment}-current-runtime`, `${runtimeHours}h ${runtimeMins}m`);
+        } else {
+            this.updateElement(`${equipment}-current-runtime`, '--');
+        }
+        
+        // Update downtime (from Downtime Tracker API - this is accurate)
+        const downtimeMinutes = shiftData.downtime_minutes || 0;
+        const downtimeHours = Math.floor(downtimeMinutes / 60);
+        const downtimeMins = downtimeMinutes % 60;
+        this.updateElement(`${equipment}-current-downtime`, `${downtimeHours}h ${downtimeMins}m`);
+        
+        // Update efficiency (not available without runtime)
+        if (shiftData.efficiency !== null && shiftData.efficiency !== undefined) {
+            this.updateElement(`${equipment}-current-efficiency`, `${shiftData.efficiency}%`);
+        } else {
+            this.updateElement(`${equipment}-current-efficiency`, '--');
+        }
+        
+        // Update rate (not available for current shift)
+        if (shiftData.rate !== null && shiftData.rate !== undefined) {
+            this.updateElement(`${equipment}-current-rate`, `${shiftData.rate}/hr`);
+        } else {
+            this.updateElement(`${equipment}-current-rate`, '--');
+        }
+        
+        console.log(`✅ Updated ${equipment.toUpperCase()} shift display: ${shiftLabel} (${shiftDate}), downtime: ${downtimeMinutes}min`);
     }
 
     updateStatusDisplay(elementId, statusData) {
@@ -259,43 +319,38 @@ class Dashboard {
 
     // Update Overview page production metrics (Phase 3 - V2 Architecture)
     updateOverviewProductionMetrics(tags) {
-        // Extract Shift_Day index (current shift index: 0-6)
-        const currentIndex = tags['Shift_Day'];
-        if (currentIndex === undefined || currentIndex === null) {
-            console.log('Shift_Day not available, skipping production metrics update');
-            return;
-        }
-
-        // Calculate previous shift index (handle rollover: 0 -> 6)
-        const previousIndex = currentIndex === 0 ? 6 : currentIndex - 1;
+        // Use day-of-month indexing [1-31] instead of day-of-week
+        const today = new Date();
+        const currentDay = today.getDate(); // 1-31
         
-        // Get day names for display
-        const currentDayName = this.getDayName(currentIndex);
-        const previousDayName = this.getDayName(previousIndex);
-
-        console.log(`Updating production metrics - Current Index: ${currentIndex}, Previous Index: ${previousIndex}`);
+        // Calculate yesterday's day (handle month rollover)
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const previousDay = yesterday.getDate(); // 1-31
+        
+        console.log(`Updating production metrics - Current Day: ${currentDay}, Previous Day: ${previousDay}`);
 
         // --- CURRENT SHIFT PERFORMANCE (Live Data) ---
+        // Using day-of-month indexing [1-31] with correct tag names
         
-        // VP1 Day Shift - Current day index updates in real-time (1000ms time base)
-        // Shift_Day advances at 07:00 daily, so current index contains today's accumulated runtime
-        const vp1_ds_pouches = tags[`VP1_DS_Total_Pouch_Count[${currentIndex}]`] || 0;
-        const vp1_ds_runtime_ms = tags[`VP1_DS_Running_Time[${currentIndex}]`] || 0;
-        const vp1_ds_downtime_ms = tags[`VP1_DS_Stopped_Time[${currentIndex}]`] || 0;
+        // VP1 Day Shift - Current day accumulated data
+        const vp1_ds_pouches = tags[`VP1_DS_Pouches[${currentDay}]`] || 0;
+        const vp1_ds_runtime_ms = tags[`VP1_DS_Runtime[${currentDay}]`] || 0;
+        const vp1_ds_downtime_ms = tags[`VP1_DS_Downtime[${currentDay}]`] || 0;
         
-        // Convert from milliseconds to seconds (time base 1000)
+        // Convert from milliseconds to seconds
         const vp1_ds_runtime = vp1_ds_runtime_ms / 1000;
         const vp1_ds_downtime = vp1_ds_downtime_ms / 1000;
         
         const vp1_ds_efficiency = this.calculateEfficiency(vp1_ds_runtime, vp1_ds_downtime);
         const vp1_ds_rate = this.calculateRate(vp1_ds_pouches, vp1_ds_runtime);
 
-        // VP2 Day Shift - Current day index updates in real-time (1000ms time base)
-        const vp2_ds_pouches = tags[`VP2_DS_Total_Pouch_Count[${currentIndex}]`] || 0;
-        const vp2_ds_runtime_ms = tags[`VP2_DS_Running_Time[${currentIndex}]`] || 0;
-        const vp2_ds_downtime_ms = tags[`VP2_DS_Stopped_Time[${currentIndex}]`] || 0;
+        // VP2 Day Shift - Current day accumulated data
+        const vp2_ds_pouches = tags[`VP2_DS_Pouches[${currentDay}]`] || 0;
+        const vp2_ds_runtime_ms = tags[`VP2_DS_Runtime[${currentDay}]`] || 0;
+        const vp2_ds_downtime_ms = tags[`VP2_DS_Downtime[${currentDay}]`] || 0;
         
-        // Convert from milliseconds to seconds (time base 1000)
+        // Convert from milliseconds to seconds
         const vp2_ds_runtime = vp2_ds_runtime_ms / 1000;
         const vp2_ds_downtime = vp2_ds_downtime_ms / 1000;
         
@@ -309,15 +364,15 @@ class Dashboard {
         const combined_efficiency = this.calculateEfficiency(combined_runtime, combined_downtime);
         const combined_rate = this.calculateRate(combined_pouches, combined_runtime);
 
-        // Update Current Shift DOM elements with day names only (no index)
-        this.updateElement('vp1-shift-index', currentDayName);
+        // Update Current Shift DOM elements (not used on overview - handled by websocket.js)
+        this.updateElement('vp1-shift-index', `Day ${currentDay}`);
         this.updateElement('vp1-current-runtime', this.formatTime(vp1_ds_runtime));
         this.updateElement('vp1-current-downtime', this.formatTime(vp1_ds_downtime));
         this.updateElement('vp1-current-efficiency', `${vp1_ds_efficiency}%`);
         this.updateElement('vp1-current-pouches', vp1_ds_pouches.toLocaleString());
         this.updateElement('vp1-current-rate', `${vp1_ds_rate.toLocaleString()} pouches/hr`);
 
-        this.updateElement('vp2-shift-index', currentDayName);
+        this.updateElement('vp2-shift-index', `Day ${currentDay}`);
         this.updateElement('vp2-current-runtime', this.formatTime(vp2_ds_runtime));
         this.updateElement('vp2-current-downtime', this.formatTime(vp2_ds_downtime));
         this.updateElement('vp2-current-efficiency', `${vp2_ds_efficiency}%`);
@@ -328,35 +383,36 @@ class Dashboard {
         this.updateElement('combined-current-efficiency', `${combined_efficiency}%`);
         this.updateElement('combined-current-rate', `${combined_rate.toLocaleString()} pouches/hr`);
 
-        // --- PREVIOUS SHIFT SUMMARY (Historical Data - Frozen) ---
+        // --- PREVIOUS DAY SUMMARY (Historical Data) ---
         // Shows complete previous day (Day Shift + Night Shift combined)
+        // Using previousDay (yesterday's day-of-month)
         
         // VP1 Previous Day - Combine both Day and Night shifts
-        const vp1_prev_ds_pouches = tags[`VP1_DS_Total_Pouch_Count[${previousIndex}]`] || 0;
-        const vp1_prev_ns_pouches = tags[`VP1_NS_Total_Pouch_Count[${previousIndex}]`] || 0;
+        const vp1_prev_ds_pouches = tags[`VP1_DS_Pouches[${previousDay}]`] || 0;
+        const vp1_prev_ns_pouches = tags[`VP1_NS_Pouches[${previousDay}]`] || 0;
         const vp1_prev_pouches = vp1_prev_ds_pouches + vp1_prev_ns_pouches;
         
-        const vp1_prev_ds_runtime_ms = tags[`VP1_DS_Running_Time[${previousIndex}]`] || 0;
-        const vp1_prev_ns_runtime_ms = tags[`VP1_NS_Running_Time[${previousIndex}]`] || 0;
+        const vp1_prev_ds_runtime_ms = tags[`VP1_DS_Runtime[${previousDay}]`] || 0;
+        const vp1_prev_ns_runtime_ms = tags[`VP1_NS_Runtime[${previousDay}]`] || 0;
         const vp1_prev_runtime = (vp1_prev_ds_runtime_ms + vp1_prev_ns_runtime_ms) / 1000;
         
-        const vp1_prev_ds_downtime_ms = tags[`VP1_DS_Stopped_Time[${previousIndex}]`] || 0;
-        const vp1_prev_ns_downtime_ms = tags[`VP1_NS_Stopped_Time[${previousIndex}]`] || 0;
+        const vp1_prev_ds_downtime_ms = tags[`VP1_DS_Downtime[${previousDay}]`] || 0;
+        const vp1_prev_ns_downtime_ms = tags[`VP1_NS_Downtime[${previousDay}]`] || 0;
         const vp1_prev_downtime = (vp1_prev_ds_downtime_ms + vp1_prev_ns_downtime_ms) / 1000;
         
         const vp1_prev_efficiency = this.calculateEfficiency(vp1_prev_runtime, vp1_prev_downtime);
 
         // VP2 Previous Day - Combine both Day and Night shifts
-        const vp2_prev_ds_pouches = tags[`VP2_DS_Total_Pouch_Count[${previousIndex}]`] || 0;
-        const vp2_prev_ns_pouches = tags[`VP2_NS_Total_Pouch_Count[${previousIndex}]`] || 0;
+        const vp2_prev_ds_pouches = tags[`VP2_DS_Pouches[${previousDay}]`] || 0;
+        const vp2_prev_ns_pouches = tags[`VP2_NS_Pouches[${previousDay}]`] || 0;
         const vp2_prev_pouches = vp2_prev_ds_pouches + vp2_prev_ns_pouches;
         
-        const vp2_prev_ds_runtime_ms = tags[`VP2_DS_Running_Time[${previousIndex}]`] || 0;
-        const vp2_prev_ns_runtime_ms = tags[`VP2_NS_Running_Time[${previousIndex}]`] || 0;
+        const vp2_prev_ds_runtime_ms = tags[`VP2_DS_Runtime[${previousDay}]`] || 0;
+        const vp2_prev_ns_runtime_ms = tags[`VP2_NS_Runtime[${previousDay}]`] || 0;
         const vp2_prev_runtime = (vp2_prev_ds_runtime_ms + vp2_prev_ns_runtime_ms) / 1000;
         
-        const vp2_prev_ds_downtime_ms = tags[`VP2_DS_Stopped_Time[${previousIndex}]`] || 0;
-        const vp2_prev_ns_downtime_ms = tags[`VP2_NS_Stopped_Time[${previousIndex}]`] || 0;
+        const vp2_prev_ds_downtime_ms = tags[`VP2_DS_Downtime[${previousDay}]`] || 0;
+        const vp2_prev_ns_downtime_ms = tags[`VP2_NS_Downtime[${previousDay}]`] || 0;
         const vp2_prev_downtime = (vp2_prev_ds_downtime_ms + vp2_prev_ns_downtime_ms) / 1000;
         
         const vp2_prev_efficiency = this.calculateEfficiency(vp2_prev_runtime, vp2_prev_downtime);
@@ -367,8 +423,8 @@ class Dashboard {
         const prev_combined_downtime = vp1_prev_downtime + vp2_prev_downtime;
         const prev_combined_efficiency = this.calculateEfficiency(prev_combined_runtime, prev_combined_downtime);
 
-        // Update Previous Shift DOM elements with day name only (no index)
-        this.updateElement('previous-shift-index', previousDayName);
+        // Update Previous Day DOM elements
+        this.updateElement('previous-shift-index', `Day ${previousDay}`);
         
         this.updateElement('vp1-previous-pouches', vp1_prev_pouches.toLocaleString());
         this.updateElement('vp1-previous-runtime', this.formatTime(vp1_prev_runtime));
@@ -384,15 +440,13 @@ class Dashboard {
         // Log for debugging
         console.log('Production metrics updated:', {
             currentShift: {
-                index: currentIndex,
-                day: currentDayName,
+                day: currentDay,
                 vp1: { pouches: vp1_ds_pouches, runtime: vp1_ds_runtime, efficiency: vp1_ds_efficiency },
                 vp2: { pouches: vp2_ds_pouches, runtime: vp2_ds_runtime, efficiency: vp2_ds_efficiency },
                 combined: { pouches: combined_pouches, efficiency: combined_efficiency, rate: combined_rate }
             },
             previousDay: {
-                index: previousIndex,
-                day: previousDayName,
+                day: previousDay,
                 vp1: { 
                     pouches: vp1_prev_pouches, 
                     runtime: vp1_prev_runtime, 
@@ -415,14 +469,14 @@ class Dashboard {
         });
 
         // Update VP1 Detail Page (Morning = Day Shift, Night = Night Shift from current day)
-        // Morning Shift = Current Day Shift (DS arrays with currentIndex)
+        // Morning Shift = Current Day Shift (DS arrays with currentDay)
         this.updateElement('vp1-morning-efficiency', `${vp1_ds_efficiency}%`);
         this.updateElement('vp1-morning-running', this.formatTime(vp1_ds_runtime));
         this.updateElement('vp1-morning-stopped', this.formatTime(vp1_ds_downtime));
         
-        // Night Shift = Current Night Shift (NS arrays with currentIndex)
-        const vp1_current_ns_runtime_ms = tags[`VP1_NS_Running_Time[${currentIndex}]`] || 0;
-        const vp1_current_ns_downtime_ms = tags[`VP1_NS_Stopped_Time[${currentIndex}]`] || 0;
+        // Night Shift = Current Night Shift (NS arrays with currentDay)
+        const vp1_current_ns_runtime_ms = tags[`VP1_NS_Runtime[${currentDay}]`] || 0;
+        const vp1_current_ns_downtime_ms = tags[`VP1_NS_Downtime[${currentDay}]`] || 0;
         const vp1_current_ns_runtime = vp1_current_ns_runtime_ms / 1000;
         const vp1_current_ns_downtime = vp1_current_ns_downtime_ms / 1000;
         const vp1_current_ns_efficiency = this.calculateEfficiency(vp1_current_ns_runtime, vp1_current_ns_downtime);
@@ -432,14 +486,14 @@ class Dashboard {
         this.updateElement('vp1-night-stopped', this.formatTime(vp1_current_ns_downtime));
 
         // Update VP2 Detail Page (Morning = Day Shift, Night = Night Shift from current day)
-        // Morning Shift = Current Day Shift (DS arrays with currentIndex)
+        // Morning Shift = Current Day Shift (DS arrays with currentDay)
         this.updateElement('vp2-morning-efficiency', `${vp2_ds_efficiency}%`);
         this.updateElement('vp2-morning-running', this.formatTime(vp2_ds_runtime));
         this.updateElement('vp2-morning-stopped', this.formatTime(vp2_ds_downtime));
         
-        // Night Shift = Current Night Shift (NS arrays with currentIndex)
-        const vp2_current_ns_runtime_ms = tags[`VP2_NS_Running_Time[${currentIndex}]`] || 0;
-        const vp2_current_ns_downtime_ms = tags[`VP2_NS_Stopped_Time[${currentIndex}]`] || 0;
+        // Night Shift = Current Night Shift (NS arrays with currentDay)
+        const vp2_current_ns_runtime_ms = tags[`VP2_NS_Runtime[${currentDay}]`] || 0;
+        const vp2_current_ns_downtime_ms = tags[`VP2_NS_Downtime[${currentDay}]`] || 0;
         const vp2_current_ns_runtime = vp2_current_ns_runtime_ms / 1000;
         const vp2_current_ns_downtime = vp2_current_ns_downtime_ms / 1000;
         const vp2_current_ns_efficiency = this.calculateEfficiency(vp2_current_ns_runtime, vp2_current_ns_downtime);

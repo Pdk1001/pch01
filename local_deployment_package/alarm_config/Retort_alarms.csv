@@ -1,0 +1,15 @@
+topic_name,tag_name,alarm_type,alarm_condition,alarm_value,delay_seconds,priority,message,enabled
+Retort1,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 1 High Temperature Alarm",true
+Retort1,Retort_Temp.eu_val,analog_low,less_than,80.0,60,medium,"Retort 1 Low Temperature Warning",true
+Retort1,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 1 High Pressure Critical",true
+Retort2,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 2 High Temperature Alarm",true
+Retort2,Retort_Temp.eu_val,analog_low,less_than,80.0,60,medium,"Retort 2 Low Temperature Warning",true
+Retort2,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 2 High Pressure Critical",true
+Retort3,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 3 High Temperature Alarm",true
+Retort3,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 3 High Pressure Critical",true
+Retort4,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 4 High Temperature Alarm",true
+Retort4,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 4 High Pressure Critical",true
+Retort5,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 5 High Temperature Alarm",true
+Retort5,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 5 High Pressure Critical",true
+Retort6,Retort_Temp.eu_val,analog_high,greater_than,150.0,30,high,"Retort 6 High Temperature Alarm",true
+Retort6,Retort_Press.eu_val,analog_high,greater_than,25.0,15,critical,"Retort 6 High Pressure Critical",true

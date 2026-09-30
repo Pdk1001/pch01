@@ -1,9 +1,12 @@
 # PCH01 Production Monitoring System — Project Recovery Document
 
-**Started:** 2026-06-22  
-**Status:** 🔴 In Progress — Source code lost, recovery underway  
-**Server:** Windows Server 2016 @ 10.109.10.8  
-**Dev Machine:** 10.109.10.197  
+> **Created:** 2026-06-22
+> **Last verified:** 2026-09-15 (header only; recovery facts reflect earlier dates inline)
+> **Status:** 🔴 In Progress — Source code lost, recovery underway
+> **Server:** Windows Server 2016 @ 10.109.10.8
+> **Dev Machine:** 10.109.10.197
+
+> **Freshness rule:** Inline facts are dated where they appear. Re-confirm any "current state" claim against live servers before acting if reading well after **Last verified**.
 
 ---
 

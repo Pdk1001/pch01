@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Debug Panel</title>
+    <style>
+        body { font-family: monospace; background: #1e1e1e; color: #d4d4d4; padding: 20px; }
+        .panel { background: #252526; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        .warning { color: #dcdcaa; }
+        h2 { color: #569cd6; margin-top: 0; }
+        pre { background: #1e1e1e; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        button { background: #0e639c; color: white; border: none; padding: 10px 20px; margin: 5px; cursor: pointer; border-radius: 5px; }
+        button:hover { background: #1177bb; }
+        .metric { display: inline-block; margin: 10px; padding: 10px; background: #1e1e1e; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Dashboard Debug Panel</h1>
+    
+    <div class="panel">
+        <h2>📊 Live PLC Data</h2>
+        <div id="plc-status"></div>
+        <button onclick="testPLCEndpoint()">Refresh PLC Data</button>
+        <button onclick="checkWebSocket()">Check WebSocket.js</button>
+    </div>
+    
+    <div class="panel">
+        <h2>📈 Calculated Metrics (VP1 Day Shift)</h2>
+        <div id="metrics"></div>
+    </div>
+    
+    <div class="panel">
+        <h2>🐛 Debug Info</h2>
+        <div id="debug"></div>
+    </div>
+    
+    <script>
+        function log(message, type = 'info') {
+            const debug = document.getElementById('debug');
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            debug.insertBefore(div, debug.firstChild);
+        }
+        
+        async function testPLCEndpoint() {
+            log('Testing /api/plc/tags endpoint...', 'warning');
+            
+            try {
+                const response = await fetch('http://localhost:8090/api/plc/tags');
+                const data = await response.json();
+                
+                const currentDay = new Date().getDate();
+                
+                // Display raw data
+                document.getElementById('plc-status').innerHTML = `
+                    <div class="success">✅ Connected to PLC: ${data.plc}</div>
+                    <div>📦 Total tags: ${Object.keys(data.tags).length}</div>
+                    <div class="warning">📅 Current day of month: ${currentDay}</div>
+                `;
+                
+                // Extract VP1 day shift values
+                const vp1Runtime = data.tags[\`VP1_DS_Runtime[\${currentDay}]\`];
+                const vp1Downtime = data.tags[\`VP1_DS_Downtime[\${currentDay}]\`];
+                const vp1Pouches = data.tags[\`VP1_DS_Pouches[\${currentDay}]\`];
+                
+                log(\`VP1_DS_Runtime[\${currentDay}] = \${vp1Runtime}\`, 'success');
+                log(\`VP1_DS_Downtime[\${currentDay}] = \${vp1Downtime}\`, 'success');
+                log(\`VP1_DS_Pouches[\${currentDay}] = \${vp1Pouches}\`, 'success');
+                
+                // Calculate metrics
+                const runtimeMinutes = Math.round(vp1Runtime / 60000);
+                const runtimeHours = Math.floor(runtimeMinutes / 60);
+                const runtimeMins = runtimeMinutes % 60;
+                
+                const downtimeMinutes = Math.round(vp1Downtime / 60000);
+                const downtimeHours = Math.floor(downtimeMinutes / 60);
+                const downtimeMins = downtimeMinutes % 60;
+                
+                const totalTime = vp1Runtime + vp1Downtime;
+                const efficiency = Math.round((vp1Runtime / totalTime) * 100);
+                
+                const runtimeHoursDecimal = vp1Runtime / 3600000;
+                const rate = Math.round(vp1Pouches / runtimeHoursDecimal);
+                
+                document.getElementById('metrics').innerHTML = \`
+                    <div class="metric">
+                        <strong>Runtime:</strong><br/>
+                        <span class="success">\${runtimeHours}h \${runtimeMins}m</span>
+                    </div>
+                    <div class="metric">
+                        <strong>Downtime:</strong><br/>
+                        <span class="warning">\${downtimeHours}h \${downtimeMins}m</span>
+                    </div>
+                    <div class="metric">
+                        <strong>Pouches:</strong><br/>
+                        <span class="success">\${vp1Pouches}</span>
+                    </div>
+                    <div class="metric">
+                        <strong>Efficiency:</strong><br/>
+                        <span class="success">\${efficiency}%</span>
+                    </div>
+                    <div class="metric">
+                        <strong>Rate:</strong><br/>
+                        <span class="success">\${rate}/hr</span>
+                    </div>
+                \`;
+                
+                log('✅ Metrics calculated successfully', 'success');
+                
+            } catch (error) {
+                log(\`❌ Error: \${error.message}\`, 'error');
+                document.getElementById('plc-status').innerHTML = 
+                    \`<div class="error">❌ Failed to fetch PLC data</div>\`;
+            }
+        }
+        
+        async function checkWebSocket() {
+            log('Checking websocket.js file...', 'warning');
+            
+            try {
+                const response = await fetch('http://localhost:8090/static/js/websocket.js');
+                const text = await response.text();
+                
+                // Check for our new code
+                const hasNewCode = text.includes('buildShiftPerformance called for');
+                const hasDayOfMonth = text.includes('new Date().getDate()');
+                const hasPlcDataTags = text.includes('plcData.tags[runtimeTag]');
+                
+                log(\`Has debug logging: \${hasNewCode ? '✅' : '❌'}\`, hasNewCode ? 'success' : 'error');
+                log(\`Has day-of-month logic: \${hasDayOfMonth ? '✅' : '❌'}\`, hasDayOfMonth ? 'success' : 'error');
+                log(\`Has plcData.tags access: \${hasPlcDataTags ? '✅' : '❌'}\`, hasPlcDataTags ? 'success' : 'error');
+                
+                if (hasNewCode && hasDayOfMonth && hasPlcDataTags) {
+                    log('✅ websocket.js has all required updates', 'success');
+                } else {
+                    log('⚠️ websocket.js may be cached - try hard reload (Ctrl+Shift+R)', 'warning');
+                }
+                
+            } catch (error) {
+                log(\`❌ Error checking websocket.js: \${error.message}\`, 'error');
+            }
+        }
+        
+        // Auto-run on load
+        window.addEventListener('load', () => {
+            log('Debug panel loaded', 'success');
+            testPLCEndpoint();
+            checkWebSocket();
+        });
+    </script>
+</body>
+</html>

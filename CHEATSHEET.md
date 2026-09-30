@@ -1,6 +1,9 @@
 # PCH01 Production System — Cheat Sheet
-> **Last updated:** 2026-07-03 (rev 6)  
+> **Created:** 2026-06-24 (approx., rev 1)
+> **Last verified:** 2026-09-15 (header only; run commands reflect rev 6, 2026-07-03)
 > NATS and PostgreSQL are on the server at `10.109.10.8`. All services below connect to them remotely.
+
+> **Freshness rule:** Commands/paths reflect 2026-07-03 (rev 6). Note: as of 2026-09-15, TopServer OPC UA on `.8:49320` is down, so the publisher steps below will fail until it's restored. Re-confirm before use.
 
 ---
 

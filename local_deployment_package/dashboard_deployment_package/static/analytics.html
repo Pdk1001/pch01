@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Analytics - PCH01</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/analytics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>PCH01 Dashboard</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <span class="nav-icon">📊</span>
+                        Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <span class="nav-icon">🏭</span>
+                        Production
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <span class="nav-icon">📈</span>
+                        Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/analytics" class="nav-link active">
+                        <span class="nav-icon">📉</span>
+                        Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <span class="nav-icon">🚨</span>
+                        Alarms
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/" class="nav-link">
+                        <span class="nav-icon">⏸️</span>
+                        Downtime Tracking
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span class="status-dot active"></span>
+                    <span>API Connected</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="analytics-header">
+                <div class="header-left">
+                    <h1>📊 Production Analytics</h1>
+                    <p class="subtitle">Unified reporting and insights</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-selector">
+                        <label for="date-picker">Date:</label>
+                        <input type="date" id="date-picker" class="date-input">
+                    </div>
+                    <button class="btn btn-primary" id="refresh-btn">
+                        <span>🔄</span> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="card-icon">📦</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="total-pouches">---</h3>
+                        <p class="card-label">Total Pouches</p>
+                        <p class="card-sublabel">VP1 + VP2</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="avg-efficiency">---%</h3>
+                        <p class="card-label">Average Efficiency</p>
+                        <p class="card-sublabel">Facility-wide</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon">⏱️</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="total-runtime">--h</h3>
+                        <p class="card-label">Total Runtime</p>
+                        <p class="card-sublabel">Combined equipment</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon">⏸️</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="total-downtime">--h</h3>
+                        <p class="card-label">Total Downtime</p>
+                        <p class="card-sublabel">All stoppages</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon">✅</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="data-quality">--</h3>
+                        <p class="card-label">Data Quality</p>
+                        <p class="card-sublabel">Completeness score</p>
+                    </div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-content">
+                        <h3 class="card-value" id="downtime-coverage">---%</h3>
+                        <p class="card-label">Downtime Coverage</p>
+                        <p class="card-sublabel">Tracked vs total</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equipment Comparison -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2>Equipment Performance Comparison</h2>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <canvas id="production-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="efficiency-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shift Analysis -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2>Shift Performance Analysis</h2>
+                    <div class="equipment-toggle">
+                        <button class="toggle-btn active" data-equipment="VP1">VP1</button>
+                        <button class="toggle-btn" data-equipment="VP2">VP2</button>
+                    </div>
+                </div>
+                
+                <div class="shift-details-grid" id="shift-details">
+                    <!-- Day Shift Card -->
+                    <div class="shift-card">
+                        <div class="shift-header day-shift">
+                            <span class="shift-icon">☀️</span>
+                            <div>
+                                <h3>Day Shift</h3>
+                                <p>07:00 - 19:00</p>
+                            </div>
+                        </div>
+                        <div class="shift-metrics">
+                            <div class="metric-row">
+                                <span class="metric-label">Pouches</span>
+                                <span class="metric-value" id="day-pouches">---</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Runtime</span>
+                                <span class="metric-value" id="day-runtime">--h</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Downtime</span>
+                                <span class="metric-value" id="day-downtime">--h</span>
+                            </div>
+                            <div class="metric-row highlight">
+                                <span class="metric-label">Efficiency</span>
+                                <span class="metric-value" id="day-efficiency">---%</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Rate (pch/hr)</span>
+                                <span class="metric-value" id="day-rate">---</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Night Shift Card -->
+                    <div class="shift-card">
+                        <div class="shift-header night-shift">
+                            <span class="shift-icon">🌙</span>
+                            <div>
+                                <h3>Night Shift</h3>
+                                <p>19:00 - 07:00</p>
+                            </div>
+                        </div>
+                        <div class="shift-metrics">
+                            <div class="metric-row">
+                                <span class="metric-label">Pouches</span>
+                                <span class="metric-value" id="night-pouches">---</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Runtime</span>
+                                <span class="metric-value" id="night-runtime">--h</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Downtime</span>
+                                <span class="metric-value" id="night-downtime">--h</span>
+                            </div>
+                            <div class="metric-row highlight">
+                                <span class="metric-label">Efficiency</span>
+                                <span class="metric-value" id="night-efficiency">---%</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">Rate (pch/hr)</span>
+                                <span class="metric-value" id="night-rate">---</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Downtime Analysis -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2>Downtime Analysis</h2>
+                    <span class="section-badge" id="total-events-badge">0 events</span>
+                </div>
+                
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <canvas id="downtime-category-chart"></canvas>
+                    </div>
+                    <div class="downtime-summary">
+                        <h3>Top Issues</h3>
+                        <div id="top-issues-list" class="issues-list">
+                            <p class="no-data">No downtime events recorded</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Downtime Events Table -->
+                <div class="table-container">
+                    <h3>Recent Downtime Events</h3>
+                    <table class="data-table" id="downtime-events-table">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Start Time</th>
+                                <th>Duration</th>
+                                <th>Shift</th>
+                                <th>Category</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-tbody">
+                            <tr>
+                                <td colspan="7" class="no-data">Loading events...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Weekly Trend -->
+            <div class="analytics-section">
+                <div class="section-header">
+                    <h2>7-Day Production Trend</h2>
+                </div>
+                <div class="chart-container-full">
+                    <canvas id="weekly-trend-chart"></canvas>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/js/analytics.js?v=13"></script>
+</body>
+</html>

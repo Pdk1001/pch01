@@ -1,9 +1,14 @@
 # PCH01 Production Monitoring System - Deployment Package
 
-**Build Date:** February 4, 2026  
-**Branch:** feature/production-cleanup  
-**Commit:** 8aa6ce8  
-**Package Contents:** Core Services (PLC Monitor, Production Monitor, Reporting API, Downtime Tracker)
+> **🔖 [DOCUMENTATION INDEX](DOCUMENTATION_INDEX.md)** — Master bookmark for all date-stamped docs. Start here to navigate by task or timeline.
+
+> **Created:** 2026-02-04
+> **Last verified:** 2026-09-15 (header only; build facts reflect 2026-02-04)
+> **Branch:** feature/production-cleanup
+> **Commit:** 8aa6ce8
+> **Package Contents:** Core Services (PLC Monitor, Production Monitor, Reporting API, Downtime Tracker)
+
+> **Freshness rule:** Build/commit facts reflect the 2026-02-04 package. Confirm current branch/commit before relying on them.
 
 ---
 

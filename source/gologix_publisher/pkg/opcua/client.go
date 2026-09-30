@@ -4,118 +4,99 @@ import (
 	"context"
 	"fmt"
 	"gologix_publisher/pkg/types"
+	"strings"
 	"time"
 
-	"github.com/gopcua/opcua"
-	"github.com/gopcua/opcua/ua"
+	"github.com/danomagnum/gologix"
 )
 
-// Client wraps an OPC UA connection
+// Client wraps a gologix EtherNet/IP connection to Allen-Bradley PLC
 type Client struct {
-	client *opcua.Client
+	client *gologix.Client
 }
 
-// NewClient creates and connects to an OPC UA server
+// NewClient creates and connects to an Allen-Bradley PLC via EtherNet/IP
 func NewClient(ctx context.Context, endpoint string) (*Client, error) {
-	client, err := opcua.NewClient(endpoint, opcua.SecurityMode(ua.MessageSecurityModeNone))
-	if err != nil {
-		return nil, fmt.Errorf("failed to create OPC UA client: %w", err)
-	}
+	// endpoint format: "192.168.1.1" (just IP address)
+	client := gologix.NewClient(endpoint)
 
-	if err := client.Connect(ctx); err != nil {
-		return nil, fmt.Errorf("failed to connect to OPC UA server at %s: %w", endpoint, err)
+	if err := client.Connect(); err != nil {
+		return nil, fmt.Errorf("failed to connect to PLC at %s: %w", endpoint, err)
 	}
 
 	return &Client{client: client}, nil
 }
 
-// PollAndBuild reads all enabled tags from OPC UA in a single batch and builds the NATS message
-func (c *Client) PollAndBuild(ctx context.Context, tags []types.TagDef, topic, machineID string) (*types.NATSMessage, error) {
-	if len(tags) == 0 {
-		return nil, fmt.Errorf("no tags to poll")
-	}
-
-	nodeIDs := make([]*ua.ReadValueID, len(tags))
-	for i, t := range tags {
-		id, err := ua.ParseNodeID(t.NodeID)
-		if err != nil {
-			return nil, fmt.Errorf("failed to parse node ID %s for tag %s: %w", t.NodeID, t.Name, err)
-		}
-		nodeIDs[i] = &ua.ReadValueID{NodeID: id}
-	}
-
-	req := &ua.ReadRequest{
-		MaxAge:             0,
-		TimestampsToReturn: ua.TimestampsToReturnBoth,
-		NodesToRead:        nodeIDs,
-	}
-
-	resp, err := c.client.Read(ctx, req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read from OPC UA: %w", err)
-	}
-
-	if resp.Results == nil || len(resp.Results) != len(tags) {
-		return nil, fmt.Errorf("unexpected response: expected %d results, got %d", len(tags), len(resp.Results))
-	}
-
-	tagValues := make(map[string]types.TagValue, len(tags))
-	now := time.Now()
-
-	for i, result := range resp.Results {
-		tv := types.TagValue{Timestamp: now}
-
-		if result.Status == ua.StatusOK {
-			tv.Quality = "Good"
-			tv.Value = ExtractValue(result.Value)
-			if !result.SourceTimestamp.IsZero() {
-				tv.Timestamp = result.SourceTimestamp
-			}
-		} else {
-			tv.Quality = "Bad"
-			tv.Value = nil
-		}
-
-		tagValues[tags[i].Name] = tv
-	}
-
-	return &types.NATSMessage{
+// BuildNATSMessage constructs a NATS message from tag readings
+func (c *Client) BuildNATSMessage(topic string, machine string, tagDefs []types.TagDef) (*types.NATSMessage, error) {
+	message := &types.NATSMessage{
 		Topic:     topic,
-		Machine:   machineID,
-		Timestamp: now,
-		Tags:      tagValues,
-	}, nil
-}
-
-// ExtractValue unwraps the OPC UA Variant into a plain Go type suitable for JSON marshalling
-func ExtractValue(v *ua.Variant) interface{} {
-	if v == nil {
-		return nil
+		Machine:   machine,
+		Timestamp: time.Now(),
+		Tags:      make(map[string]types.TagValue),
 	}
 
-	switch v.Type() {
-	case ua.TypeIDBoolean:
-		return v.Bool()
-	case ua.TypeIDSByte, ua.TypeIDByte:
-		return v.Int()
-	case ua.TypeIDInt16, ua.TypeIDUint16, ua.TypeIDInt32, ua.TypeIDUint32,
-		ua.TypeIDInt64, ua.TypeIDUint64:
-		return v.Int()
-	case ua.TypeIDFloat:
-		return float64(v.Float())
-	case ua.TypeIDDouble:
-		return v.Float()
-	case ua.TypeIDString:
-		return v.String()
-	default:
-		return v.Value()
+	// Build read map with appropriate type defaults
+	readMap := make(map[string]interface{})
+	for _, tagDef := range tagDefs {
+		if !tagDef.Enabled {
+			continue
+		}
+
+		// Initialize map values based on data type
+		switch strings.ToLower(tagDef.DataType) {
+		case "boolean", "bool":
+			readMap[tagDef.NodeID] = false
+		case "integer", "int", "int16", "dint", "int32":
+			readMap[tagDef.NodeID] = int32(0)
+		case "long", "int64", "lint":
+			readMap[tagDef.NodeID] = int64(0)
+		case "real", "float", "float32":
+			readMap[tagDef.NodeID] = float32(0)
+		case "dreal", "double", "float64":
+			readMap[tagDef.NodeID] = float64(0)
+		case "string":
+			readMap[tagDef.NodeID] = ""
+		default:
+			readMap[tagDef.NodeID] = interface{}(nil)
+		}
 	}
+
+	// Read all tags at once using ReadMulti
+	err := c.client.ReadMulti(readMap)
+	if err != nil {
+		// Log error but don't fail - return partial results
+		fmt.Printf("PLC read error (partial results may follow): %v\n", err)
+	}
+
+	// Map results back to tag definitions
+	for _, tagDef := range tagDefs {
+		if !tagDef.Enabled {
+			continue
+		}
+
+		value, exists := readMap[tagDef.NodeID]
+		quality := "GOOD"
+		if !exists || value == nil {
+			quality = "ERROR"
+			value = nil
+		}
+
+		message.Tags[tagDef.Name] = types.TagValue{
+			Value:     value,
+			Quality:   quality,
+			Timestamp: time.Now(),
+		}
+	}
+
+	return message, nil
 }
 
-// Close closes the OPC UA connection
-func (c *Client) Close(ctx context.Context) error {
+// Disconnect closes the PLC connection
+func (c *Client) Disconnect() error {
 	if c.client != nil {
-		return c.client.Close(ctx)
+		return c.client.Disconnect()
 	}
 	return nil
 }
+

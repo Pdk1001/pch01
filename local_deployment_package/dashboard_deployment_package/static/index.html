@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCH01 Production Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/downtime.css">
+    <link rel="stylesheet" href="/static/css/charts.css">
+    <link rel="stylesheet" href="/static/css/analytics.css?v=4">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2>PCH01 Dashboard</h2>
+            </div>
+            <ul class="nav-menu">
+                <!-- PCH01 section -->
+                <li class="nav-section-label">PCH01</li>
+                <li class="nav-item">
+                    <a href="#overview" class="nav-link active" data-page="overview">
+                        <span class="nav-icon">📊</span>
+                        Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#reports" class="nav-link" data-page="reports">
+                        <span class="nav-icon">📈</span>
+                        Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#analytics" class="nav-link" data-page="analytics">
+                        <span class="nav-icon">📉</span>
+                        Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#downtime" class="nav-link" data-page="downtime">
+                        <span class="nav-icon">⏸️</span>
+                        Downtime Tracking
+                        <span class="downtime-badge" id="downtime-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+                <!-- HMPS section -->
+                <li><hr class="nav-divider"></li>
+                <li class="nav-section-label">HMPS</li>
+                <li class="nav-item">
+                    <a href="#hmps-overview" class="nav-link" data-page="hmps-overview">
+                        <span class="nav-icon">📦</span>
+                        HMPS Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#hmps-reports" class="nav-link" data-page="hmps-reports">
+                        <span class="nav-icon">📈</span>
+                        HMPS Reports
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#hmps-analytics" class="nav-link" data-page="hmps-analytics">
+                        <span class="nav-icon">📉</span>
+                        HMPS Analytics
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#hmps-technical" class="nav-link" data-page="hmps-technical">
+                        <span class="nav-icon">🛠️</span>
+                        HMPS Technical
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#hmps-downtime" class="nav-link" data-page="hmps-downtime">
+                        <span class="nav-icon">🤖</span>
+                        HMPS Downtime
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span id="connection-text">Connecting...</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 id="page-title">Production Overview</h1>
+                <div class="status-indicators">
+                    <div class="last-update" id="last-update">
+                        Last Update: --:--:--
+                    </div>
+                    <div class="system-time" id="system-time"></div>
+                </div>
+            </header>
+
+            <!-- Overview Page -->
+            <main class="dashboard-main page-content" id="overview-page">
+                <!-- VP1 Filler Section -->
+                <section class="equipment-card overview-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 1 FILLER</h2>
+                        <a href="#volpak1" class="view-details-btn" data-page="volpak1">View Details →</a>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="status-display">
+                            <div class="status-label">Status:</div>
+                            <div class="status-indicator" id="vp1-status">
+                                <span class="status-dot unknown" id="vp1-status-dot"></span>
+                                <span class="status-text" id="vp1-status-text">UNKNOWN</span>
+                            </div>
+                        </div>
+                        <div class="batch-counter">
+                            <div class="batch-label">Pouch Count:</div>
+                            <div class="batch-value" id="vp1-batch">0</div>
+                        </div>
+                        
+                        <!-- Current Shift Metrics -->
+                        <div class="shift-metrics-compact">
+                            <div class="shift-header-compact">
+                                <span class="shift-label">Current Shift - <span id="vp1-shift-index">-</span></span>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Runtime:</span>
+                                    <span class="metric-value-compact" id="vp1-current-runtime">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Downtime:</span>
+                                    <span class="metric-value-compact" id="vp1-current-downtime">--</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Efficiency:</span>
+                                    <span class="metric-value-compact efficiency-value" id="vp1-current-efficiency">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Rate:</span>
+                                    <span class="metric-value-compact" id="vp1-current-rate">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VP2 Filler Section -->
+                <section class="equipment-card overview-card vp2-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 2 FILLER</h2>
+                        <a href="#volpak2" class="view-details-btn" data-page="volpak2">View Details →</a>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="status-display">
+                            <div class="status-label">Status:</div>
+                            <div class="status-indicator" id="vp2-status">
+                                <span class="status-dot unknown" id="vp2-status-dot"></span>
+                                <span class="status-text" id="vp2-status-text">UNKNOWN</span>
+                            </div>
+                        </div>
+                        <div class="batch-counter">
+                            <div class="batch-label">Pouch Count:</div>
+                            <div class="batch-value" id="vp2-batch">0</div>
+                        </div>
+                        
+                        <!-- Current Shift Metrics -->
+                        <div class="shift-metrics-compact">
+                            <div class="shift-header-compact">
+                                <span class="shift-label">Current Shift - <span id="vp2-shift-index">-</span></span>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Runtime:</span>
+                                    <span class="metric-value-compact" id="vp2-current-runtime">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Downtime:</span>
+                                    <span class="metric-value-compact" id="vp2-current-downtime">--</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Efficiency:</span>
+                                    <span class="metric-value-compact efficiency-value" id="vp2-current-efficiency">--</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Rate:</span>
+                                    <span class="metric-value-compact" id="vp2-current-rate">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- Previous Shift Summary Section (NEW) -->
+                <section class="shift-summary-card">
+                    <div class="card-header">
+                        <h2>📋 PREVIOUS DAY SUMMARY</h2>
+                        <span class="shift-badge completed" id="previous-shift-badge">Full Day - Completed</span>
+                    </div>
+                    
+                    <div class="summary-info">
+                        <span class="info-label">Previous Shift -</span>
+                        <span class="info-value" id="previous-shift-index">-</span>
+                    </div>
+
+                    <div class="previous-shift-grid">
+                        <!-- VP1 Previous Shift -->
+                        <div class="previous-equipment">
+                            <h3>VOLPAK 1 - <span id="vp1-previous-shift-name">Full Day</span></h3>
+                            <ul class="stats-list">
+                                <li><strong>Pouches:</strong> <span id="vp1-previous-pouches">0</span></li>
+                                <li><strong>Runtime:</strong> <span id="vp1-previous-runtime">0h 0m</span></li>
+                                <li><strong>Efficiency:</strong> <span id="vp1-previous-efficiency">0%</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- VP2 Previous Shift -->
+                        <div class="previous-equipment">
+                            <h3>VOLPAK 2 - <span id="vp2-previous-shift-name">Full Day</span></h3>
+                            <ul class="stats-list">
+                                <li><strong>Pouches:</strong> <span id="vp2-previous-pouches">0</span></li>
+                                <li><strong>Runtime:</strong> <span id="vp2-previous-runtime">0h 0m</span></li>
+                                <li><strong>Efficiency:</strong> <span id="vp2-previous-efficiency">0%</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- Combined Previous Shift -->
+                        <div class="previous-combined">
+                            <h3>Combined <span id="combined-previous-shift-name">Full Day</span></h3>
+                            <ul class="stats-list">
+                                <li><strong>Total Pouches:</strong> <span id="combined-previous-pouches">0</span></li>
+                                <li><strong>Overall Efficiency:</strong> <span id="combined-previous-efficiency">0%</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Reports Page -->
+            <main class="dashboard-main page-content hidden" id="reports-page">
+                <!-- Report Controls -->
+                <section class="report-controls">
+                    <div class="control-group">
+                        <label for="report-type">Report Type:</label>
+                        <select id="report-type" class="form-select">
+                            <option value="daily">Daily Report</option>
+                            <option value="weekly">Weekly Report</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="report-date">Date:</label>
+                        <input type="date" id="report-date" class="form-input" value="">
+                    </div>
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="generate-report">📊 Generate Report</button>
+                        <select id="export-format" class="form-input" style="width: 120px; display: inline-block;">
+                            <option value="csv">CSV</option>
+                            <option value="excel">Excel</option>
+                            <option value="pdf">PDF</option>
+                        </select>
+                        <button class="btn btn-secondary" id="export-report">📄 Export</button>
+                    </div>
+                </section>
+
+                <!-- Report Results -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2 id="report-title">Production Report</h2>
+                        <div class="report-meta">
+                            <span id="report-generated-time">Select report type and date</span>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="report-container" id="report-container">
+                            <div class="report-placeholder">
+                                <p>Select a report type and date, then click "Generate Report" to view production data.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Alarms Page -->
+            <main class="dashboard-main page-content hidden" id="alarms-page">
+                <!-- Alarm Summary Cards -->
+                <section class="alarm-summary">
+                    <div class="summary-card high-priority">
+                        <div class="summary-header">
+                            <h3>High Priority</h3>
+                            <span class="alarm-count" id="high-priority-count">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card medium-priority">
+                        <div class="summary-header">
+                            <h3>Medium Priority</h3>
+                            <span class="alarm-count" id="medium-priority-count">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card low-priority">
+                        <div class="summary-header">
+                            <h3>Low Priority</h3>
+                            <span class="alarm-count" id="low-priority-count">0</span>
+                        </div>
+                    </div>
+                    <div class="summary-card unacknowledged">
+                        <div class="summary-header">
+                            <h3>Unacknowledged</h3>
+                            <span class="alarm-count" id="unacknowledged-count">0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Alarms Table -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>Active Alarms</h2>
+                        <div class="alarm-controls">
+                            <button class="btn btn-primary" id="refresh-alarms">🔄 Refresh</button>
+                            <button class="btn btn-secondary" id="ack-all-alarms">✓ Acknowledge All</button>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="alarm-table-container">
+                            <table class="alarm-table" id="alarm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Priority</th>
+                                        <th>PLC</th>
+                                        <th>Tag</th>
+                                        <th>Message</th>
+                                        <th>Value</th>
+                                        <th>Alarm Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alarm-table-body">
+                                    <tr class="no-alarms">
+                                        <td colspan="8">No active alarms</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent State Transitions -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>Recent State Transitions</h2>
+                        <div class="transition-controls">
+                            <select id="transition-plc" class="form-select">
+                                <option value="PCH01">PCH01</option>
+                            </select>
+                            <button class="btn btn-primary" id="refresh-transitions">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="transition-table-container">
+                            <table class="transition-table" id="transition-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Tag</th>
+                                        <th>Message</th>
+                                        <th>On Time</th>
+                                        <th>Off Time</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transition-table-body">
+                                    <tr class="no-transitions">
+                                        <td colspan="6">Loading transitions...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Volpak 1 Detail Page -->
+            <main class="dashboard-main page-content hidden" id="volpak1-page">
+                <section class="equipment-card detail-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 1 FILLER - DETAILED VIEW</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="detail-grid">
+                            <div class="detail-section">
+                                <h3>Current Status</h3>
+                                <div class="status-display large">
+                                    <div class="status-indicator" id="vp1-detail-status">
+                                        <span class="status-dot unknown" id="vp1-detail-status-dot"></span>
+                                        <span class="status-text" id="vp1-detail-status-text">UNKNOWN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="detail-section">
+                                <h3>Production Count</h3>
+                                <div class="batch-counter large">
+                                    <div class="batch-value" id="vp1-detail-batch">0</div>
+                                    <div class="batch-label">Pouches</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VP1 Shift Performance -->
+                        <div class="shift-performance">
+                            <h3>Shift Performance</h3>
+                            <div class="shift-grid">
+                                <!-- Morning Shift -->
+                                <div class="shift-card">
+                                    <div class="shift-title">Morning Shift</div>
+                                    <div class="efficiency-display">
+                                        <div class="efficiency-value" id="vp1-morning-efficiency">0%</div>
+                                        <div class="efficiency-label">Efficiency</div>
+                                    </div>
+                                    <div class="time-breakdown">
+                                        <div class="time-item">
+                                            <span class="time-label">Running:</span>
+                                            <span class="time-value" id="vp1-morning-running">0h 0m</span>
+                                        </div>
+                                        <div class="time-item">
+                                            <span class="time-label">Stopped:</span>
+                                            <span class="time-value" id="vp1-morning-stopped">0h 0m</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Night Shift -->
+                                <div class="shift-card">
+                                    <div class="shift-title">Night Shift</div>
+                                    <div class="efficiency-display">
+                                        <div class="efficiency-value" id="vp1-night-efficiency">0%</div>
+                                        <div class="efficiency-label">Efficiency</div>
+                                    </div>
+                                    <div class="time-breakdown">
+                                        <div class="time-item">
+                                            <span class="time-label">Running:</span>
+                                            <span class="time-value" id="vp1-night-running">0h 0m</span>
+                                        </div>
+                                        <div class="time-item">
+                                            <span class="time-label">Stopped:</span>
+                                            <span class="time-value" id="vp1-night-stopped">0h 0m</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="equipment-info">
+                            <h3>Equipment Information</h3>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Equipment:</span>
+                                    <span class="info-value">Volpak 1 Filler</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Location:</span>
+                                    <span class="info-value">PCH01 Line</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Type:</span>
+                                    <span class="info-value">Pouch Filling Machine</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Volpak 2 Detail Page -->
+            <main class="dashboard-main page-content hidden" id="volpak2-page">
+                <section class="equipment-card detail-card">
+                    <div class="equipment-header">
+                        <h2>VOLPAK 2 FILLER - DETAILED VIEW</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="detail-grid">
+                            <div class="detail-section">
+                                <h3>Current Status</h3>
+                                <div class="status-display large">
+                                    <div class="status-indicator" id="vp2-detail-status">
+                                        <span class="status-dot unknown" id="vp2-detail-status-dot"></span>
+                                        <span class="status-text" id="vp2-detail-status-text">UNKNOWN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="detail-section">
+                                <h3>Production Count</h3>
+                                <div class="batch-counter large">
+                                    <div class="batch-value" id="vp2-detail-batch">0</div>
+                                    <div class="batch-label">Pouches</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VP2 Shift Performance -->
+                        <div class="shift-performance">
+                            <h3>Shift Performance</h3>
+                            <div class="shift-grid">
+                                <!-- Morning Shift -->
+                                <div class="shift-card">
+                                    <div class="shift-title">Morning Shift</div>
+                                    <div class="efficiency-display">
+                                        <div class="efficiency-value" id="vp2-morning-efficiency">0%</div>
+                                        <div class="efficiency-label">Efficiency</div>
+                                    </div>
+                                    <div class="time-breakdown">
+                                        <div class="time-item">
+                                            <span class="time-label">Running:</span>
+                                            <span class="time-value" id="vp2-morning-running">0h 0m</span>
+                                        </div>
+                                        <div class="time-item">
+                                            <span class="time-label">Stopped:</span>
+                                            <span class="time-value" id="vp2-morning-stopped">0h 0m</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Night Shift -->
+                                <div class="shift-card">
+                                    <div class="shift-title">Night Shift</div>
+                                    <div class="efficiency-display">
+                                        <div class="efficiency-value" id="vp2-night-efficiency">0%</div>
+                                        <div class="efficiency-label">Efficiency</div>
+                                    </div>
+                                    <div class="time-breakdown">
+                                        <div class="time-item">
+                                            <span class="time-label">Running:</span>
+                                            <span class="time-value" id="vp2-night-running">0h 0m</span>
+                                        </div>
+                                        <div class="time-item">
+                                            <span class="time-label">Stopped:</span>
+                                            <span class="time-value" id="vp2-night-stopped">0h 0m</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="equipment-info">
+                            <h3>Equipment Information</h3>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Equipment:</span>
+                                    <span class="info-value">Volpak 2 Filler</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Location:</span>
+                                    <span class="info-value">PCH01 Line</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Type:</span>
+                                    <span class="info-value">Pouch Filling Machine</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Downtime Tracking Page -->
+            <main class="dashboard-main page-content hidden" id="downtime-page">
+                <!-- Active Stoppages Alert -->
+                <section class="downtime-alert" id="active-stoppages-alert" style="display: none;">
+                    <div class="alert-content">
+                        <span class="alert-icon">🚨</span>
+                        <span class="alert-text">
+                            <strong id="active-count">0</strong> Stoppages Over 10 Minutes Require Acknowledgment
+                        </span>
+                    </div>
+                </section>
+
+                <!-- Shift Summary Cards -->
+                <section class="downtime-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Current Shift</div>
+                            <div class="summary-value" id="current-shift-name">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏸️</div>
+                        <div class="summary-content">
+                            <div class="summary-label">VP1 Downtime</div>
+                            <div class="summary-value" id="vp1-downtime-minutes">-- min</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏸️</div>
+                        <div class="summary-content">
+                            <div class="summary-label">VP2 Downtime</div>
+                            <div class="summary-value" id="vp2-downtime-minutes">-- min</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🔢</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Total Events</div>
+                            <div class="summary-value" id="total-events-count">0</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Stoppages Table -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>⚠️ Stoppages Requiring Acknowledgment (>10 minutes)</h2>
+                        <button class="btn btn-primary" id="refresh-active-stoppages">🔄 Refresh</button>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="active-stoppages-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="active-stoppages-body">
+                                    <tr class="no-data">
+                                        <td colspan="6">Loading active stoppages...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Downtime History -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>📜 Recent Downtime History</h2>
+                        <div class="history-controls">
+                            <select id="history-hours" class="form-select">
+                                <option value="24" selected>Last 24 Hours</option>
+                                <option value="48">Last 48 Hours</option>
+                                <option value="168">Last 7 Days</option>
+                            </select>
+                            <select id="history-equipment" class="form-select">
+                                <option value="">All Equipment</option>
+                                <option value="VP1">VP1 Only</option>
+                                <option value="VP2">VP2 Only</option>
+                            </select>
+                            <button class="btn btn-primary" id="refresh-history">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Category</th>
+                                        <th>Reason</th>
+                                        <th>Operator</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body">
+                                    <tr class="no-data">
+                                        <td colspan="8">Loading downtime history...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Analytics Page -->
+            <main class="dashboard-main page-content hidden" id="analytics-page">
+                <div class="analytics-header">
+                    <div class="header-left">
+                        <h1>📊 Production Analytics</h1>
+                        <p class="subtitle">Unified reporting and insights</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="date-selector">
+                            <label for="date-picker">Date:</label>
+                            <input type="date" id="date-picker" class="date-input">
+                        </div>
+                        <button class="btn btn-primary" id="refresh-btn">
+                            <span>🔄</span> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="card-icon">📦</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="total-pouches">---</h3>
+                            <p class="card-label">Total Pouches</p>
+                            <p class="card-sublabel">VP1 + VP2</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon">⚡</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="avg-efficiency">---%</h3>
+                            <p class="card-label">Average Efficiency</p>
+                            <p class="card-sublabel">Facility-wide</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon">⏱️</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="total-runtime">--h</h3>
+                            <p class="card-label">Total Runtime</p>
+                            <p class="card-sublabel">Combined equipment</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon">⏸️</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="total-downtime">--h</h3>
+                            <p class="card-label">Total Downtime</p>
+                            <p class="card-sublabel">All stoppages</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon">✅</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="data-quality">--</h3>
+                            <p class="card-label">Data Quality</p>
+                            <p class="card-sublabel">Completeness score</p>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="card-icon">📊</div>
+                        <div class="card-content">
+                            <h3 class="card-value" id="downtime-coverage">---%</h3>
+                            <p class="card-label">Downtime Coverage</p>
+                            <p class="card-sublabel">Tracked vs total</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipment Comparison -->
+                <div class="analytics-section">
+                    <div class="section-header">
+                        <h2>Equipment Performance Comparison</h2>
+                    </div>
+                    <div class="charts-row">
+                        <div class="chart-container">
+                            <canvas id="production-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="efficiency-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shift Analysis -->
+                <div class="analytics-section">
+                    <div class="section-header">
+                        <h2>Shift Performance Analysis</h2>
+                        <div class="equipment-toggle">
+                            <button class="toggle-btn active" data-equipment="VP1">VP1</button>
+                            <button class="toggle-btn" data-equipment="VP2">VP2</button>
+                        </div>
+                    </div>
+                    
+                    <div class="shift-details-grid" id="shift-details">
+                        <!-- Day Shift Card -->
+                        <div class="shift-card">
+                            <div class="shift-header day-shift">
+                                <span class="shift-icon">☀️</span>
+                                <div>
+                                    <h3>Day Shift</h3>
+                                    <p>07:00 - 19:00</p>
+                                </div>
+                            </div>
+                            <div class="shift-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Pouches</span>
+                                    <span class="metric-value" id="day-pouches">---</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Runtime</span>
+                                    <span class="metric-value" id="day-runtime">--h</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Downtime</span>
+                                    <span class="metric-value" id="day-downtime">--h</span>
+                                </div>
+                                <div class="metric-row highlight">
+                                    <span class="metric-label">Efficiency</span>
+                                    <span class="metric-value" id="day-efficiency">---%</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Rate (pch/hr)</span>
+                                    <span class="metric-value" id="day-rate">---</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Night Shift Card -->
+                        <div class="shift-card">
+                            <div class="shift-header night-shift">
+                                <span class="shift-icon">🌙</span>
+                                <div>
+                                    <h3>Night Shift</h3>
+                                    <p>19:00 - 07:00</p>
+                                </div>
+                            </div>
+                            <div class="shift-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">Pouches</span>
+                                    <span class="metric-value" id="night-pouches">---</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Runtime</span>
+                                    <span class="metric-value" id="night-runtime">--h</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Downtime</span>
+                                    <span class="metric-value" id="night-downtime">--h</span>
+                                </div>
+                                <div class="metric-row highlight">
+                                    <span class="metric-label">Efficiency</span>
+                                    <span class="metric-value" id="night-efficiency">---%</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">Rate (pch/hr)</span>
+                                    <span class="metric-value" id="night-rate">---</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Downtime Analysis -->
+                <div class="analytics-section">
+                    <div class="section-header">
+                        <h2>Downtime Analysis</h2>
+                        <span class="section-badge" id="total-events-badge">0 events</span>
+                    </div>
+                    
+                    <div class="charts-row">
+                        <div class="chart-container">
+                            <canvas id="downtime-category-chart"></canvas>
+                        </div>
+                        <div class="downtime-summary">
+                            <h3>Top Issues</h3>
+                            <div id="top-issues-list" class="issues-list">
+                                <p class="no-data">No downtime events recorded</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Downtime Events Table -->
+                    <div class="table-container">
+                        <h3>Recent Downtime Events</h3>
+                        <table class="data-table" id="downtime-events-table">
+                            <thead>
+                                <tr>
+                                    <th>Equipment</th>
+                                    <th>Start Time</th>
+                                    <th>Duration</th>
+                                    <th>Shift</th>
+                                    <th>Category</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="events-tbody">
+                                <tr>
+                                    <td colspan="7" class="no-data">Loading events...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Weekly Trend -->
+                <div class="analytics-section">
+                    <div class="section-header">
+                        <h2>7-Day Production Trend</h2>
+                    </div>
+                    <div class="chart-container-full">
+                        <canvas id="weekly-trend-chart"></canvas>
+                    </div>
+                </div>
+            </main>
+
+            <!-- HMPS Overview Page -->
+            <main class="dashboard-main page-content hidden" id="hmps-overview-page">
+                <section class="equipment-card overview-card hmps-card">
+                    <div class="equipment-header">
+                        <h2>HMPS CASE PACKER</h2>
+                        <a href="#hmps-downtime" class="view-details-btn" data-page="hmps-downtime">View Downtime →</a>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="status-display">
+                            <div class="status-label">Status:</div>
+                            <div class="status-indicator" id="hmps-status-indicator">
+                                <span class="status-dot unknown" id="hmps-status-dot"></span>
+                                <span class="status-text" id="hmps-status-text">UNKNOWN</span>
+                            </div>
+                        </div>
+                        <div class="batch-counter large hmps-counter">
+                            <div class="batch-label" id="hmps-case-count-label">Production Day Cases</div>
+                            <div class="batch-value" id="hmps-case-count">0</div>
+                            <div class="hmps-counter-subtext" id="hmps-count-source">Source: PLC HMPS_CASE_COUNTER</div>
+                        </div>
+                        <div class="shift-metrics-compact hmps-metrics-box">
+                            <div class="shift-header-compact">
+                                <span class="shift-label">PLC Reporting Counters</span>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Production Day Cases:</span>
+                                    <span class="metric-value-compact" id="hmps-production-day-cases">0</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Cumulative Cases:</span>
+                                    <span class="metric-value-compact" id="hmps-cumulative-cases">0</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Recipe:</span>
+                                    <span class="metric-value-compact" id="hmps-recipe-name">Unknown</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Shift:</span>
+                                    <span class="metric-value-compact" id="hmps-reporting-shift-name">Day Shift</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Shift Pouch Infeed:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-pouch-infeed">0</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Counter Mode:</span>
+                                    <span class="metric-value-compact" id="hmps-counter-mode">PLC-owned normalized counters active</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Rate/Hr:</span>
+                                    <span class="metric-value-compact" id="hmps-rate-hour">0</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Native Rate:</span>
+                                    <span class="metric-value-compact" id="hmps-native-rate-hour">0</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact metric-item-wide">
+                                    <span class="metric-label-compact">Last Update:</span>
+                                    <span class="metric-value-compact" id="hmps-last-update">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="equipment-card overview-card hmps-card hmps-fault-card">
+                    <div class="equipment-header">
+                        <h2>FAULT SUMMARY</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="batch-counter hmps-counter warning">
+                            <div class="batch-label">Active Faults</div>
+                            <div class="batch-value" id="hmps-active-fault-count">0</div>
+                        </div>
+                        <div class="hmps-fault-summary">
+                            <div class="hmps-fault-title">Top Active Fault</div>
+                            <div class="hmps-fault-message" id="hmps-top-fault">No active faults</div>
+                            <div class="hmps-fault-meta">
+                                <span id="hmps-top-fault-category">-</span>
+                                <span id="hmps-top-fault-rank">Priority 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="equipment-card overview-card hmps-card hmps-shift-card">
+                    <div class="equipment-header">
+                        <h2>SHIFT PATTERN</h2>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="shift-metrics-compact hmps-metrics-box">
+                            <div class="shift-header-compact">
+                                <span class="shift-label" id="hmps-shift-name">Current Shift</span>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Cases:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-cases">0</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Rate/Hr:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-rate-hour">0</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Running:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-running">0m</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Downtime:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-downtime">0 min</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Idle:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-idle">0m</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Events:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-events">0</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Window:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-window">07:00-19:00</span>
+                                </div>
+                                <div class="metric-item-compact">
+                                    <span class="metric-label-compact">Next Shift:</span>
+                                    <span class="metric-value-compact" id="hmps-next-shift">19:00</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact metric-item-wide">
+                                    <span class="metric-label-compact">Pattern:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-pattern">Day 07:00-19:00 | Night 19:00-07:00</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact metric-item-wide">
+                                    <span class="metric-label-compact">Reporting Source:</span>
+                                    <span class="metric-value-compact" id="hmps-shift-source">PLC normalized HMPS tags</span>
+                                </div>
+                            </div>
+                            <div class="metrics-row-compact">
+                                <div class="metric-item-compact metric-item-wide">
+                                    <span class="metric-label-compact">Tracker:</span>
+                                    <span class="metric-value-compact" id="hmps-tracker-status">Waiting for HMPS downtime feed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- HMPS Reports Page -->
+            <main class="dashboard-main page-content hidden" id="hmps-reports-page">
+
+                <!-- Report Controls -->
+                <section class="report-controls">
+                    <div class="control-group">
+                        <label for="hmps-report-date">Production Date:</label>
+                        <input type="date" id="hmps-report-date" class="form-input" value="">
+                    </div>
+                    <div class="control-group">
+                        <button class="btn btn-primary" id="hmps-generate-report">📊 Load Report</button>
+                        <button class="btn btn-secondary" id="hmps-current-day-report">⚡ Current Day</button>
+                        <!-- Export button: planned for Phase 2 -->
+                        <button class="btn btn-secondary" id="hmps-export-report" disabled title="Export coming in a future update">📄 Export</button>
+                    </div>
+                </section>
+
+                <!-- Report Results -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2 id="hmps-report-title">HMPS Production Report</h2>
+                        <div class="report-meta">
+                            <span id="hmps-report-meta">Select a date and click Load Report, or use Current Day for live data.</span>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="report-container" id="hmps-report-container">
+                            <div class="report-placeholder">
+                                <p>Select a production date and click <strong>Load Report</strong> for historical data,<br>
+                                or click <strong>Current Day</strong> to view today's live totals.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- HMPS Analytics Page -->
+            <main class="dashboard-main page-content hidden" id="hmps-analytics-page">
+
+                <!-- Analytics Header / Date Picker -->
+                <section class="analytics-header">
+                    <div class="header-controls">
+                        <div class="date-selector">
+                            <label for="hmps-an-date-picker">Production Date:</label>
+                            <input type="date" id="hmps-an-date-picker" class="form-input">
+                        </div>
+                        <button class="btn btn-primary" id="hmps-an-refresh-btn">🔄 Refresh</button>
+                    </div>
+                    <div id="hmps-an-api-status" style="margin-top:8px;font-size:0.82rem;color:#94a3b8;"></div>
+                </section>
+
+                <!-- KPI Summary Cards -->
+                <section class="summary-grid">
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Total Cases</div>
+                        <div class="card-value" id="hmps-an-total-cases">---</div>
+                        <div class="card-sub">Packed for the day</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Total Pouch Infeed</div>
+                        <div class="card-value" id="hmps-an-pouch-infeed">---</div>
+                        <div class="card-sub">Pouches processed</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Overall Efficiency</div>
+                        <div class="card-value" id="hmps-an-efficiency">---%</div>
+                        <div class="card-sub">Running / Total time</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Total Runtime</div>
+                        <div class="card-value" id="hmps-an-runtime">--h</div>
+                        <div class="card-sub">Machine running time</div>
+                    </div>
+                </section>
+
+                <!-- Shift Production Comparison Chart -->
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>📊 Shift Production Comparison</h2>
+                        </div>
+                        <div class="equipment-content charts-row">
+                            <div class="chart-container">
+                                <canvas id="hmps-shift-bar-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="hmps-efficiency-bar-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Shift Performance Cards -->
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>🔄 Shift Performance Analysis</h2>
+                        </div>
+                        <div class="equipment-content">
+                            <div class="shift-cards-grid">
+                                <!-- Day Shift -->
+                                <div class="shift-card day-shift-card">
+                                    <div class="shift-card-header">
+                                        <span class="shift-icon">☀️</span>
+                                        <h3>Day Shift (07:00 – 19:00)</h3>
+                                    </div>
+                                    <div class="shift-metrics">
+                                        <div class="metric-item">
+                                            <span class="metric-name">Cases</span>
+                                            <span class="metric-value" id="hmps-an-day-cases">---</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Pouch Infeed</span>
+                                            <span class="metric-value" id="hmps-an-day-infeed">---</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Runtime</span>
+                                            <span class="metric-value" id="hmps-an-day-runtime">--h</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Downtime</span>
+                                            <span class="metric-value" id="hmps-an-day-downtime">--h</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Efficiency</span>
+                                            <span class="metric-value" id="hmps-an-day-efficiency">---%</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Rate (cases/hr)</span>
+                                            <span class="metric-value" id="hmps-an-day-rate">---</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Night Shift -->
+                                <div class="shift-card night-shift-card">
+                                    <div class="shift-card-header">
+                                        <span class="shift-icon">🌙</span>
+                                        <h3>Night Shift (19:00 – 07:00)</h3>
+                                    </div>
+                                    <div class="shift-metrics">
+                                        <div class="metric-item">
+                                            <span class="metric-name">Cases</span>
+                                            <span class="metric-value" id="hmps-an-night-cases">---</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Pouch Infeed</span>
+                                            <span class="metric-value" id="hmps-an-night-infeed">---</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Runtime</span>
+                                            <span class="metric-value" id="hmps-an-night-runtime">--h</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Downtime</span>
+                                            <span class="metric-value" id="hmps-an-night-downtime">--h</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Efficiency</span>
+                                            <span class="metric-value" id="hmps-an-night-efficiency">---%</span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="metric-name">Rate (cases/hr)</span>
+                                            <span class="metric-value" id="hmps-an-night-rate">---</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Downtime Analysis -->
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>⏸️ Downtime Analysis</h2>
+                            <span class="events-badge" id="hmps-an-events-badge">0 events</span>
+                        </div>
+                        <div class="equipment-content">
+                            <div class="downtime-analysis-grid">
+                                <div class="downtime-chart-container">
+                                    <canvas id="hmps-downtime-cat-chart"></canvas>
+                                </div>
+                                <div class="top-issues-container">
+                                    <h4>Top Issues</h4>
+                                    <div id="hmps-an-issues-list">
+                                        <p class="no-data">No downtime data available</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="hmps-insights-table-container">
+                                <div class="hmps-insights-header">
+                                    <h4>Shift Time & Reliability Insights</h4>
+                                    <span id="hmps-an-focus-note" class="hmps-focus-note">Load data to view maintenance focus metrics</span>
+                                </div>
+                                <div class="hmps-insights-scroll">
+                                    <table class="hmps-insights-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Metric</th>
+                                                <th>Day Shift</th>
+                                                <th>Night Shift</th>
+                                                <th>Total</th>
+                                                <th>Maintenance Focus</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="hmps-an-shift-insights-body">
+                                            <tr><td colspan="5" class="no-data">No production data loaded</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Downtime Events Table -->
+                            <div class="downtime-table-container" style="margin-top: 1rem;">
+                                <table class="downtime-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Equipment</th>
+                                            <th>Start Time</th>
+                                            <th>Duration</th>
+                                            <th>Shift</th>
+                                            <th>Category</th>
+                                            <th>Reason</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hmps-an-events-tbody">
+                                        <tr><td colspan="7" class="no-data">No events loaded</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7-Day Production Trend -->
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>📈 7-Day Production Trend</h2>
+                        </div>
+                        <div class="equipment-content">
+                            <div class="chart-container-full">
+                                <canvas id="hmps-weekly-trend-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+
+            <!-- HMPS Technical Page -->
+            <main class="dashboard-main page-content hidden" id="hmps-technical-page">
+                <section class="analytics-header">
+                    <div class="header-controls">
+                        <div class="date-selector">
+                            <label for="hmps-tech-date-picker">Production Date:</label>
+                            <input type="date" id="hmps-tech-date-picker" class="form-input">
+                        </div>
+                        <button class="btn btn-primary" id="hmps-tech-refresh-btn">🔄 Refresh</button>
+                    </div>
+                    <div id="hmps-tech-status" style="margin-top:8px;font-size:0.82rem;color:#94a3b8;"></div>
+                </section>
+
+                <section class="summary-grid hmps-tech-kpis">
+                    <div class="summary-card metric-card">
+                        <div class="card-label">MTBF</div>
+                        <div class="card-value" id="hmps-tech-mtbf">--</div>
+                        <div class="card-sub">Mean time between failures</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">MTTR</div>
+                        <div class="card-value" id="hmps-tech-mttr">--</div>
+                        <div class="card-sub">Mean time to repair / recover</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Events / Runtime Hour</div>
+                        <div class="card-value" id="hmps-tech-event-rate">--</div>
+                        <div class="card-sub">Failure frequency under load</div>
+                    </div>
+                    <div class="summary-card metric-card">
+                        <div class="card-label">Availability</div>
+                        <div class="card-value" id="hmps-tech-availability">--</div>
+                        <div class="card-sub">Run / (Run + Down)</div>
+                    </div>
+                </section>
+
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>🔧 Root Cause Pareto</h2>
+                            <span id="hmps-tech-focus" class="events-badge">No data</span>
+                        </div>
+                        <div class="equipment-content hmps-tech-grid">
+                            <div class="chart-container">
+                                <canvas id="hmps-tech-reason-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="hmps-tech-category-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>📋 Shift Technical Diagnostics</h2>
+                        </div>
+                        <div class="equipment-content hmps-tech-table-scroll">
+                            <table class="hmps-tech-table" id="hmps-tech-shift-table">
+                                <thead>
+                                    <tr>
+                                        <th>Shift</th>
+                                        <th>Runtime</th>
+                                        <th>Downtime</th>
+                                        <th>Idle</th>
+                                        <th>Availability</th>
+                                        <th>MTBF</th>
+                                        <th>MTTR</th>
+                                        <th>Event Count</th>
+                                        <th>Focus Guidance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hmps-tech-shift-body">
+                                    <tr><td colspan="9" class="no-data">No technical data loaded</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="analytics-section">
+                    <div class="equipment-card">
+                        <div class="equipment-header">
+                            <h2>🧩 Recurring Fault Signatures</h2>
+                        </div>
+                        <div class="equipment-content hmps-tech-table-scroll">
+                            <table class="hmps-tech-table" id="hmps-tech-reason-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reason</th>
+                                        <th>Category</th>
+                                        <th>Count</th>
+                                        <th>Total Down</th>
+                                        <th>Avg Duration</th>
+                                        <th>Day/Night</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hmps-tech-reason-body">
+                                    <tr><td colspan="6" class="no-data">No technical data loaded</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- HMPS Downtime Tracking Page -->
+            <main class="dashboard-main page-content hidden" id="hmps-downtime-page">
+                <!-- Active Stoppages Alert -->
+                <section class="downtime-alert" id="hmps-active-stoppages-alert" style="display: none;">
+                    <div class="alert-content">
+                        <span class="alert-icon">🚨</span>
+                        <span class="alert-text">
+                            <strong id="hmps-active-count">0</strong> Active HMPS Stoppages
+                        </span>
+                    </div>
+                </section>
+
+                <!-- Shift Summary Cards -->
+                <section class="downtime-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon">📊</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Current Shift</div>
+                            <div class="summary-value" id="hmps-current-shift-name">Loading...</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">⏸️</div>
+                        <div class="summary-content">
+                            <div class="summary-label">HMPS Downtime</div>
+                            <div class="summary-value" id="hmps-downtime-minutes">-- min</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🔢</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Total Events</div>
+                            <div class="summary-value" id="hmps-total-events-count">0</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🕒</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Shift Window</div>
+                            <div class="summary-value" id="hmps-current-shift-window" style="font-size: 0.85rem;">07:00-19:00</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon">🤖</div>
+                        <div class="summary-content">
+                            <div class="summary-label">Mode</div>
+                            <div class="summary-value" style="font-size: 0.85rem;">Auto-Reason</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Stoppages Table -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>⚠️ Active HMPS Stoppages</h2>
+                        <button class="btn btn-primary" id="hmps-refresh-active">🔄 Refresh</button>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="hmps-active-table">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Fault Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hmps-active-body">
+                                    <tr class="no-data">
+                                        <td colspan="6">Loading active stoppages...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Downtime History -->
+                <section class="equipment-card">
+                    <div class="equipment-header">
+                        <h2>📜 HMPS Downtime History</h2>
+                        <div class="history-controls">
+                            <select id="hmps-history-hours" class="form-select">
+                                <option value="24" selected>Last 24 Hours</option>
+                                <option value="48">Last 48 Hours</option>
+                                <option value="168">Last 7 Days</option>
+                            </select>
+                            <button class="btn btn-primary" id="hmps-refresh-history">🔄 Refresh</button>
+                        </div>
+                    </div>
+                    <div class="equipment-content">
+                        <div class="downtime-table-container">
+                            <table class="downtime-table" id="hmps-history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Duration</th>
+                                        <th>Shift</th>
+                                        <th>Category</th>
+                                        <th>Fault Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hmps-history-body">
+                                    <tr class="no-data">
+                                        <td colspan="6">Loading HMPS downtime history...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer -->
+            <footer class="dashboard-footer">
+                <div class="footer-info">
+                    <span>PCH01 Dashboard v1.1</span>
+                    <span>Multi-Equipment View</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Downtime Reason Modal -->
+    <div id="downtime-reason-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Enter Downtime Reason</h3>
+                <span class="close" id="close-reason-modal" onclick="closeReasonModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="stoppage-info">
+                    <div class="info-row">
+                        <span class="info-label">Equipment:</span>
+                        <span class="info-value" id="modal-equipment">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Start Time:</span>
+                        <span class="info-value" id="modal-start-time">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration:</span>
+                        <span class="info-value" id="modal-duration">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Shift:</span>
+                        <span class="info-value" id="modal-shift">-</span>
+                    </div>
+                </div>
+                <form id="downtime-reason-form" onsubmit="return submitDowntimeReason(event)">
+                    <input type="hidden" id="stoppage-event-id" value="">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reason-category">Reason Category: <span class="required">*</span></label>
+                        <select id="reason-category" class="form-select" required onchange="onCategoryChange(event)">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reason-specific">Specific Reason: <span class="required">*</span></label>
+                        <select id="reason-specific" class="form-select" required disabled>
+                            <option value="">-- Select Category First --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reason-comment">Additional Comment:</label>
+                        <textarea id="reason-comment" class="form-textarea" rows="3" placeholder="Enter any additional details..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="operator-name">Operator Name: <span class="required">*</span></label>
+                        <input type="text" id="operator-name" class="form-input" required placeholder="Enter your name">
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-reason" onclick="closeReasonModal()">Cancel</button>
+                        <button type="submit" class="btn btn-success">Submit Reason</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acknowledge Alarm Modal -->
+    <div id="ack-alarm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Acknowledge Alarm</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="ack-alarm-form">
+                <div class="form-group">
+                    <label class="form-label" for="ack-by">Acknowledged By:</label>
+                    <input type="text" id="ack-by" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="ack-comment">Comment (Optional):</label>
+                    <textarea id="ack-comment" class="form-textarea" placeholder="Enter comment..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-ack">Cancel</button>
+                    <button type="submit" class="btn btn-success">Acknowledge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <!-- Chart Libraries (required for dashboard) -->
+    <script src="/static/lib/chart.min.js"></script>
+    <script src="/static/lib/apexcharts.min.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <!-- Export Libraries (for Excel/PDF export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- Dashboard Scripts (core functionality) -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/websocket.js"></script>
+    <script src="/static/js/production.js?v=20"></script>
+    <script src="/static/js/dashboard.js?v=13"></script>
+    <script src="/static/js/alarms.js?v=12"></script>
+    <script src="/static/js/downtime.js?v=12"></script>
+    <script src="/static/js/analytics.js?v=12"></script>
+    <script src="/static/js/hmps_overview.js?v=7"></script>
+    <script src="/static/js/hmps_downtime.js?v=4"></script>
+    <script src="/static/js/hmps_reports.js?v=2"></script>
+    <script src="/static/js/hmps_production_charts.js?v=9"></script>
+    <script src="/static/js/hmps_technical.js?v=1"></script>
+</body>
+</html>

@@ -73,18 +73,18 @@ func (p *Publisher) Run(ctx context.Context) error {
 			return nil
 
 		case <-ticker.C:
-			// Poll OPC UA and build message
-			msg, err := p.opcClient.PollAndBuild(ctx, p.tags, p.config.NATS.Topic, p.config.Machine.ID)
+			// Poll PLC and build message
+			msg, err := p.opcClient.BuildNATSMessage(p.config.NATS.Topic, p.config.Machine.ID, p.tags)
 			if err != nil {
-				log.Printf("Poll error: %v — attempting OPC UA reconnect", err)
-				p.opcClient.Close(ctx)
+				log.Printf("Poll error: %v — attempting PLC reconnect", err)
+				p.opcClient.Disconnect()
 
 				// Try to reconnect
 				p.opcClient, err = opcua.NewClient(ctx, p.config.OPC.Endpoint)
 				if err != nil {
-					log.Printf("OPC UA reconnect failed: %v — will retry next cycle", err)
+					log.Printf("PLC reconnect failed: %v — will retry next cycle", err)
 				} else {
-					log.Printf("OPC UA reconnected successfully")
+					log.Printf("PLC reconnected successfully")
 				}
 				continue
 			}
@@ -110,11 +110,9 @@ func (p *Publisher) Close() error {
 	var errs []error
 
 	if p.opcClient != nil {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		if err := p.opcClient.Close(ctx); err != nil {
+		if err := p.opcClient.Disconnect(); err != nil {
 			errs = append(errs, err)
 		}
-		cancel()
 	}
 
 	if p.natsClient != nil {

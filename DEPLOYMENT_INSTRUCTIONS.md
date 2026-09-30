@@ -1,99 +1,121 @@
-# PCH01 Production Monitoring - Deployment Instructions
+# PCH01 Production Monitoring - Deployment Instructions (Phase 2)
 
-**Target Server:** Windows Server 2016 at 10.109.10.8  
-**Package:** PCH01_Production_Deployment_2026-02-04.zip (16.66 MB)  
-**Installation Time:** 15-30 minutes  
-**Required:** Administrator privileges
+**Target Server:** Windows Server 2016 at 10.109.10.11  
+**Package:** deployment_package_10.109.10.11/ (Complete with databases)  
+**Installation Time:** 20-40 minutes  
+**Required:** Administrator privileges  
+**Last Updated:** 2026-09-28 (Aligned to .11 architecture)
 
 ---
 
 ## 📋 Pre-Deployment Checklist
 
-Before starting, verify:
+Before starting, verify on 10.109.10.11:
 
-- [ ] NATS Server is running at 10.109.10.8:4222
-- [ ] PCH01 PLC is accessible at 10.109.99.120
+- [ ] NSSM (Non-Sucking Service Manager) is installed
+- [ ] PostgreSQL 15 is running on localhost:5432
+- [ ] postgres superuser password known (wwAdmin)
+- [ ] pch01_dt user created with password pch01_2026
 - [ ] You have Administrator credentials for Windows Server 2016
-- [ ] Ports 8082, 8083, 8084 are not in use
-- [ ] Remote Desktop access to 10.109.10.8 is available
+- [ ] Ports 8086, 8087 are not in use (Filler820, FillerRebuilt monitors)
+- [ ] Remote Desktop access to 10.109.10.11 is available
+- [ ] Network access to 10.109.10.8:4222 (NATS broker) verified
+- [ ] Network access to PLCs verified:
+  - [ ] 10.109.99.127 (Filler820)
+  - [ ] 10.109.99.126 (FillerRebuilt)
+  - [ ] 192.168.1.113 (HMPS)
 
 ---
 
-## Step 1: Transfer Package to Server
+## Step 1: Copy Package to Server
 
-### Option A: Network Share (Recommended)
-```powershell
-# From your development machine (10.109.10.197)
-# Copy to server's C:\Temp directory
-Copy-Item "D:\Software Projects\opc_server\PCH01_Production_Deployment_2026-02-04.zip" `
-    -Destination "\\10.109.10.8\C$\Temp\" -Force
+The deployment package is located in your workspace:
+```
+d:\PCH01_Production\deployment_package_10.109.10.11\
 ```
 
-**If access denied:**
-- Ensure you have network share permissions
-- Use Administrator credentials when prompted
-- Alternative: Map network drive first
+### Transfer to .11 (Administrator)
 
-### Option B: Remote Desktop Transfer
-1. Connect to server via Remote Desktop (mstsc.exe)
-2. Copy ZIP file to clipboard on your local machine
-3. Paste into server's C:\Temp\ directory
-4. Or use Remote Desktop's local drive mapping
-
-### Option C: USB Drive
-1. Copy ZIP to USB drive
-2. Physically connect to server
-3. Copy from USB to C:\Temp\
-
-**Verify Transfer:**
+**Option A: Network Copy (Recommended)**
 ```powershell
-# On Windows Server 2016, check file exists:
-Test-Path C:\Temp\PCH01_Production_Deployment_2026-02-04.zip
-# Should return: True
+# From your development machine, copy entire package
+Copy-Item "d:\PCH01_Production\deployment_package_10.109.10.11" `
+    -Destination "\\10.109.10.11\C$\PCH01_Production_Deployment" -Recurse -Force
+```
 
-# Check file size (should be ~17 MB):
-(Get-Item C:\Temp\PCH01_Production_Deployment_2026-02-04.zip).Length / 1MB
+**Option B: XCOPY (Alternative)**
+```powershell
+xcopy d:\PCH01_Production\deployment_package_10.109.10.11 \\10.109.10.11\C$\PCH01_Production_Deployment /E /Y
+```
+
+**Option C: Manual via Remote Desktop**
+1. Connect to 10.109.10.11 via Remote Desktop
+2. Use file explorer to copy entire deployment_package_10.109.10.11 folder to C:\PCH01_Production_Deployment
+
+**Option D: Direct if already present on .11**
+If package is already on .11, verify:
+```powershell
+Get-ChildItem C:\PCH01_Production_Deployment
+# Should show: Services/, Scripts/, README.md, DEPLOYMENT_INSTRUCTIONS.md, etc.
 ```
 
 ---
 
-## Step 2: Extract Package on Server
+## Step 2: Create PostgreSQL Databases
 
-### Connect to Server
+**On 10.109.10.11 (Administrator PowerShell):**
+
+Navigate to scripts directory:
 ```powershell
-# Option 1: Remote Desktop
-mstsc /v:10.109.10.8
-
-# Option 2: PowerShell Remoting (if enabled)
-Enter-PSSession -ComputerName 10.109.10.8 -Credential Administrator
+cd C:\PCH01_Production_Deployment\Scripts
 ```
 
-### Extract to Installation Directory
+**Verify PostgreSQL is accessible:**
 ```powershell
-# Create installation directory
-New-Item -ItemType Directory -Path "C:\PCH01_Production" -Force
+# Test connection
+psql.exe -U postgres -h localhost -d postgres -c "SELECT version();"
+# When prompted, enter postgres superuser password: wwAdmin
+```
 
-# Extract package
-Expand-Archive -Path "C:\Temp\PCH01_Production_Deployment_2026-02-04.zip" `
-    -DestinationPath "C:\PCH01_Production" -Force
-
-# Verify extraction
-Get-ChildItem C:\PCH01_Production
+**Run database creation:**
+```cmd
+CREATE_FILLER_DATABASES.bat
 ```
 
 **Expected Output:**
 ```
-Directory: C:\PCH01_Production
+=====================================================
+PCH01 Filler Databases Creation
+=====================================================
 
-Mode                LastWriteTime         Length Name
-----                -------------         ------ ----
-d-----        2/4/2026   9:00 AM                plc_monitor
-d-----        2/4/2026   9:00 AM                production_monitor
-d-----        2/4/2026   9:00 AM                reporting_api
-d-----        2/4/2026   9:00 AM                downtime_tracker
-d-----        2/4/2026   9:00 AM                scripts
-d-----        2/4/2026   9:00 AM                docs
--a----        2/4/2026   9:00 AM          12345 README.md
+Checking PostgreSQL installation... ✓
+Checking pch01_dt user... ✓
+Creating databases...
+
+Creating: filler820_production
+  ✓ Database created
+  ✓ Permissions granted to pch01_dt
+
+Creating: filler_rebuilt_production
+  ✓ Database created
+  ✓ Permissions granted to pch01_dt
+
+Creating: hmps_production
+  ✓ Database created
+  ✓ Permissions granted to pch01_dt
+
+=====================================================
+✓ All databases created successfully
+=====================================================
+```
+
+**Verify databases were created:**
+```powershell
+psql.exe -U postgres -h localhost -d postgres -c "SELECT datname FROM pg_database WHERE datname LIKE 'filler%' OR datname LIKE 'hmps%';"
+# Should return:
+#  filler820_production
+#  filler_rebuilt_production
+#  hmps_production
 ```
 
 ---
@@ -104,300 +126,192 @@ d-----        2/4/2026   9:00 AM                docs
 1. Press `Win + X`
 2. Select "Windows PowerShell (Admin)"
 
-### Add Firewall Rules
+### Add Firewall Rules for Monitor APIs
 ```powershell
-# Add inbound rules for all API ports
-netsh advfirewall firewall add rule name="PCH01 Production Monitor" `
-    dir=in action=allow protocol=TCP localport=8082
+# Add inbound rule for Filler820 Monitor API
+netsh advfirewall firewall add rule name="PCH01 Filler820 Monitor" `
+    dir=in action=allow protocol=TCP localport=8086
 
-netsh advfirewall firewall add rule name="PCH01 Reporting API" `
-    dir=in action=allow protocol=TCP localport=8084
-
-netsh advfirewall firewall add rule name="PCH01 Downtime Tracker" `
-    dir=in action=allow protocol=TCP localport=8083
+# Add inbound rule for FillerRebuilt Monitor API
+netsh advfirewall firewall add rule name="PCH01 FillerRebuilt Monitor" `
+    dir=in action=allow protocol=TCP localport=8087
 ```
 
 ### Verify Firewall Rules
 ```powershell
-netsh advfirewall firewall show rule name=all | findstr "PCH01"
+netsh advfirewall firewall show rule name="PCH01*"
 ```
 
 **Expected Output:**
 ```
-Rule Name:                            PCH01 Production Monitor
-Rule Name:                            PCH01 Reporting API
-Rule Name:                            PCH01 Downtime Tracker
+Rule Name:                            PCH01 Filler820 Monitor
+Rule Name:                            PCH01 FillerRebuilt Monitor
 ```
 
 ---
 
-## Step 4: Test Services (Console Mode First)
+## Step 4: Install Services via NSSM
 
-Before installing as Windows Services, test that services start correctly.
+**On 10.109.10.11 (Administrator Command Prompt):**
 
-### Navigate to Scripts Directory
+Navigate to scripts directory:
 ```cmd
-cd C:\PCH01_Production\scripts
+cd C:\PCH01_Production_Deployment\Scripts
 ```
 
-### Start All Services
+**Run service installation:**
 ```cmd
-start_all_services.bat
+INSTALL_ALL_SERVICES.bat
 ```
 
-**This will open 4 console windows:**
-1. PLC Monitor
-2. Production Monitor
-3. Reporting API
-4. Downtime Tracker
-
-**Wait 30 seconds**, then verify each service:
-
-### Verify PLC Monitor
-Check the PLC Monitor console window for:
+**Expected Output:**
 ```
-Connected to PCH01 PLC (10.109.99.120)
-Publishing 68 tags to NATS
-```
+=====================================================
+PCH01 Windows Services Installation (NSSM)
+=====================================================
 
-**If you see connection errors:**
-- Verify PLC IP: `ping 10.109.99.120`
-- Check PLC is online
-- Verify PCH01.csv has correct IP
+Installing all 5 services...
 
-### Verify Production Monitor
-Check the Production Monitor console for:
-```
-Loaded configuration with 59 production tags
-Database initialized at production_v2.db
-Connected to NATS at nats://10.109.10.8:4222
-Subscribed to plc.PCH01
-API server starting on port 8082
-```
+[1/5] Installing Filler820_EtherNetIP_Publisher
+  ✓ Service installed
+  ✓ Auto-start enabled
 
-### Verify Reporting API
-Check the Reporting API console for:
-```
-Production Reporting API Server
-Port: 8084
-API Server running on http://localhost:8084
+[2/5] Installing Filler820_Monitor
+  ✓ Service installed
+  ✓ Auto-start enabled
+
+[3/5] Installing FillerRebuilt_EtherNetIP_Publisher
+  ✓ Service installed
+  ✓ Auto-start enabled
+
+[4/5] Installing FillerRebuilt_Monitor
+  ✓ Service installed
+  ✓ Auto-start enabled
+
+[5/5] Installing HMPS_EtherNetIP_Publisher
+  ✓ Service installed
+  ✓ Auto-start enabled
+
+=====================================================
+✓ All services installed successfully
+=====================================================
 ```
 
-### Verify Downtime Tracker
-Check the Downtime Tracker console for:
-```
-Starting Downtime Tracker Service
-Connected to NATS server at nats://10.109.10.8:4222
-API server starting on port 8083
-```
-
-### Test API Endpoints
-Open PowerShell and run:
+**Verify services are installed:**
 ```powershell
-# Test Production Monitor API
-Invoke-WebRequest http://localhost:8082/api/health
-
-# Test Reporting API
-Invoke-WebRequest http://localhost:8084/api/health
-
-# Test Downtime Tracker API
-Invoke-WebRequest http://localhost:8083/api/health
+# List all PCH01 services
+Get-Service | Where-Object {$_.Name -like "Filler*" -or $_.Name -like "HMPS*"}
 ```
 
-**All should return HTTP 200 OK**
+**Expected Output:**
+```
+Status   Name                                 DisplayName
+------   ----                                 -----------
+Stopped  Filler820_EtherNetIP_Publisher       Filler820 EtherNet/IP Publisher
+Stopped  Filler820_Monitor                    Filler820 Production Monitor
+Stopped  FillerRebuilt_EtherNetIP_Publisher   FillerRebuilt EtherNet/IP Publisher
+Stopped  FillerRebuilt_Monitor                FillerRebuilt Production Monitor
+Stopped  HMPS_EtherNetIP_Publisher            HMPS EtherNet/IP Publisher
+```
 
-### Stop Test Services
+---
+
+## Step 5: Start All Services
+
+**On 10.109.10.11 (Administrator Command Prompt):**
+
 ```cmd
-cd C:\PCH01_Production\scripts
-stop_all_services.bat
+cd C:\PCH01_Production_Deployment\Scripts
+START_ALL_SERVICES.bat
 ```
 
-**If any service failed to start, see Troubleshooting section below.**
+**Wait 15-20 seconds for services to start**, then verify:
 
----
-
-## Step 5: Install as Windows Services
-
-### Open PowerShell as Administrator
-```powershell
-cd C:\PCH01_Production\scripts
-```
-
-### Run Installation Script
-```powershell
-.\install_services.ps1
+```cmd
+CHECK_SERVICE_STATUS.bat
 ```
 
 **Expected Output:**
 ```
-========================================
-PCH01 Windows Services Installation
-========================================
+=====================================================
+PCH01 Services Status
+=====================================================
 
-Installing Windows Services...
+Filler820_EtherNetIP_Publisher    RUNNING
+Filler820_Monitor                 RUNNING
+FillerRebuilt_EtherNetIP_Publisher RUNNING
+FillerRebuilt_Monitor              RUNNING
+HMPS_EtherNetIP_Publisher          RUNNING
 
-Installing: PCH01 PLC Monitor
-  ✓ Service created
-  ✓ Auto-restart configured
-
-Installing: PCH01 Production Monitor
-  ✓ Service created
-  ✓ Auto-restart configured
-
-Installing: PCH01 Reporting API
-  ✓ Service created
-  ✓ Auto-restart configured
-
-Installing: PCH01 Downtime Tracker
-  ✓ Service created
-  ✓ Auto-restart configured
-
-========================================
-Installation Complete!
-========================================
+=====================================================
+✓ All 5 services are RUNNING
+=====================================================
 ```
 
-### Verify Services are Installed
-```powershell
-Get-Service -Name "PCH01_*"
-```
+**If any services are STOPPED or ERROR:**
+- Check logs in C:\PCH01_Production_Deployment\Logs\
+- See Troubleshooting section below
+- Verify database creation completed successfully
+- Verify PostgreSQL is running on localhost:5432
 
-**Expected Output:**
-```
-Status   Name                    DisplayName
-------   ----                    -----------
-Stopped  PCH01_DowntimeTracker   PCH01 Downtime Tracker
-Stopped  PCH01_PLCMonitor        PCH01 PLC Monitor
-Stopped  PCH01_ProductionMonitor PCH01 Production Monitor
-Stopped  PCH01_ReportingAPI      PCH01 Reporting API
-```
-
----
-
-## Step 6: Configure Service Dependencies (Optional but Recommended)
-
-```powershell
-# Production Monitor depends on PLC Monitor
-sc.exe config PCH01_ProductionMonitor depend= PCH01_PLCMonitor
-
-# Downtime Tracker depends on PLC Monitor
-sc.exe config PCH01_DowntimeTracker depend= PCH01_PLCMonitor
-```
-
-This ensures PLC Monitor starts first, then the other services.
-
----
-
-## Step 7: Start Services
-
-### Start All Services
-```powershell
-.\start_services.ps1
-```
-
-**Expected Output:**
-```
-========================================
-Starting PCH01 Windows Services
-========================================
-
-Starting: PCH01_PLCMonitor
-  ✓ Started
-
-Starting: PCH01_ProductionMonitor
-  ✓ Started
-
-Starting: PCH01_ReportingAPI
-  ✓ Started
-
-Starting: PCH01_DowntimeTracker
-  ✓ Started
-
-========================================
-Service Status:
-========================================
-
-Name                     Status  StartType
-----                     ------  ---------
-PCH01_PLCMonitor         Running Automatic
-PCH01_ProductionMonitor  Running Automatic
-PCH01_ReportingAPI       Running Automatic
-PCH01_DowntimeTracker    Running Automatic
-```
-
----
-
-## Step 8: Verify Deployment
+## Step 6: Verify Deployment
 
 ### Check Service Status
 ```powershell
-Get-Service -Name "PCH01_*" | Select-Object Name, Status, StartType
+Get-Service | Where-Object {$_.Name -like "Filler*" -or $_.Name -like "HMPS*"} | Select-Object Name, Status, StartType
 ```
 
 All services should show:
 - **Status:** Running
 - **StartType:** Automatic
 
-### Test API Endpoints from Server
+### Test Monitor APIs from Server
 ```powershell
-# Production Monitor Health Check
-(Invoke-WebRequest http://localhost:8082/api/health).Content | ConvertFrom-Json
+# Filler820 Monitor Health Check
+(Invoke-WebRequest http://localhost:8086/api/health).Content | ConvertFrom-Json
+# Expected: {"status":"ok","service":"filler820_monitor",...}
 
-# Expected: {"status":"ok","service":"shift_summary_service",...}
-
-# Reporting API Health Check
-(Invoke-WebRequest http://localhost:8084/api/health).Content | ConvertFrom-Json
-
-# Expected: {"status":"ok","version":"1.0.0",...}
-
-# Downtime Tracker Health Check
-(Invoke-WebRequest http://localhost:8083/api/health).Content | ConvertFrom-Json
-
-# Expected: {"status":"ok","service":"downtime_tracker",...}
+# FillerRebuilt Monitor Health Check
+(Invoke-WebRequest http://localhost:8087/api/health).Content | ConvertFrom-Json
+# Expected: {"status":"ok","service":"filler_rebuilt_monitor",...}
 ```
 
-### Test API Endpoints from Network
-From your development machine (10.109.10.197):
+### Test Monitor APIs from Network
+From your development machine or another workstation:
 ```powershell
-# Test Production Monitor API (network access)
-Invoke-WebRequest http://10.109.10.8:8082/api/health
+# Test Filler820 Monitor API
+Invoke-WebRequest http://10.109.10.11:8086/api/health
 
-# Test Reporting API
-Invoke-WebRequest http://10.109.10.8:8084/api/health
-
-# Test Downtime Tracker
-Invoke-WebRequest http://10.109.10.8:8083/api/health
+# Test FillerRebuilt Monitor API
+Invoke-WebRequest http://10.109.10.11:8087/api/health
 ```
 
 **All should return HTTP 200 OK**
 
-### Check Logs
-Services create logs in their respective directories:
+### Check Service Logs
+Services create logs in C:\PCH01_Production_Deployment\Logs\
 ```powershell
-# PLC Monitor logs
-Get-ChildItem C:\PCH01_Production\plc_monitor\logs
-
-# Production Monitor logs
-Get-ChildItem C:\PCH01_Production\production_monitor\logs
-
-# Reporting API logs
-Get-ChildItem C:\PCH01_Production\reporting_api\logs
-
-# Downtime Tracker logs
-Get-ChildItem C:\PCH01_Production\downtime_tracker\logs
+Get-ChildItem C:\PCH01_Production_Deployment\Logs\ | Sort-Object LastWriteTime -Descending | Select-Object Name, LastWriteTime | Head -20
 ```
 
-### Verify PLC Data Flow
-```powershell
-# Check latest production report (after services run for 5 minutes)
-(Invoke-WebRequest http://localhost:8082/api/production/latest).Content | ConvertFrom-Json
+Look for recent log entries confirming:
+- Publishers connecting to PLCs successfully
+- Publishers publishing to NATS
+- Monitors connecting to PostgreSQL
+- Monitors consuming NATS messages
 
-# If no report exists yet, wait until 07:00 next day for first shift report
+### Verify Data in PostgreSQL
+```powershell
+# Connect and check Filler820 data
+psql.exe -U pch01_dt -h localhost -d filler820_production -c "SELECT COUNT(*) FROM filler820_tag_values;" 
+# Should return > 0 rows
+
+# Check FillerRebuilt data
+psql.exe -U pch01_dt -h localhost -d filler_rebuilt_production -c "SELECT COUNT(*) FROM filler_rebuilt_tag_values;"
+# Should return > 0 rows
 ```
 
----
-
-## Step 9: Configure Automatic Startup
+When prompted for password, enter: **pch01_2026**
 
 Services are already configured to start automatically on boot (StartType: Automatic).
 
@@ -484,79 +398,185 @@ Test-NetConnection -ComputerName 10.109.99.120
 # 3. Verify PLC IP hasn't changed
 ```
 
-### Service crashes on startup
+---
 
-1. **Check executable permissions:**
-   ```powershell
-   icacls C:\PCH01_Production\plc_monitor\plc_monitor_production.exe
-   ```
+## Step 7: Access Dashboards
 
-2. **Run service manually to see error:**
-   ```cmd
-   cd C:\PCH01_Production\plc_monitor
-   plc_monitor_production.exe
-   ```
+Once all services are running and data is flowing, open these URLs:
 
-3. **Check dependencies:**
-   ```powershell
-   sc.exe qc PCH01_PLCMonitor
-   ```
-
-### Database locked error
-
-```powershell
-# Stop all services
-.\stop_services.ps1
-
-# Delete databases (will be recreated)
-Remove-Item C:\PCH01_Production\production_monitor\production_v2.db
-Remove-Item C:\PCH01_Production\downtime_tracker\data\downtime_tracker.db
-
-# Restart services
-.\start_services.ps1
+**Filler820 Monitor Dashboard:**
 ```
+http://10.109.10.11:8086
+```
+
+**FillerRebuilt Monitor Dashboard:**
+```
+http://10.109.10.11:8087
+```
+
+**Expected Display:**
+- Real-time production metrics
+- Tag values from connected PLCs
+- Historical stoppage data
+- Production rate calculations
+
+---
+
+## 🚨 Troubleshooting
+
+### Service won't start
+
+**Check service status:**
+```powershell
+Get-Service | Where-Object {$_.Name -like "Filler*" -or $_.Name -like "HMPS*"}
+```
+
+**Check Windows Event Log:**
+```powershell
+Get-EventLog -LogName Application -Newest 20 | Where-Object {$_.Message -like "*Filler*" -or $_.Message -like "*HMPS*"}
+```
+
+**Check service logs:**
+```powershell
+Get-ChildItem C:\PCH01_Production_Deployment\Logs\
+```
+
+### PostgreSQL Connection Failed
+
+**Verify PostgreSQL is running:**
+```powershell
+# Test connection
+psql.exe -U pch01_dt -h localhost -d filler820_production -c "SELECT 1;"
+# Should return: 1
+```
+
+**If connection fails:**
+1. Verify PostgreSQL 15 is running: `Get-Service postgresql-x64-15`
+2. Check credentials: postgres user = `postgres`, password = `wwAdmin`; pch01_dt user = `pch01_dt`, password = `pch01_2026`
+3. Verify databases exist: `psql -U postgres -c "SELECT datname FROM pg_database WHERE datname LIKE 'filler%';"`
+
+### NATS Connection Failed
+
+**Verify NATS broker:**
+```powershell
+# Test connection to .8
+Test-NetConnection -ComputerName 10.109.10.8 -Port 4222
+
+# Should show: TcpTestSucceeded = True
+```
+
+**If connection fails:**
+1. Verify NATS is running on 10.109.10.8:4222
+2. Check network connectivity to .8
+3. Verify firewall rules on .8 allow port 4222
+
+### PLC Connection Failed
+
+**Verify PLCs are accessible:**
+```powershell
+# Test Filler820 (10.109.99.127)
+Test-NetConnection -ComputerName 10.109.99.127
+
+# Test FillerRebuilt (10.109.99.126)
+Test-NetConnection -ComputerName 10.109.99.126
+
+# Test HMPS (192.168.1.113)
+Test-NetConnection -ComputerName 192.168.1.113
+```
+
+**If PLCs unreachable:**
+1. Check PLC power and online status
+2. Verify network connectivity to PLC
+3. Check tag configuration in `config/tags.csv` files
+4. Check PLC EtherNet/IP port (should be 44818)
+
+### Services Starting Then Stopping
+
+**Check service logs for errors:**
+```powershell
+Get-Content C:\PCH01_Production_Deployment\Logs\Filler820_Publisher_*.log -Tail 50
+```
+
+**Common causes:**
+- Database connection failure → Verify PostgreSQL and credentials
+- NATS connection failure → Verify NATS broker on .8:4222
+- PLC connection failure → Verify PLC connectivity and configuration
+- Tag path errors → Check `config/tags.csv` for valid ControlLogix paths
+
+### No Data Appearing in Dashboards
+
+1. **Verify services are running:**
+   ```cmd
+   CHECK_SERVICE_STATUS.bat
+   ```
+
+2. **Check publishers are reading PLCs:**
+   ```powershell
+   Get-Content C:\PCH01_Production_Deployment\Logs\Filler820_Publisher_*.log -Tail 20
+   # Should show: "Published N tags to NATS"
+   ```
+
+3. **Check monitors are consuming data:**
+   ```powershell
+   Get-Content C:\PCH01_Production_Deployment\Logs\Filler820_Monitor_*.log -Tail 20
+   # Should show: "Received message from NATS" and "Inserted tags into database"
+   ```
+
+4. **Verify data in PostgreSQL:**
+   ```powershell
+   psql.exe -U pch01_dt -h localhost -d filler820_production `
+      -c "SELECT COUNT(*) FROM filler820_tag_values;" -t
+   # Should return > 0
+   ```
 
 ### Reset Everything
 
 ```powershell
-# Stop and remove all services
-.\stop_services.ps1
+# Stop all services
+cd C:\PCH01_Production_Deployment\Scripts
+STOP_ALL_SERVICES.bat
 
-Get-Service -Name "PCH01_*" | ForEach-Object {
-    sc.exe delete $_.Name
+# Remove all services from Windows
+Get-Service | Where-Object {$_.Name -like "Filler*" -or $_.Name -like "HMPS*"} | ForEach-Object {
+    Remove-Service -Name $_.Name -Force
 }
 
-# Delete installation directory
-Remove-Item C:\PCH01_Production -Recurse -Force
+# Optional: Delete databases (they'll be recreated on next run)
+# psql.exe -U postgres -c "DROP DATABASE filler820_production, filler_rebuilt_production, hmps_production;"
 
-# Start from Step 2 (Extract Package)
+# Start from Step 4 (Install Services)
 ```
 
 ---
 
 ## 📚 Documentation Reference
 
-All documentation is in `C:\PCH01_Production\docs\`:
+All documentation is in `C:\PCH01_Production_Deployment\`:
 
 - **README.md** - Quick start guide
-- **DEPLOYMENT_STRATEGY.md** - Comprehensive deployment guide
-- **PRE_DEPLOYMENT_CHECKLIST.md** - Verification steps
-- **OPERATIONS_GUIDE.md** - Daily operations and API reference
-- **PRODUCTION_BUILD_SUMMARY.md** - Build details
+- **DEPLOYMENT_INSTRUCTIONS.md** - This file
+- **FINAL_DEPLOYMENT_STATUS.md** - Architecture and status summary
+- **QUICK_REFERENCE.md** - 4-step quick reference
+- Related docs in `d:\PCH01_Production\docs\`:
+  - CONSOLIDATE_TO_10.109.10.11_PLAN.md
+  - GO_ONLY_MIGRATION_PLAN.md
+  - HISTORICAL_REPORTING_SERVER_PHASE1.md
 
 ---
 
 ## 📞 Support
 
 For issues or questions:
-1. Check logs in service directories
+1. Check service logs in C:\PCH01_Production_Deployment\Logs\
 2. Review troubleshooting section above
-3. Consult OPERATIONS_GUIDE.md
+3. Verify checklist in Step 1 (all prerequisites met)
 4. Check Windows Event Viewer (Application log)
+5. Verify PostgreSQL, NATS, and PLC connectivity
 
 ---
 
-**Deployment Date:** February 4, 2026  
-**Package Version:** 1.0  
-**Target Server:** Windows Server 2016 (10.109.10.8)  
+**Deployment Date:** September 28, 2026  
+**Package Version:** 2.0 (Phase 2)  
+**Target Server:** Windows Server 2016 (10.109.10.11)  
+**Architecture:** Direct EtherNet/IP + PostgreSQL + Go services  
 **Status:** Production-Ready ✅

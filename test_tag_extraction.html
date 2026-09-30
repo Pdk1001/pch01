@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test PLC Tag Extraction</title>
+    <style>
+        body { font-family: monospace; margin: 20px; background: #1e1e1e; color: #d4d4d4; }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        .info { color: #ce9178; }
+        pre { background: #252526; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 PLC Tag Extraction Test</h1>
+    <div id="output"></div>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = message;
+            output.appendChild(div);
+        }
+        
+        // Fetch PLC data
+        fetch('http://localhost:8090/api/plc/tags')
+            .then(response => response.json())
+            .then(plcData => {
+                log('✅ PLC Data fetched successfully!', 'success');
+                log(`📊 PLC: ${plcData.plc}`);
+                log(`📦 Total tags: ${Object.keys(plcData.tags).length}`);
+                log('');
+                
+                // Test tag extraction
+                const currentDay = new Date().getDate();
+                const equipment = 'VP1';
+                const shiftPrefix = 'DS'; // Day shift
+                
+                log(`🎯 Testing ${equipment} Day Shift for day ${currentDay}:`, 'info');
+                log('');
+                
+                const runtimeTag = `${equipment}_${shiftPrefix}_Runtime[${currentDay}]`;
+                const pouchTag = `${equipment}_${shiftPrefix}_Pouches[${currentDay}]`;
+                const downtimeTag = `${equipment}_${shiftPrefix}_Downtime[${currentDay}]`;
+                
+                log(`Looking for tags:`);
+                log(`  ${runtimeTag}`);
+                log(`  ${pouchTag}`);
+                log(`  ${downtimeTag}`);
+                log('');
+                
+                const runtimeMs = plcData.tags[runtimeTag];
+                const downtimeMs = plcData.tags[downtimeTag];
+                const pouches = plcData.tags[pouchTag];
+                
+                log(`Raw values:`);
+                log(`  Runtime: ${runtimeMs} ms`, typeof runtimeMs === 'number' ? 'success' : 'error');
+                log(`  Downtime: ${downtimeMs} ms`, typeof downtimeMs === 'number' ? 'success' : 'error');
+                log(`  Pouches: ${pouches}`, typeof pouches === 'number' ? 'success' : 'error');
+                log('');
+                
+                if (typeof runtimeMs === 'number') {
+                    const runtimeMinutes = Math.round(runtimeMs / 60000);
+                    const runtimeHours = Math.floor(runtimeMinutes / 60);
+                    const runtimeMins = runtimeMinutes % 60;
+                    log(`✅ Runtime: ${runtimeHours}h ${runtimeMins}m`, 'success');
+                }
+                
+                if (typeof downtimeMs === 'number') {
+                    const downtimeMinutes = Math.round(downtimeMs / 60000);
+                    const downtimeHours = Math.floor(downtimeMinutes / 60);
+                    const downtimeMins = downtimeMinutes % 60;
+                    log(`✅ Downtime: ${downtimeHours}h ${downtimeMins}m`, 'success');
+                }
+                
+                if (typeof runtimeMs === 'number' && typeof downtimeMs === 'number') {
+                    const totalTime = runtimeMs + downtimeMs;
+                    const efficiency = Math.round((runtimeMs / totalTime) * 100);
+                    log(`✅ Efficiency: ${efficiency}%`, 'success');
+                }
+                
+                if (typeof pouches === 'number' && typeof runtimeMs === 'number' && runtimeMs > 0) {
+                    const runtimeHours = runtimeMs / 3600000;
+                    const rate = Math.round(pouches / runtimeHours);
+                    log(`✅ Rate: ${rate}/hr`, 'success');
+                }
+                
+                log('');
+                log('🎉 All calculations completed successfully!', 'success');
+            })
+            .catch(error => {
+                log(`❌ Error: ${error.message}`, 'error');
+            });
+    </script>
+</body>
+</html>

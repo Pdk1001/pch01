@@ -1,0 +1,1138 @@
+2026/09/29 10:43:28 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:43:28 PLC IP      : 10.109.99.127
+2026/09/29 10:43:28 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:28 Tags file   : config/tags.csv
+2026/09/29 10:43:28 Poll interval: 1s
+2026/09/29 10:43:28 NATS topic  : plc.Filler820
+2026/09/29 10:43:28 Loaded 34 enabled tags
+2026/09/29 10:43:28 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:43:38 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:43:38 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:43:38 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:43:38 PLC IP      : 10.109.99.127
+2026/09/29 10:43:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:38 Tags file   : config/tags.csv
+2026/09/29 10:43:38 Poll interval: 1s
+2026/09/29 10:43:38 NATS topic  : plc.Filler820
+2026/09/29 10:43:38 Loaded 34 enabled tags
+2026/09/29 10:43:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:43:48 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:43:48 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:43:48 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:43:48 PLC IP      : 10.109.99.127
+2026/09/29 10:43:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:48 Tags file   : config/tags.csv
+2026/09/29 10:43:48 Poll interval: 1s
+2026/09/29 10:43:48 NATS topic  : plc.Filler820
+2026/09/29 10:43:48 Loaded 34 enabled tags
+2026/09/29 10:43:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:43:58 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:43:58 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:43:58 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:43:58 PLC IP      : 10.109.99.127
+2026/09/29 10:43:58 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:58 Tags file   : config/tags.csv
+2026/09/29 10:43:58 Poll interval: 1s
+2026/09/29 10:43:58 NATS topic  : plc.Filler820
+2026/09/29 10:43:58 Loaded 34 enabled tags
+2026/09/29 10:43:58 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:08 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:08 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:08 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:08 PLC IP      : 10.109.99.127
+2026/09/29 10:44:08 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:08 Tags file   : config/tags.csv
+2026/09/29 10:44:08 Poll interval: 1s
+2026/09/29 10:44:08 NATS topic  : plc.Filler820
+2026/09/29 10:44:08 Loaded 34 enabled tags
+2026/09/29 10:44:08 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:18 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:18 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:18 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:18 PLC IP      : 10.109.99.127
+2026/09/29 10:44:18 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:18 Tags file   : config/tags.csv
+2026/09/29 10:44:18 Poll interval: 1s
+2026/09/29 10:44:18 NATS topic  : plc.Filler820
+2026/09/29 10:44:18 Loaded 34 enabled tags
+2026/09/29 10:44:18 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:28 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:28 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:28 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:28 PLC IP      : 10.109.99.127
+2026/09/29 10:44:28 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:28 Tags file   : config/tags.csv
+2026/09/29 10:44:28 Poll interval: 1s
+2026/09/29 10:44:28 NATS topic  : plc.Filler820
+2026/09/29 10:44:28 Loaded 34 enabled tags
+2026/09/29 10:44:28 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:38 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:38 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:38 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:38 PLC IP      : 10.109.99.127
+2026/09/29 10:44:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:38 Tags file   : config/tags.csv
+2026/09/29 10:44:38 Poll interval: 1s
+2026/09/29 10:44:38 NATS topic  : plc.Filler820
+2026/09/29 10:44:38 Loaded 34 enabled tags
+2026/09/29 10:44:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:48 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:48 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:48 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:48 PLC IP      : 10.109.99.127
+2026/09/29 10:44:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:48 Tags file   : config/tags.csv
+2026/09/29 10:44:48 Poll interval: 1s
+2026/09/29 10:44:48 NATS topic  : plc.Filler820
+2026/09/29 10:44:48 Loaded 34 enabled tags
+2026/09/29 10:44:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:58 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:44:58 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:44:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:44:59 PLC IP      : 10.109.99.127
+2026/09/29 10:44:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:59 Tags file   : config/tags.csv
+2026/09/29 10:44:59 Poll interval: 1s
+2026/09/29 10:44:59 NATS topic  : plc.Filler820
+2026/09/29 10:44:59 Loaded 34 enabled tags
+2026/09/29 10:44:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:09 PLC IP      : 10.109.99.127
+2026/09/29 10:45:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:09 Tags file   : config/tags.csv
+2026/09/29 10:45:09 Poll interval: 1s
+2026/09/29 10:45:09 NATS topic  : plc.Filler820
+2026/09/29 10:45:09 Loaded 34 enabled tags
+2026/09/29 10:45:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:19 PLC IP      : 10.109.99.127
+2026/09/29 10:45:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:19 Tags file   : config/tags.csv
+2026/09/29 10:45:19 Poll interval: 1s
+2026/09/29 10:45:19 NATS topic  : plc.Filler820
+2026/09/29 10:45:19 Loaded 34 enabled tags
+2026/09/29 10:45:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:29 PLC IP      : 10.109.99.127
+2026/09/29 10:45:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:29 Tags file   : config/tags.csv
+2026/09/29 10:45:29 Poll interval: 1s
+2026/09/29 10:45:29 NATS topic  : plc.Filler820
+2026/09/29 10:45:29 Loaded 34 enabled tags
+2026/09/29 10:45:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:39 PLC IP      : 10.109.99.127
+2026/09/29 10:45:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:39 Tags file   : config/tags.csv
+2026/09/29 10:45:39 Poll interval: 1s
+2026/09/29 10:45:39 NATS topic  : plc.Filler820
+2026/09/29 10:45:39 Loaded 34 enabled tags
+2026/09/29 10:45:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:49 PLC IP      : 10.109.99.127
+2026/09/29 10:45:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:49 Tags file   : config/tags.csv
+2026/09/29 10:45:49 Poll interval: 1s
+2026/09/29 10:45:49 NATS topic  : plc.Filler820
+2026/09/29 10:45:49 Loaded 34 enabled tags
+2026/09/29 10:45:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:45:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:45:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:45:59 PLC IP      : 10.109.99.127
+2026/09/29 10:45:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:59 Tags file   : config/tags.csv
+2026/09/29 10:45:59 Poll interval: 1s
+2026/09/29 10:45:59 NATS topic  : plc.Filler820
+2026/09/29 10:45:59 Loaded 34 enabled tags
+2026/09/29 10:45:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:09 PLC IP      : 10.109.99.127
+2026/09/29 10:46:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:09 Tags file   : config/tags.csv
+2026/09/29 10:46:09 Poll interval: 1s
+2026/09/29 10:46:09 NATS topic  : plc.Filler820
+2026/09/29 10:46:09 Loaded 34 enabled tags
+2026/09/29 10:46:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:19 PLC IP      : 10.109.99.127
+2026/09/29 10:46:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:19 Tags file   : config/tags.csv
+2026/09/29 10:46:19 Poll interval: 1s
+2026/09/29 10:46:19 NATS topic  : plc.Filler820
+2026/09/29 10:46:19 Loaded 34 enabled tags
+2026/09/29 10:46:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:29 PLC IP      : 10.109.99.127
+2026/09/29 10:46:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:29 Tags file   : config/tags.csv
+2026/09/29 10:46:29 Poll interval: 1s
+2026/09/29 10:46:29 NATS topic  : plc.Filler820
+2026/09/29 10:46:29 Loaded 34 enabled tags
+2026/09/29 10:46:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:39 PLC IP      : 10.109.99.127
+2026/09/29 10:46:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:39 Tags file   : config/tags.csv
+2026/09/29 10:46:39 Poll interval: 1s
+2026/09/29 10:46:39 NATS topic  : plc.Filler820
+2026/09/29 10:46:39 Loaded 34 enabled tags
+2026/09/29 10:46:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:49 PLC IP      : 10.109.99.127
+2026/09/29 10:46:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:49 Tags file   : config/tags.csv
+2026/09/29 10:46:49 Poll interval: 1s
+2026/09/29 10:46:49 NATS topic  : plc.Filler820
+2026/09/29 10:46:49 Loaded 34 enabled tags
+2026/09/29 10:46:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:46:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:46:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:46:59 PLC IP      : 10.109.99.127
+2026/09/29 10:46:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:59 Tags file   : config/tags.csv
+2026/09/29 10:46:59 Poll interval: 1s
+2026/09/29 10:46:59 NATS topic  : plc.Filler820
+2026/09/29 10:46:59 Loaded 34 enabled tags
+2026/09/29 10:46:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:09 PLC IP      : 10.109.99.127
+2026/09/29 10:47:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:09 Tags file   : config/tags.csv
+2026/09/29 10:47:09 Poll interval: 1s
+2026/09/29 10:47:09 NATS topic  : plc.Filler820
+2026/09/29 10:47:09 Loaded 34 enabled tags
+2026/09/29 10:47:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:19 PLC IP      : 10.109.99.127
+2026/09/29 10:47:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:19 Tags file   : config/tags.csv
+2026/09/29 10:47:19 Poll interval: 1s
+2026/09/29 10:47:19 NATS topic  : plc.Filler820
+2026/09/29 10:47:19 Loaded 34 enabled tags
+2026/09/29 10:47:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:29 PLC IP      : 10.109.99.127
+2026/09/29 10:47:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:29 Tags file   : config/tags.csv
+2026/09/29 10:47:29 Poll interval: 1s
+2026/09/29 10:47:29 NATS topic  : plc.Filler820
+2026/09/29 10:47:29 Loaded 34 enabled tags
+2026/09/29 10:47:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:39 PLC IP      : 10.109.99.127
+2026/09/29 10:47:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:39 Tags file   : config/tags.csv
+2026/09/29 10:47:39 Poll interval: 1s
+2026/09/29 10:47:39 NATS topic  : plc.Filler820
+2026/09/29 10:47:39 Loaded 34 enabled tags
+2026/09/29 10:47:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:49 PLC IP      : 10.109.99.127
+2026/09/29 10:47:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:49 Tags file   : config/tags.csv
+2026/09/29 10:47:49 Poll interval: 1s
+2026/09/29 10:47:49 NATS topic  : plc.Filler820
+2026/09/29 10:47:49 Loaded 34 enabled tags
+2026/09/29 10:47:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:47:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:47:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:47:59 PLC IP      : 10.109.99.127
+2026/09/29 10:47:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:59 Tags file   : config/tags.csv
+2026/09/29 10:47:59 Poll interval: 1s
+2026/09/29 10:47:59 NATS topic  : plc.Filler820
+2026/09/29 10:47:59 Loaded 34 enabled tags
+2026/09/29 10:47:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:09 PLC IP      : 10.109.99.127
+2026/09/29 10:48:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:09 Tags file   : config/tags.csv
+2026/09/29 10:48:09 Poll interval: 1s
+2026/09/29 10:48:09 NATS topic  : plc.Filler820
+2026/09/29 10:48:09 Loaded 34 enabled tags
+2026/09/29 10:48:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:19 PLC IP      : 10.109.99.127
+2026/09/29 10:48:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:19 Tags file   : config/tags.csv
+2026/09/29 10:48:19 Poll interval: 1s
+2026/09/29 10:48:19 NATS topic  : plc.Filler820
+2026/09/29 10:48:19 Loaded 34 enabled tags
+2026/09/29 10:48:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:29 PLC IP      : 10.109.99.127
+2026/09/29 10:48:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:29 Tags file   : config/tags.csv
+2026/09/29 10:48:29 Poll interval: 1s
+2026/09/29 10:48:29 NATS topic  : plc.Filler820
+2026/09/29 10:48:29 Loaded 34 enabled tags
+2026/09/29 10:48:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:39 PLC IP      : 10.109.99.127
+2026/09/29 10:48:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:39 Tags file   : config/tags.csv
+2026/09/29 10:48:39 Poll interval: 1s
+2026/09/29 10:48:39 NATS topic  : plc.Filler820
+2026/09/29 10:48:39 Loaded 34 enabled tags
+2026/09/29 10:48:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:49 PLC IP      : 10.109.99.127
+2026/09/29 10:48:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:49 Tags file   : config/tags.csv
+2026/09/29 10:48:49 Poll interval: 1s
+2026/09/29 10:48:49 NATS topic  : plc.Filler820
+2026/09/29 10:48:49 Loaded 34 enabled tags
+2026/09/29 10:48:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:48:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:48:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:48:59 PLC IP      : 10.109.99.127
+2026/09/29 10:48:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:59 Tags file   : config/tags.csv
+2026/09/29 10:48:59 Poll interval: 1s
+2026/09/29 10:48:59 NATS topic  : plc.Filler820
+2026/09/29 10:48:59 Loaded 34 enabled tags
+2026/09/29 10:48:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:09 PLC IP      : 10.109.99.127
+2026/09/29 10:49:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:09 Tags file   : config/tags.csv
+2026/09/29 10:49:09 Poll interval: 1s
+2026/09/29 10:49:09 NATS topic  : plc.Filler820
+2026/09/29 10:49:09 Loaded 34 enabled tags
+2026/09/29 10:49:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:19 PLC IP      : 10.109.99.127
+2026/09/29 10:49:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:19 Tags file   : config/tags.csv
+2026/09/29 10:49:19 Poll interval: 1s
+2026/09/29 10:49:19 NATS topic  : plc.Filler820
+2026/09/29 10:49:19 Loaded 34 enabled tags
+2026/09/29 10:49:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:29 PLC IP      : 10.109.99.127
+2026/09/29 10:49:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:29 Tags file   : config/tags.csv
+2026/09/29 10:49:29 Poll interval: 1s
+2026/09/29 10:49:29 NATS topic  : plc.Filler820
+2026/09/29 10:49:29 Loaded 34 enabled tags
+2026/09/29 10:49:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:39 PLC IP      : 10.109.99.127
+2026/09/29 10:49:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:39 Tags file   : config/tags.csv
+2026/09/29 10:49:39 Poll interval: 1s
+2026/09/29 10:49:39 NATS topic  : plc.Filler820
+2026/09/29 10:49:39 Loaded 34 enabled tags
+2026/09/29 10:49:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:49 PLC IP      : 10.109.99.127
+2026/09/29 10:49:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:49 Tags file   : config/tags.csv
+2026/09/29 10:49:49 Poll interval: 1s
+2026/09/29 10:49:49 NATS topic  : plc.Filler820
+2026/09/29 10:49:49 Loaded 34 enabled tags
+2026/09/29 10:49:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:49:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:49:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:49:59 PLC IP      : 10.109.99.127
+2026/09/29 10:49:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:59 Tags file   : config/tags.csv
+2026/09/29 10:49:59 Poll interval: 1s
+2026/09/29 10:49:59 NATS topic  : plc.Filler820
+2026/09/29 10:49:59 Loaded 34 enabled tags
+2026/09/29 10:49:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:09 PLC IP      : 10.109.99.127
+2026/09/29 10:50:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:09 Tags file   : config/tags.csv
+2026/09/29 10:50:09 Poll interval: 1s
+2026/09/29 10:50:09 NATS topic  : plc.Filler820
+2026/09/29 10:50:09 Loaded 34 enabled tags
+2026/09/29 10:50:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:19 PLC IP      : 10.109.99.127
+2026/09/29 10:50:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:19 Tags file   : config/tags.csv
+2026/09/29 10:50:19 Poll interval: 1s
+2026/09/29 10:50:19 NATS topic  : plc.Filler820
+2026/09/29 10:50:19 Loaded 34 enabled tags
+2026/09/29 10:50:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:29 PLC IP      : 10.109.99.127
+2026/09/29 10:50:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:29 Tags file   : config/tags.csv
+2026/09/29 10:50:29 Poll interval: 1s
+2026/09/29 10:50:29 NATS topic  : plc.Filler820
+2026/09/29 10:50:29 Loaded 34 enabled tags
+2026/09/29 10:50:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:39 PLC IP      : 10.109.99.127
+2026/09/29 10:50:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:39 Tags file   : config/tags.csv
+2026/09/29 10:50:39 Poll interval: 1s
+2026/09/29 10:50:39 NATS topic  : plc.Filler820
+2026/09/29 10:50:39 Loaded 34 enabled tags
+2026/09/29 10:50:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:49 PLC IP      : 10.109.99.127
+2026/09/29 10:50:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:49 Tags file   : config/tags.csv
+2026/09/29 10:50:49 Poll interval: 1s
+2026/09/29 10:50:49 NATS topic  : plc.Filler820
+2026/09/29 10:50:49 Loaded 34 enabled tags
+2026/09/29 10:50:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:50:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:50:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:50:59 PLC IP      : 10.109.99.127
+2026/09/29 10:50:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:59 Tags file   : config/tags.csv
+2026/09/29 10:50:59 Poll interval: 1s
+2026/09/29 10:50:59 NATS topic  : plc.Filler820
+2026/09/29 10:50:59 Loaded 34 enabled tags
+2026/09/29 10:50:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:09 PLC IP      : 10.109.99.127
+2026/09/29 10:51:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:09 Tags file   : config/tags.csv
+2026/09/29 10:51:09 Poll interval: 1s
+2026/09/29 10:51:09 NATS topic  : plc.Filler820
+2026/09/29 10:51:09 Loaded 34 enabled tags
+2026/09/29 10:51:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:19 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:19 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:19 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:19 PLC IP      : 10.109.99.127
+2026/09/29 10:51:19 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:19 Tags file   : config/tags.csv
+2026/09/29 10:51:19 Poll interval: 1s
+2026/09/29 10:51:19 NATS topic  : plc.Filler820
+2026/09/29 10:51:19 Loaded 34 enabled tags
+2026/09/29 10:51:19 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:29 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:29 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:29 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:29 PLC IP      : 10.109.99.127
+2026/09/29 10:51:29 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:29 Tags file   : config/tags.csv
+2026/09/29 10:51:29 Poll interval: 1s
+2026/09/29 10:51:29 NATS topic  : plc.Filler820
+2026/09/29 10:51:29 Loaded 34 enabled tags
+2026/09/29 10:51:29 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:39 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:39 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:39 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:39 PLC IP      : 10.109.99.127
+2026/09/29 10:51:39 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:39 Tags file   : config/tags.csv
+2026/09/29 10:51:39 Poll interval: 1s
+2026/09/29 10:51:39 NATS topic  : plc.Filler820
+2026/09/29 10:51:39 Loaded 34 enabled tags
+2026/09/29 10:51:39 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:49 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:49 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:49 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:49 PLC IP      : 10.109.99.127
+2026/09/29 10:51:49 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:49 Tags file   : config/tags.csv
+2026/09/29 10:51:49 Poll interval: 1s
+2026/09/29 10:51:49 NATS topic  : plc.Filler820
+2026/09/29 10:51:49 Loaded 34 enabled tags
+2026/09/29 10:51:49 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:59 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:51:59 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:51:59 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:51:59 PLC IP      : 10.109.99.127
+2026/09/29 10:51:59 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:59 Tags file   : config/tags.csv
+2026/09/29 10:51:59 Poll interval: 1s
+2026/09/29 10:51:59 NATS topic  : plc.Filler820
+2026/09/29 10:51:59 Loaded 34 enabled tags
+2026/09/29 10:51:59 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:09 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:52:09 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:52:09 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:52:09 PLC IP      : 10.109.99.127
+2026/09/29 10:52:09 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:09 Tags file   : config/tags.csv
+2026/09/29 10:52:09 Poll interval: 1s
+2026/09/29 10:52:09 NATS topic  : plc.Filler820
+2026/09/29 10:52:09 Loaded 34 enabled tags
+2026/09/29 10:52:09 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:52:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:52:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:52:20 PLC IP      : 10.109.99.127
+2026/09/29 10:52:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:20 Tags file   : config/tags.csv
+2026/09/29 10:52:20 Poll interval: 1s
+2026/09/29 10:52:20 NATS topic  : plc.Filler820
+2026/09/29 10:52:20 Loaded 34 enabled tags
+2026/09/29 10:52:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:52:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:52:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:52:30 PLC IP      : 10.109.99.127
+2026/09/29 10:52:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:30 Tags file   : config/tags.csv
+2026/09/29 10:52:30 Poll interval: 1s
+2026/09/29 10:52:30 NATS topic  : plc.Filler820
+2026/09/29 10:52:30 Loaded 34 enabled tags
+2026/09/29 10:52:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:52:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:52:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:52:40 PLC IP      : 10.109.99.127
+2026/09/29 10:52:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:40 Tags file   : config/tags.csv
+2026/09/29 10:52:40 Poll interval: 1s
+2026/09/29 10:52:40 NATS topic  : plc.Filler820
+2026/09/29 10:52:40 Loaded 34 enabled tags
+2026/09/29 10:52:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:52:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:52:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:52:50 PLC IP      : 10.109.99.127
+2026/09/29 10:52:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:50 Tags file   : config/tags.csv
+2026/09/29 10:52:50 Poll interval: 1s
+2026/09/29 10:52:50 NATS topic  : plc.Filler820
+2026/09/29 10:52:50 Loaded 34 enabled tags
+2026/09/29 10:52:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:00 PLC IP      : 10.109.99.127
+2026/09/29 10:53:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:00 Tags file   : config/tags.csv
+2026/09/29 10:53:00 Poll interval: 1s
+2026/09/29 10:53:00 NATS topic  : plc.Filler820
+2026/09/29 10:53:00 Loaded 34 enabled tags
+2026/09/29 10:53:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:10 PLC IP      : 10.109.99.127
+2026/09/29 10:53:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:10 Tags file   : config/tags.csv
+2026/09/29 10:53:10 Poll interval: 1s
+2026/09/29 10:53:10 NATS topic  : plc.Filler820
+2026/09/29 10:53:10 Loaded 34 enabled tags
+2026/09/29 10:53:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:20 PLC IP      : 10.109.99.127
+2026/09/29 10:53:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:20 Tags file   : config/tags.csv
+2026/09/29 10:53:20 Poll interval: 1s
+2026/09/29 10:53:20 NATS topic  : plc.Filler820
+2026/09/29 10:53:20 Loaded 34 enabled tags
+2026/09/29 10:53:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:30 PLC IP      : 10.109.99.127
+2026/09/29 10:53:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:30 Tags file   : config/tags.csv
+2026/09/29 10:53:30 Poll interval: 1s
+2026/09/29 10:53:30 NATS topic  : plc.Filler820
+2026/09/29 10:53:30 Loaded 34 enabled tags
+2026/09/29 10:53:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:40 PLC IP      : 10.109.99.127
+2026/09/29 10:53:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:40 Tags file   : config/tags.csv
+2026/09/29 10:53:40 Poll interval: 1s
+2026/09/29 10:53:40 NATS topic  : plc.Filler820
+2026/09/29 10:53:40 Loaded 34 enabled tags
+2026/09/29 10:53:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:53:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:53:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:53:50 PLC IP      : 10.109.99.127
+2026/09/29 10:53:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:50 Tags file   : config/tags.csv
+2026/09/29 10:53:50 Poll interval: 1s
+2026/09/29 10:53:50 NATS topic  : plc.Filler820
+2026/09/29 10:53:50 Loaded 34 enabled tags
+2026/09/29 10:53:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:00 PLC IP      : 10.109.99.127
+2026/09/29 10:54:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:00 Tags file   : config/tags.csv
+2026/09/29 10:54:00 Poll interval: 1s
+2026/09/29 10:54:00 NATS topic  : plc.Filler820
+2026/09/29 10:54:00 Loaded 34 enabled tags
+2026/09/29 10:54:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:10 PLC IP      : 10.109.99.127
+2026/09/29 10:54:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:10 Tags file   : config/tags.csv
+2026/09/29 10:54:10 Poll interval: 1s
+2026/09/29 10:54:10 NATS topic  : plc.Filler820
+2026/09/29 10:54:10 Loaded 34 enabled tags
+2026/09/29 10:54:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:20 PLC IP      : 10.109.99.127
+2026/09/29 10:54:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:20 Tags file   : config/tags.csv
+2026/09/29 10:54:20 Poll interval: 1s
+2026/09/29 10:54:20 NATS topic  : plc.Filler820
+2026/09/29 10:54:20 Loaded 34 enabled tags
+2026/09/29 10:54:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:30 PLC IP      : 10.109.99.127
+2026/09/29 10:54:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:30 Tags file   : config/tags.csv
+2026/09/29 10:54:30 Poll interval: 1s
+2026/09/29 10:54:30 NATS topic  : plc.Filler820
+2026/09/29 10:54:30 Loaded 34 enabled tags
+2026/09/29 10:54:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:40 PLC IP      : 10.109.99.127
+2026/09/29 10:54:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:40 Tags file   : config/tags.csv
+2026/09/29 10:54:40 Poll interval: 1s
+2026/09/29 10:54:40 NATS topic  : plc.Filler820
+2026/09/29 10:54:40 Loaded 34 enabled tags
+2026/09/29 10:54:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:54:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:54:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:54:50 PLC IP      : 10.109.99.127
+2026/09/29 10:54:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:50 Tags file   : config/tags.csv
+2026/09/29 10:54:50 Poll interval: 1s
+2026/09/29 10:54:50 NATS topic  : plc.Filler820
+2026/09/29 10:54:50 Loaded 34 enabled tags
+2026/09/29 10:54:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:00 PLC IP      : 10.109.99.127
+2026/09/29 10:55:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:00 Tags file   : config/tags.csv
+2026/09/29 10:55:00 Poll interval: 1s
+2026/09/29 10:55:00 NATS topic  : plc.Filler820
+2026/09/29 10:55:00 Loaded 34 enabled tags
+2026/09/29 10:55:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:10 PLC IP      : 10.109.99.127
+2026/09/29 10:55:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:10 Tags file   : config/tags.csv
+2026/09/29 10:55:10 Poll interval: 1s
+2026/09/29 10:55:10 NATS topic  : plc.Filler820
+2026/09/29 10:55:10 Loaded 34 enabled tags
+2026/09/29 10:55:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:20 PLC IP      : 10.109.99.127
+2026/09/29 10:55:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:20 Tags file   : config/tags.csv
+2026/09/29 10:55:20 Poll interval: 1s
+2026/09/29 10:55:20 NATS topic  : plc.Filler820
+2026/09/29 10:55:20 Loaded 34 enabled tags
+2026/09/29 10:55:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:30 PLC IP      : 10.109.99.127
+2026/09/29 10:55:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:30 Tags file   : config/tags.csv
+2026/09/29 10:55:30 Poll interval: 1s
+2026/09/29 10:55:30 NATS topic  : plc.Filler820
+2026/09/29 10:55:30 Loaded 34 enabled tags
+2026/09/29 10:55:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:40 PLC IP      : 10.109.99.127
+2026/09/29 10:55:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:40 Tags file   : config/tags.csv
+2026/09/29 10:55:40 Poll interval: 1s
+2026/09/29 10:55:40 NATS topic  : plc.Filler820
+2026/09/29 10:55:40 Loaded 34 enabled tags
+2026/09/29 10:55:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:55:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:55:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:55:50 PLC IP      : 10.109.99.127
+2026/09/29 10:55:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:50 Tags file   : config/tags.csv
+2026/09/29 10:55:50 Poll interval: 1s
+2026/09/29 10:55:50 NATS topic  : plc.Filler820
+2026/09/29 10:55:50 Loaded 34 enabled tags
+2026/09/29 10:55:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:00 PLC IP      : 10.109.99.127
+2026/09/29 10:56:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:00 Tags file   : config/tags.csv
+2026/09/29 10:56:00 Poll interval: 1s
+2026/09/29 10:56:00 NATS topic  : plc.Filler820
+2026/09/29 10:56:00 Loaded 34 enabled tags
+2026/09/29 10:56:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:10 PLC IP      : 10.109.99.127
+2026/09/29 10:56:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:10 Tags file   : config/tags.csv
+2026/09/29 10:56:10 Poll interval: 1s
+2026/09/29 10:56:10 NATS topic  : plc.Filler820
+2026/09/29 10:56:10 Loaded 34 enabled tags
+2026/09/29 10:56:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:20 PLC IP      : 10.109.99.127
+2026/09/29 10:56:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:20 Tags file   : config/tags.csv
+2026/09/29 10:56:20 Poll interval: 1s
+2026/09/29 10:56:20 NATS topic  : plc.Filler820
+2026/09/29 10:56:20 Loaded 34 enabled tags
+2026/09/29 10:56:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:30 PLC IP      : 10.109.99.127
+2026/09/29 10:56:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:30 Tags file   : config/tags.csv
+2026/09/29 10:56:30 Poll interval: 1s
+2026/09/29 10:56:30 NATS topic  : plc.Filler820
+2026/09/29 10:56:30 Loaded 34 enabled tags
+2026/09/29 10:56:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:40 PLC IP      : 10.109.99.127
+2026/09/29 10:56:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:40 Tags file   : config/tags.csv
+2026/09/29 10:56:40 Poll interval: 1s
+2026/09/29 10:56:40 NATS topic  : plc.Filler820
+2026/09/29 10:56:40 Loaded 34 enabled tags
+2026/09/29 10:56:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:56:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:56:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:56:50 PLC IP      : 10.109.99.127
+2026/09/29 10:56:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:50 Tags file   : config/tags.csv
+2026/09/29 10:56:50 Poll interval: 1s
+2026/09/29 10:56:50 NATS topic  : plc.Filler820
+2026/09/29 10:56:50 Loaded 34 enabled tags
+2026/09/29 10:56:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:00 PLC IP      : 10.109.99.127
+2026/09/29 10:57:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:00 Tags file   : config/tags.csv
+2026/09/29 10:57:00 Poll interval: 1s
+2026/09/29 10:57:00 NATS topic  : plc.Filler820
+2026/09/29 10:57:00 Loaded 34 enabled tags
+2026/09/29 10:57:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:10 PLC IP      : 10.109.99.127
+2026/09/29 10:57:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:10 Tags file   : config/tags.csv
+2026/09/29 10:57:10 Poll interval: 1s
+2026/09/29 10:57:10 NATS topic  : plc.Filler820
+2026/09/29 10:57:10 Loaded 34 enabled tags
+2026/09/29 10:57:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:20 PLC IP      : 10.109.99.127
+2026/09/29 10:57:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:20 Tags file   : config/tags.csv
+2026/09/29 10:57:20 Poll interval: 1s
+2026/09/29 10:57:20 NATS topic  : plc.Filler820
+2026/09/29 10:57:20 Loaded 34 enabled tags
+2026/09/29 10:57:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:30 PLC IP      : 10.109.99.127
+2026/09/29 10:57:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:30 Tags file   : config/tags.csv
+2026/09/29 10:57:30 Poll interval: 1s
+2026/09/29 10:57:30 NATS topic  : plc.Filler820
+2026/09/29 10:57:30 Loaded 34 enabled tags
+2026/09/29 10:57:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:40 PLC IP      : 10.109.99.127
+2026/09/29 10:57:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:40 Tags file   : config/tags.csv
+2026/09/29 10:57:40 Poll interval: 1s
+2026/09/29 10:57:40 NATS topic  : plc.Filler820
+2026/09/29 10:57:40 Loaded 34 enabled tags
+2026/09/29 10:57:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:57:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:57:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:57:50 PLC IP      : 10.109.99.127
+2026/09/29 10:57:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:50 Tags file   : config/tags.csv
+2026/09/29 10:57:50 Poll interval: 1s
+2026/09/29 10:57:50 NATS topic  : plc.Filler820
+2026/09/29 10:57:50 Loaded 34 enabled tags
+2026/09/29 10:57:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:00 PLC IP      : 10.109.99.127
+2026/09/29 10:58:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:00 Tags file   : config/tags.csv
+2026/09/29 10:58:00 Poll interval: 1s
+2026/09/29 10:58:00 NATS topic  : plc.Filler820
+2026/09/29 10:58:00 Loaded 34 enabled tags
+2026/09/29 10:58:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:10 PLC IP      : 10.109.99.127
+2026/09/29 10:58:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:10 Tags file   : config/tags.csv
+2026/09/29 10:58:10 Poll interval: 1s
+2026/09/29 10:58:10 NATS topic  : plc.Filler820
+2026/09/29 10:58:10 Loaded 34 enabled tags
+2026/09/29 10:58:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:20 PLC IP      : 10.109.99.127
+2026/09/29 10:58:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:20 Tags file   : config/tags.csv
+2026/09/29 10:58:20 Poll interval: 1s
+2026/09/29 10:58:20 NATS topic  : plc.Filler820
+2026/09/29 10:58:20 Loaded 34 enabled tags
+2026/09/29 10:58:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:30 PLC IP      : 10.109.99.127
+2026/09/29 10:58:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:30 Tags file   : config/tags.csv
+2026/09/29 10:58:30 Poll interval: 1s
+2026/09/29 10:58:30 NATS topic  : plc.Filler820
+2026/09/29 10:58:30 Loaded 34 enabled tags
+2026/09/29 10:58:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:40 PLC IP      : 10.109.99.127
+2026/09/29 10:58:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:40 Tags file   : config/tags.csv
+2026/09/29 10:58:40 Poll interval: 1s
+2026/09/29 10:58:40 NATS topic  : plc.Filler820
+2026/09/29 10:58:40 Loaded 34 enabled tags
+2026/09/29 10:58:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:58:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:58:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:58:50 PLC IP      : 10.109.99.127
+2026/09/29 10:58:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:50 Tags file   : config/tags.csv
+2026/09/29 10:58:50 Poll interval: 1s
+2026/09/29 10:58:50 NATS topic  : plc.Filler820
+2026/09/29 10:58:50 Loaded 34 enabled tags
+2026/09/29 10:58:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:00 PLC IP      : 10.109.99.127
+2026/09/29 10:59:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:00 Tags file   : config/tags.csv
+2026/09/29 10:59:00 Poll interval: 1s
+2026/09/29 10:59:00 NATS topic  : plc.Filler820
+2026/09/29 10:59:00 Loaded 34 enabled tags
+2026/09/29 10:59:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:10 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:10 PLC IP      : 10.109.99.127
+2026/09/29 10:59:10 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:10 Tags file   : config/tags.csv
+2026/09/29 10:59:10 Poll interval: 1s
+2026/09/29 10:59:10 NATS topic  : plc.Filler820
+2026/09/29 10:59:10 Loaded 34 enabled tags
+2026/09/29 10:59:10 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:20 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:20 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:20 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:20 PLC IP      : 10.109.99.127
+2026/09/29 10:59:20 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:20 Tags file   : config/tags.csv
+2026/09/29 10:59:20 Poll interval: 1s
+2026/09/29 10:59:20 NATS topic  : plc.Filler820
+2026/09/29 10:59:20 Loaded 34 enabled tags
+2026/09/29 10:59:20 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:30 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:30 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:30 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:30 PLC IP      : 10.109.99.127
+2026/09/29 10:59:30 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:30 Tags file   : config/tags.csv
+2026/09/29 10:59:30 Poll interval: 1s
+2026/09/29 10:59:30 NATS topic  : plc.Filler820
+2026/09/29 10:59:30 Loaded 34 enabled tags
+2026/09/29 10:59:30 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:40 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:40 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:40 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:40 PLC IP      : 10.109.99.127
+2026/09/29 10:59:40 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:40 Tags file   : config/tags.csv
+2026/09/29 10:59:40 Poll interval: 1s
+2026/09/29 10:59:40 NATS topic  : plc.Filler820
+2026/09/29 10:59:40 Loaded 34 enabled tags
+2026/09/29 10:59:40 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:50 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 10:59:50 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 10:59:50 Filler820 EtherNet/IP Publisher starting
+2026/09/29 10:59:50 PLC IP      : 10.109.99.127
+2026/09/29 10:59:50 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:50 Tags file   : config/tags.csv
+2026/09/29 10:59:50 Poll interval: 1s
+2026/09/29 10:59:50 NATS topic  : plc.Filler820
+2026/09/29 10:59:50 Loaded 34 enabled tags
+2026/09/29 10:59:50 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:00 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:00 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:00 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:00 PLC IP      : 10.109.99.127
+2026/09/29 11:00:00 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:00 Tags file   : config/tags.csv
+2026/09/29 11:00:00 Poll interval: 1s
+2026/09/29 11:00:00 NATS topic  : plc.Filler820
+2026/09/29 11:00:00 Loaded 34 enabled tags
+2026/09/29 11:00:00 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:10 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:10 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:11 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:11 PLC IP      : 10.109.99.127
+2026/09/29 11:00:11 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:11 Tags file   : config/tags.csv
+2026/09/29 11:00:11 Poll interval: 1s
+2026/09/29 11:00:11 NATS topic  : plc.Filler820
+2026/09/29 11:00:11 Loaded 34 enabled tags
+2026/09/29 11:00:11 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:21 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:21 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:21 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:21 PLC IP      : 10.109.99.127
+2026/09/29 11:00:21 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:21 Tags file   : config/tags.csv
+2026/09/29 11:00:21 Poll interval: 1s
+2026/09/29 11:00:21 NATS topic  : plc.Filler820
+2026/09/29 11:00:21 Loaded 34 enabled tags
+2026/09/29 11:00:21 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:31 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:31 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:31 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:31 PLC IP      : 10.109.99.127
+2026/09/29 11:00:31 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:31 Tags file   : config/tags.csv
+2026/09/29 11:00:31 Poll interval: 1s
+2026/09/29 11:00:31 NATS topic  : plc.Filler820
+2026/09/29 11:00:31 Loaded 34 enabled tags
+2026/09/29 11:00:31 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:41 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:41 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:41 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:41 PLC IP      : 10.109.99.127
+2026/09/29 11:00:41 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:41 Tags file   : config/tags.csv
+2026/09/29 11:00:41 Poll interval: 1s
+2026/09/29 11:00:41 NATS topic  : plc.Filler820
+2026/09/29 11:00:41 Loaded 34 enabled tags
+2026/09/29 11:00:41 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:51 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:00:51 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:00:51 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:00:51 PLC IP      : 10.109.99.127
+2026/09/29 11:00:51 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:51 Tags file   : config/tags.csv
+2026/09/29 11:00:51 Poll interval: 1s
+2026/09/29 11:00:51 NATS topic  : plc.Filler820
+2026/09/29 11:00:51 Loaded 34 enabled tags
+2026/09/29 11:00:51 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:01 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:01 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:01 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:01 PLC IP      : 10.109.99.127
+2026/09/29 11:01:01 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:01 Tags file   : config/tags.csv
+2026/09/29 11:01:01 Poll interval: 1s
+2026/09/29 11:01:01 NATS topic  : plc.Filler820
+2026/09/29 11:01:01 Loaded 34 enabled tags
+2026/09/29 11:01:01 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:11 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:11 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:11 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:11 PLC IP      : 10.109.99.127
+2026/09/29 11:01:11 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:11 Tags file   : config/tags.csv
+2026/09/29 11:01:11 Poll interval: 1s
+2026/09/29 11:01:11 NATS topic  : plc.Filler820
+2026/09/29 11:01:11 Loaded 34 enabled tags
+2026/09/29 11:01:11 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:21 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:21 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:21 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:21 PLC IP      : 10.109.99.127
+2026/09/29 11:01:21 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:21 Tags file   : config/tags.csv
+2026/09/29 11:01:21 Poll interval: 1s
+2026/09/29 11:01:21 NATS topic  : plc.Filler820
+2026/09/29 11:01:21 Loaded 34 enabled tags
+2026/09/29 11:01:21 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:31 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:31 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:31 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:31 PLC IP      : 10.109.99.127
+2026/09/29 11:01:31 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:31 Tags file   : config/tags.csv
+2026/09/29 11:01:31 Poll interval: 1s
+2026/09/29 11:01:31 NATS topic  : plc.Filler820
+2026/09/29 11:01:31 Loaded 34 enabled tags
+2026/09/29 11:01:31 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:41 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:41 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:41 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:41 PLC IP      : 10.109.99.127
+2026/09/29 11:01:41 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:41 Tags file   : config/tags.csv
+2026/09/29 11:01:41 Poll interval: 1s
+2026/09/29 11:01:41 NATS topic  : plc.Filler820
+2026/09/29 11:01:41 Loaded 34 enabled tags
+2026/09/29 11:01:41 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:51 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:01:51 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:01:51 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:01:51 PLC IP      : 10.109.99.127
+2026/09/29 11:01:51 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:51 Tags file   : config/tags.csv
+2026/09/29 11:01:51 Poll interval: 1s
+2026/09/29 11:01:51 NATS topic  : plc.Filler820
+2026/09/29 11:01:51 Loaded 34 enabled tags
+2026/09/29 11:01:51 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:02:01 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:02:01 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:02:01 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:02:01 PLC IP      : 10.109.99.127
+2026/09/29 11:02:01 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:02:01 Tags file   : config/tags.csv
+2026/09/29 11:02:01 Poll interval: 1s
+2026/09/29 11:02:01 NATS topic  : plc.Filler820
+2026/09/29 11:02:01 Loaded 34 enabled tags
+2026/09/29 11:02:01 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:02:11 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:02:11 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:02:11 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:02:11 PLC IP      : 10.109.99.127
+2026/09/29 11:02:11 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:02:11 Tags file   : config/tags.csv
+2026/09/29 11:02:11 Poll interval: 1s
+2026/09/29 11:02:11 NATS topic  : plc.Filler820
+2026/09/29 11:02:11 Loaded 34 enabled tags
+2026/09/29 11:02:11 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:02:21 ERROR cannot connect to controller controllerIp=10.109.99.127 err="dial tcp 10.109.99.127:44818: i/o timeout"
+2026/09/29 11:02:21 Failed to connect to PLC at 10.109.99.127: cannot connect to controller: dial tcp 10.109.99.127:44818: i/o timeout
+2026/09/29 11:02:21 Filler820 EtherNet/IP Publisher starting
+2026/09/29 11:02:21 PLC IP      : 10.109.99.127
+2026/09/29 11:02:21 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:02:21 Tags file   : config/tags.csv
+2026/09/29 11:02:21 Poll interval: 1s
+2026/09/29 11:02:21 NATS topic  : plc.Filler820
+2026/09/29 11:02:21 Loaded 34 enabled tags
+2026/09/29 11:02:21 Connected to NATS at nats://10.109.10.8:4222

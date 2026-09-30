@@ -1,0 +1,6 @@
+topic_name,tag_name,alarm_type,alarm_condition,alarm_value,delay_seconds,priority,message,enabled
+PCH01,VP1_Running,digital_high,equals,1,5,high,"Volpak 1 Filler Running",true
+PCH01,VP1_Stopped,digital_high,equals,1,5,high,"Volpak 1 Filler Stopped",true
+PCH01,VP2_Running,digital_high,equals,1,5,high,"Volpak 2 Filler Running",true
+PCH01,VP2_Stopped,digital_high,equals,1,5,high,"Volpak 2 Filler Stopped",true
+PCH01,PVP_External_Stop,digital_high,equals,1,5,high,"Volpak Stop from Outside",true

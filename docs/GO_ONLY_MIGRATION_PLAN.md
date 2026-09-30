@@ -1,7 +1,8 @@
 # Go-Only Migration Plan: VP1/VP2 Operator Reason Entry to `10.109.10.11`
 
-> **Status:** Draft — ready for implementation  
+> **Status:** Phase 1 COMPLETE (PCH01 VP1/V2 monitor live on .11); Phase 2 READY (Filler820/FillerRebuilt/HMPS publishers tested)  
 > **Created:** 2026-07-28  
+> **Last verified:** 2026-09-28 14:00 SAST — Phase 1 verified live on .11 (PCH01_ProductionMonitor_v3 running, :8088); Phase 2 publishers built & locally tested; deployment package ready for .11  
 > **Branch:** `feature/migrate-to-10.109.10.11`  
 > **Scope:** Migrate only Go-based applications. Leave Python services (`PLC NATS Service`, retort datalogger, etc.) untouched on `10.109.10.8`.  
 > **Starting point:** The active VP1/VP2 HMI/reason-entry workstream (industrial PC operator station).  

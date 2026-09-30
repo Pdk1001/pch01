@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard with Debug Overlay</title>
+    <style>
+        #debug-overlay {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.9);
+            color: #0f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 10000;
+            max-width: 400px;
+        }
+        .debug-success { color: #0f0; }
+        .debug-error { color: #f00; }
+        .debug-warning { color: #ff0; }
+    </style>
+</head>
+<body>
+    <div id="debug-overlay">
+        <div>🔍 Debug Panel</div>
+        <div id="debug-output">Loading...</div>
+    </div>
+    
+    <script>
+        const debugOutput = document.getElementById('debug-output');
+        
+        async function runDebug() {
+            let html = '';
+            
+            try {
+                // Test PLC endpoint
+                const plcResponse = await fetch('/api/plc/tags');
+                const plcData = await plcResponse.json();
+                
+                const day = new Date().getDate();
+                const runtimeTag = \VP1_DS_Runtime[\5]\;
+                const runtimeMs = plcData.tags[runtimeTag];
+                
+                html += '<div class="debug-success">✅ PLC Endpoint: OK</div>';
+                html += \<div>Day: \5</div>\;
+                html += \<div>Tag: \</div>\;
+                html += \<div>Value: \ ms</div>\;
+                
+                if (runtimeMs) {
+                    const hours = Math.floor(runtimeMs / 3600000);
+                    const mins = Math.floor((runtimeMs % 3600000) / 60000);
+                    html += \<div class="debug-success">Runtime: \h \m</div>\;
+                } else {
+                    html += '<div class="debug-error">❌ No runtime value</div>';
+                }
+                
+                // Test websocket.js loading
+                const wsResponse = await fetch('/static/js/websocket.js');
+                const wsText = await wsResponse.text();
+                const hasNewCode = wsText.includes('plcData.tags[runtimeTag]');
+                
+                if (hasNewCode) {
+                    html += '<div class="debug-success">✅ websocket.js updated</div>';
+                } else {
+                    html += '<div class="debug-error">❌ websocket.js OLD VERSION (try Ctrl+Shift+R)</div>';
+                }
+                
+            } catch (error) {
+                html += \<div class="debug-error">❌ Error: \</div>\;
+            }
+            
+            debugOutput.innerHTML = html;
+        }
+        
+        runDebug();
+        setInterval(runDebug, 5000); // Refresh every 5 seconds
+    </script>
+    
+    <!-- Load the actual dashboard below -->
+    <iframe src="/dashboard" style="width:100%; height:100vh; border:none;"></iframe>
+</body>
+</html>

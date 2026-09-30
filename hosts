@@ -1,0 +1,42 @@
+# Copyright (c) 1993-2009 Microsoft Corp.
+#
+# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
+#
+# This file contains the mappings of IP addresses to host names. Each
+# entry should be kept on an individual line. The IP address should
+# be placed in the first column followed by the corresponding host name.
+# The IP address and the host name should be separated by at least one
+# space.
+#
+# Additionally, comments (such as these) may be inserted on individual
+# lines or following the machine name denoted by a '#' symbol.
+#
+# For example:
+#
+#      102.54.94.97     rhino.acme.com          # source server
+#       38.25.63.10     x.acme.com              # x client host
+
+# localhost name resolution is handled within DNS itself.
+#	127.0.0.1       localhost
+#	::1             localhost
+
+10.109.10.10	ZAPPCWWHIST
+10.109.10.8	ZAPPCWWAOS1
+10.109.10.9	ZAPPCWWAOS2
+10.109.10.11	ZAPPCWWHIST02
+10.109.10.16	ZAPPCPLANTSCADA
+10.109.10.26	ZAPPCH01DRY
+10.109.10.22	ZAPPCH01GRAVY
+10.109.10.21	ZAPPCH01STEAM
+10.109.10.20	ZAPPCH01PREP
+10.109.10.19	ZAPPCH01MEAT
+10.109.10.35	ZAPPCCL05FRB
+10.109.10.76	ZAPPCCL05820
+10.109.10.27	ZAPPCPRCSCADA
+10.109.10.39	ZAPPCMN02
+10.109.10.18	ZAPPCRETORTS
+10.109.10.23	ZAPPCKS01PREP
+10.109.10.25	ZAPPCKS01STEAM
+10.109.10.33	ZAPPCKS01DRY02
+10.109.10.24	ZAPPCKS01MIX
+10.109.10.99	ZAPPCKS01DRY01

@@ -2,7 +2,9 @@
 
 > **Server:** `10.109.10.11` (Windows Server 2016 Standard)  
 > **Goal:** Install and harden PostgreSQL 15 as the historical logging and reporting database.  
-> **Status:** Planning — do not execute on production server without a maintenance window.  
+> **Status:** DEPLOYED — PostgreSQL 15 installed and running on .11:5432; pch01_production DB created  
+> **Created:** 2026-07-15  
+> **Last verified:** 2026-09-28 14:00 SAST — PostgreSQL 15 confirmed running; pch01_dt user active (pch01_2026); postgres superuser = wwAdmin; ready for filler820_production, filler_rebuilt_production, hmps_production creation  
 > **Branch:** `feature/historical-reporting-server`
 
 ---

@@ -7,6 +7,7 @@ const Shell = (() => {
   const pages   = {};   // key → { init, destroy }
   let   current = null; // currently active page key
   let   dotTimers = {}; // key → setInterval ID for dot polling
+  const DISPLAY_SIZE_KEY = 'plant_dashboard_display_size';
 
   // ── Registration ──────────────────────────────────────────────────────────
 
@@ -79,9 +80,36 @@ const Shell = (() => {
     tickClock();
     setInterval(tickClock, 1000);
 
+    // Display size (Normal / Large / Hall).
+    initDisplaySizeControl();
+
     // Connection status via /api/status
     updateConnStatus();
     setInterval(updateConnStatus, 15000);
+  }
+
+  function initDisplaySizeControl() {
+    const sel = document.getElementById('display-size-select');
+    if (!sel) return;
+
+    const stored = localStorage.getItem(DISPLAY_SIZE_KEY);
+    const startSize = (stored === 'normal' || stored === 'large' || stored === 'hall')
+      ? stored
+      : 'large';
+
+    applyDisplaySize(startSize);
+    sel.value = startSize;
+
+    sel.addEventListener('change', () => {
+      const next = sel.value;
+      applyDisplaySize(next);
+      localStorage.setItem(DISPLAY_SIZE_KEY, next);
+    });
+  }
+
+  function applyDisplaySize(size) {
+    const safe = (size === 'normal' || size === 'large' || size === 'hall') ? size : 'large';
+    document.body.setAttribute('data-display-size', safe);
   }
 
   // ── Connection status ─────────────────────────────────────────────────────

@@ -1,0 +1,5 @@
+date,on_time,off_time,duration_seconds,plc,tag_name,message
+2026-06-02,00:01:46,00:02:03,17.00,HMPS,FAULTS.F[2],HMPS: Station 2 Front Minors Cylinders / Safety Door-Estop Fault
+2026-06-02,00:01:20,00:02:03,43.00,HMPS,FAULTS.F[37],HMPS: Door 1 Opened
+2026-06-02,00:01:20,00:02:08,48.00,HMPS,CYCLE_STOPPED,HMPS Machine Stopped
+2026-06-02,00:06:45,00:07:02,17.00,HMPS,CYCLE_STOPPED,HMPS Machine Stopped

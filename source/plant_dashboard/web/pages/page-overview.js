@@ -63,6 +63,54 @@ Shell.register('overview', (() => {
       },
       kpis: () => [], // HMPS live has no production counters; use shift summary
     },
+    {
+      key:      'vp1',
+      label:    'VP1 Volpak',
+      sub:      'PCH01 Pouch Line',
+      accent:   'var(--green)',
+      liveApi:  'pch01m/api/pch01/shifts/current',
+      stateField: d => {
+        const machines = d.machines || [];
+        const vp1 = machines.find(m => m.machine === 'VP1');
+        if (!vp1) return 'UNKNOWN';
+        if (vp1.stopped_seconds > vp1.running_seconds) return 'STOPPED';
+        return 'RUNNING';
+      },
+      kpis: d => {
+        const machines = d.machines || [];
+        const vp1 = machines.find(m => m.machine === 'VP1');
+        if (!vp1) return [];
+        const pph = vp1.running_seconds > 0 ? Math.round(vp1.pouches_produced * 3600 / vp1.running_seconds) : 0;
+        return [
+          { label: 'Pouches',  value: Shell.fmt.num(vp1.pouches_produced)  },
+          { label: 'PPH',      value: Shell.fmt.num(pph) },
+        ];
+      },
+    },
+    {
+      key:      'vp2',
+      label:    'VP2 Volpak',
+      sub:      'PCH01 Pouch Line',
+      accent:   'var(--blue)',
+      liveApi:  'pch01m/api/pch01/shifts/current',
+      stateField: d => {
+        const machines = d.machines || [];
+        const vp2 = machines.find(m => m.machine === 'VP2');
+        if (!vp2) return 'UNKNOWN';
+        if (vp2.stopped_seconds > vp2.running_seconds) return 'STOPPED';
+        return 'RUNNING';
+      },
+      kpis: d => {
+        const machines = d.machines || [];
+        const vp2 = machines.find(m => m.machine === 'VP2');
+        if (!vp2) return [];
+        const pph = vp2.running_seconds > 0 ? Math.round(vp2.pouches_produced * 3600 / vp2.running_seconds) : 0;
+        return [
+          { label: 'Pouches',  value: Shell.fmt.num(vp2.pouches_produced)  },
+          { label: 'PPH',      value: Shell.fmt.num(pph) },
+        ];
+      },
+    },
   ];
 
   // ── Skeleton ──────────────────────────────────────────────────────────────
@@ -94,11 +142,11 @@ Shell.register('overview', (() => {
           <div class="state-badge offline" id="ov-badge-${m.key}">—</div>
         </div>
         <div class="ov-kpis" id="ov-kpis-${m.key}">
-          <div style="color:var(--muted);font-size:12px">Loading…</div>
+          <div style="color:var(--muted);font-size:16px">Loading…</div>
         </div>
         <div class="ov-footer">
           <span class="ov-footer-nav">View details →</span>
-          <span id="ov-time-${m.key}" style="font-size:11px;color:var(--muted)">—</span>
+          <span id="ov-time-${m.key}" style="font-size:14px;color:var(--muted)">—</span>
         </div>
       </div>`;
   }
@@ -124,7 +172,7 @@ Shell.register('overview', (() => {
             `<div class="ov-kpi"><span class="ov-kpi-label">${k.label}</span><span class="ov-kpi-value">${k.value}</span></div>`
           ).join('');
         } else {
-          kpisEl.innerHTML = `<div style="color:var(--muted);font-size:12px">${state}</div>`;
+          kpisEl.innerHTML = `<div style="color:var(--muted);font-size:16px">${state}</div>`;
         }
       }
 

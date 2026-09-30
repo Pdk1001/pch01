@@ -1,0 +1,35 @@
+﻿tag_name,controllogix_path,data_type,enabled,description
+SEQ_RUN,SEQ_FillerRebuilt.ST_RUN,Boolean,true,Machine running
+SEQ_STOPPED,SEQ_FillerRebuilt.ST_STOPPED,Boolean,true,Machine in Stopped state
+SEQ_HELD,SEQ_FillerRebuilt.ST_HELD,Boolean,true,Machine held/paused
+SEQ_HOLDING,SEQ_FillerRebuilt.ST_HOLDING,Boolean,true,Transitioning to Held
+SEQ_READY,SEQ_FillerRebuilt.ST_READY,Boolean,true,Machine in Ready/Idle
+SEQ_STOPPING,SEQ_FillerRebuilt.ST_STOPPING,Boolean,true,Transitioning to Stopped
+SEQ_ABORTING,SEQ_FillerRebuilt.ST_ABORTING,Boolean,true,Machine aborting
+SEQ_ABORTED,SEQ_FillerRebuilt.ST_ABRTD,Boolean,true,Machine in Aborted state
+SEQ_RESTARTING,SEQ_FillerRebuilt.ST_RESTARTING,Boolean,true,Restarting from Held
+SEQ_FLT_GEN,SEQ_FillerRebuilt.FLT_GEN,Boolean,true,General fault active
+SEQ_ESTOP,SEQ_FillerRebuilt.EStop,Boolean,true,E-stop active
+SEQ_INTERLOCK,SEQ_FillerRebuilt.Interlock,Boolean,true,Interlock preventing run
+SEQ_ALARM,SEQ_FillerRebuilt.Alarm,Boolean,true,Alarm active
+SEQ_ST_CODE,SEQ_FillerRebuilt.ST_Code,Integer,true,PackML numeric state code
+SEQ_STATUS,SEQ_FillerRebuilt.STATUS,Long,true,Full sequencer status word
+SEQ_STEP,SEQ_FillerRebuilt.STEP,Integer,true,Current sequencer step
+SEQ_FAULT_CODE,SEQ_FillerRebuilt.FAULT_Code,Integer,true,Sequencer fault code
+EM_STATUS,FREBUILT_EM.STATUS,Long,true,EM AOI status word
+EM_ST_CODE,FREBUILT_EM.ST_CODE,Integer,true,EM state code
+EM_ST_FLT,FREBUILT_EM.ST_FLT,Boolean,true,EM fault state
+EM_ST_HELD,FREBUILT_EM.ST_HELD,Boolean,true,EM held state
+EM_STEP,FREBUILT_EM.STEP,Integer,true,EM current step
+EM_FAULT_CODE,FREBUILT_EM.FAULT_Code,Integer,true,EM fault code
+EM_AUTOMAN,FREBUILT_EM.AutoMan,Boolean,true,EM auto/manual mode
+CAN_STOP,CAN_STOP,Boolean,true,Machine stopped signal
+BUILD_BACK_EN,BUILD_BACK.EN,Boolean,true,Build-back timer enabled
+BUILD_BACK_ACC,BUILD_BACK.ACC,Long,true,Build-back accumulated time
+BUILD_BACK_DN,BUILD_BACK.DN,Boolean,true,Build-back timer done
+CAN_PRODUCTION_COUNT,Empty_Can_Production_Counter,Long,true,Production counter
+CAN_TOTAL_COUNT,Empty_Can_Total_Counter,Long,true,Total counter
+INFEED_CAN_COUNT,InfeedCanCount,Long,true,Cans at infeed
+CANS_PER_MIN,CanPerMin,Long,true,Cans per minute rate
+RECIPE_TYPE_ID,CURRENT_RECIPE.TypeID,Integer,true,Active recipe type ID
+RECIPE_NAME,CURRENT_RECIPE.Name.DATA,String,true,Active recipe name string

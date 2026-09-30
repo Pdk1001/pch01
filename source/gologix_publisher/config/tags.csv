@@ -1,8 +1,14 @@
-tag_name,node_id,data_type,enabled
-Production_Rate,ns=2;s=Filler820/ProductionRate,float,true
-Total_Count,ns=2;s=Filler820/TotalCount,int64,true
-Machine_Status,ns=2;s=Filler820/Status,string,true
-Runtime_Minutes,ns=2;s=Filler820/RuntimeMinutes,int32,true
-Downtime_Minutes,ns=2;s=Filler820/DowntimeMinutes,int32,true
-Efficiency_Percent,ns=2;s=Filler820/EfficiencyPercent,float,true
-Produced_Shift,ns=2;s=Filler820/ProducedShift,int64,true
+tag_name,controllogix_path,data_type,enabled,description
+Production_Rate,SEQ_Filler820.RATE,Float,true,Production rate (pouches/min)
+Total_Count,SEQ_Filler820.TOTAL,Long,true,Total lifetime production count
+Machine_Status,SEQ_Filler820.ST_Code,Integer,true,Machine state code (0=Stopped, 1=Running, 2=Held)
+Runtime_Minutes,SEQ_Filler820.RUNTIME,Integer,true,Current shift runtime in minutes
+Downtime_Minutes,SEQ_Filler820.DOWNTIME,Integer,true,Current shift downtime in minutes
+Efficiency_Percent,SEQ_Filler820.EFFICIENCY,Float,true,Shift efficiency percentage
+Produced_Shift,SEQ_Filler820.PRODUCED_SHIFT,Long,true,Produced count this shift
+Seq_Run,SEQ_Filler820.ST_RUN,Boolean,true,Machine running state
+Seq_Stopped,SEQ_Filler820.ST_STOPPED,Boolean,true,Machine stopped state
+Seq_Held,SEQ_Filler820.ST_HELD,Boolean,true,Machine held/paused state
+Seq_Fault,SEQ_Filler820.FLT_GEN,Boolean,true,General fault active
+Seq_EStop,SEQ_Filler820.EStop,Boolean,true,Emergency stop active
+Seq_Alarm,SEQ_Filler820.Alarm,Boolean,true,Alarm condition

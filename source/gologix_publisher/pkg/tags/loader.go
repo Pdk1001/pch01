@@ -10,6 +10,7 @@ import (
 )
 
 // LoadTags reads tag definitions from a CSV file, skipping comment lines and disabled tags
+// Expected columns: tag_name, controllogix_path, data_type, enabled, description (optional)
 func LoadTags(path string) ([]types.TagDef, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -42,22 +43,25 @@ func LoadTags(path string) ([]types.TagDef, error) {
 			}
 		}
 
-		// Require at least 4 columns: tag_name, node_id, data_type, enabled
+		// Require at least 4 columns: tag_name, controllogix_path, data_type, enabled
 		if len(record) < 4 {
 			continue
 		}
 
 		// Check if tag is enabled
-		enabled := strings.TrimSpace(strings.ToLower(record[3])) == "true"
-		if !enabled {
-			continue
+		enabled := strings.ToLower(strings.TrimSpace(record[3])) == "true"
+
+		description := ""
+		if len(record) > 4 {
+			description = strings.TrimSpace(record[4])
 		}
 
 		tags = append(tags, types.TagDef{
-			Name:     strings.TrimSpace(record[0]),
-			NodeID:   strings.TrimSpace(record[1]),
-			DataType: strings.TrimSpace(record[2]),
-			Enabled:  true,
+			Name:        strings.TrimSpace(record[0]),
+			NodeID:      strings.TrimSpace(record[1]), // ControlLogix path (not OPC node ID)
+			DataType:    strings.TrimSpace(record[2]),
+			Enabled:     enabled,
+			Description: description,
 		})
 	}
 

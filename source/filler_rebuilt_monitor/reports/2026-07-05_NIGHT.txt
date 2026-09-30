@@ -1,0 +1,23 @@
+========================================
+FILLER 820 — SHIFT REPORT
+========================================
+Date:       2026-07-05
+Shift:      NIGHT (19:00 – 07:00)
+Generated:  2026-07-06 07:00:00 SAST
+
+PRODUCTION
+  Cans at start:  134429
+  Cans at end:    134429
+  Cans produced:  0
+
+TIME DISTRIBUTION (of accounted time)
+  Running:        0h 00m 00s  (0.0%)
+  Stopped:        0h 00m 00s  (0.0%)
+  Fault:          0h 05m 42s
+  Held:           0h 00m 00s
+  Build-back:     0h 00m 00s
+  Stoppages:      0 events
+
+TOP STOPPAGES BY DURATION
+  (no completed stoppage events recorded)
+========================================

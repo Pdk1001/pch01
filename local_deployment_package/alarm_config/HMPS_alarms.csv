@@ -1,0 +1,72 @@
+topic_name,tag_name,alarm_type,alarm_condition,alarm_value,delay_seconds,priority,message,enabled
+HMPS,CYCLE_STOPPED,digital_high,equals,1,0,high,HMPS Machine Stopped,true
+HMPS,FAULTS.F[0],digital_high,equals,1,0,low,HMPS: Ready to Power-On (state banner),false
+HMPS,FAULTS.F[1],digital_high,equals,1,2,medium,"HMPS: Station 1 Carton Hold Cylinders Fault",true
+HMPS,FAULTS.F[2],digital_high,equals,1,0,high,"HMPS: Station 2 Front Minors Cylinders / Safety Door-Estop Fault",true
+HMPS,FAULTS.F[3],digital_high,equals,1,2,medium,"HMPS: Station 2 Rear Minors Cylinders Fault",true
+HMPS,FAULTS.F[4],digital_high,equals,1,2,medium,"HMPS: Station 3 Rear Stop Cylinders Fault",true
+HMPS,FAULTS.F[5],digital_high,equals,1,2,medium,"HMPS: Station 3 Front Stop Cylinders Fault",true
+HMPS,FAULTS.F[6],digital_high,equals,1,2,medium,"HMPS: Station 3 Compression Cylinders Fault",true
+HMPS,FAULTS.F[7],digital_high,equals,1,2,medium,"HMPS: Outfeed Compression Cylinder Fault",true
+HMPS,FAULTS.F[8],digital_high,equals,1,2,medium,"HMPS: Row Push Cylinder Fault",true
+HMPS,FAULTS.F[9],digital_high,equals,1,2,medium,"HMPS: Loading Clamp Cylinder Fault",true
+HMPS,FAULTS.F[10],digital_high,equals,1,2,high,"HMPS: Erect Servo Not Homed",true
+HMPS,FAULTS.F[11],digital_high,equals,1,2,high,"HMPS: Index Servo Not Homed",true
+HMPS,FAULTS.F[12],digital_high,equals,1,2,high,"HMPS: Infeed Servo Not Homed",true
+HMPS,FAULTS.F[13],digital_high,equals,1,2,high,"HMPS: Loading Servos Not Homed",true
+HMPS,FAULTS.F[14],digital_high,equals,1,2,high,"HMPS: Stacking Servos Not Homed",true
+HMPS,FAULTS.F[15],digital_high,equals,1,2,high,"HMPS: VFDs Communication Card #1 Fault",true
+HMPS,FAULTS.F[16],digital_high,equals,1,2,high,"HMPS: VFDs Communication Card #2 Fault",true
+HMPS,FAULTS.F[17],digital_high,equals,1,2,high,"HMPS: Electronic Cams Enable Fault",true
+HMPS,FAULTS.F[18],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F18 (message requires verification)",false
+HMPS,FAULTS.F[19],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F19 (message requires verification)",false
+HMPS,FAULTS.F[20],digital_high,equals,1,2,high,"HMPS: Air Supply Low",true
+HMPS,FAULTS.F[21],digital_high,equals,1,2,high,"HMPS: Station 1 Vacuum Fault",true
+HMPS,FAULTS.F[22],digital_high,equals,1,2,high,"HMPS: Stacking Vacuum Fault",true
+HMPS,FAULTS.F[23],digital_high,equals,1,2,high,"HMPS: Stacking Vacuum Fault (index 23)",true
+HMPS,FAULTS.F[24],digital_high,equals,1,2,high,"HMPS: Stacking Vacuum Fault (index 24)",true
+HMPS,FAULTS.F[25],digital_high,equals,1,2,medium,"HMPS: Infeed Missing Tub",true
+HMPS,FAULTS.F[26],digital_high,equals,1,2,medium,"HMPS: Infeed Jammed Tub",true
+HMPS,FAULTS.F[27],digital_high,equals,1,2,medium,"HMPS: Index Width Auto Adjust Fault",true
+HMPS,FAULTS.F[28],digital_high,equals,1,2,medium,"HMPS: Magazine Height Auto Adjust Fault",true
+HMPS,FAULTS.F[29],digital_high,equals,1,2,medium,"HMPS: Tub Missed Lid Fault",true
+HMPS,FAULTS.F[30],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F30 (message requires verification)",false
+HMPS,FAULTS.F[31],digital_high,equals,1,0,high,"HMPS: Door 7 Opened",true
+HMPS,FAULTS.F[32],digital_high,equals,1,0,high,"HMPS: Door 8 Opened",true
+HMPS,FAULTS.F[33],digital_high,equals,1,0,high,"HMPS: Estop 7 (Remote) Pressed",true
+HMPS,FAULTS.F[34],digital_high,equals,1,0,high,"HMPS: Estop 2 Pressed",true
+HMPS,FAULTS.F[35],digital_high,equals,1,0,high,"HMPS: Estop 3 Pressed",true
+HMPS,FAULTS.F[36],digital_high,equals,1,0,high,"HMPS: Estop 4 Pressed",true
+HMPS,FAULTS.F[37],digital_high,equals,1,0,high,"HMPS: Door 1 Opened",true
+HMPS,FAULTS.F[38],digital_high,equals,1,0,high,"HMPS: Door 2 Opened",true
+HMPS,FAULTS.F[39],digital_high,equals,1,0,high,"HMPS: Door 3 Opened",true
+HMPS,FAULTS.F[40],digital_high,equals,1,0,high,"HMPS: Door 4 Opened",true
+HMPS,FAULTS.F[41],digital_high,equals,1,0,high,"HMPS: Door 5 Opened",true
+HMPS,FAULTS.F[42],digital_high,equals,1,0,high,"HMPS: Door 6 Opened",true
+HMPS,FAULTS.F[43],digital_high,equals,1,0,high,"HMPS: Estop 5 Pressed",true
+HMPS,FAULTS.F[44],digital_high,equals,1,0,high,"HMPS: Estop 6 Pressed",true
+HMPS,FAULTS.F[45],digital_high,equals,1,2,high,"HMPS: Index Not In Position (Clear Machine Required)",true
+HMPS,FAULTS.F[46],digital_high,equals,1,2,high,"HMPS: Hotmelt Not Ready",true
+HMPS,FAULTS.F[47],digital_high,equals,1,2,high,"HMPS: Erect Servo Fault",true
+HMPS,FAULTS.F[48],digital_high,equals,1,2,high,"HMPS: Index Servo Fault",true
+HMPS,FAULTS.F[49],digital_high,equals,1,2,high,"HMPS: Loading_A Servo Fault",true
+HMPS,FAULTS.F[50],digital_high,equals,1,2,high,"HMPS: Loading_B Servo Fault",true
+HMPS,FAULTS.F[51],digital_high,equals,1,2,high,"HMPS: Infeed Servo Fault",true
+HMPS,FAULTS.F[52],digital_high,equals,1,2,high,"HMPS: Stacking_A Servo Fault",true
+HMPS,FAULTS.F[53],digital_high,equals,1,2,high,"HMPS: Stacking_B Servo Fault",true
+HMPS,FAULTS.F[54],digital_high,equals,1,2,high,"HMPS: Infeed Conveyor VFD Fault",true
+HMPS,FAULTS.F[55],digital_high,equals,1,2,high,"HMPS: Loading Conveyor VFD Fault",true
+HMPS,FAULTS.F[56],digital_high,equals,1,2,high,"HMPS: Index Width VFD Fault",true
+HMPS,FAULTS.F[57],digital_high,equals,1,2,high,"HMPS: Magazine Height VFD Fault",true
+HMPS,FAULTS.F[58],digital_high,equals,1,2,high,"HMPS: Magazine Left Conveyor VFD Fault",true
+HMPS,FAULTS.F[59],digital_high,equals,1,2,high,"HMPS: Magazine Right Conveyor VFD Fault",true
+HMPS,FAULTS.F[60],digital_high,equals,1,2,high,"HMPS: Outfeed Sweeper VFD Fault",true
+HMPS,FAULTS.F[61],digital_high,equals,1,2,medium,"HMPS: Magazine Low Level Fault",true
+HMPS,FAULTS.F[62],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F62 (blank message)",false
+HMPS,FAULTS.F[63],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F63 (blank message)",false
+HMPS,FAULTS.F[64],digital_high,equals,1,5,low,"HMPS: Magazine Low Level Warning",true
+HMPS,FAULTS.F[65],digital_high,equals,1,5,low,"HMPS: Outfeed Full Warning",true
+HMPS,FAULTS.F[66],digital_high,equals,1,5,low,"HMPS: Downstream Machinery Stopped Warning",true
+HMPS,FAULTS.F[67],digital_high,equals,1,5,low,"HMPS: Hotmelt Glue Low Level Warning",true
+HMPS,FAULTS.F[68],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F68 (blank or duplicate numbering)",false
+HMPS,FAULTS.F[69],digital_high,equals,1,2,medium,"HMPS: Unknown Fault F69 (blank or duplicate numbering)",false

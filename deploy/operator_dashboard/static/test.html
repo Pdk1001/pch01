@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    <div id="log" style="font-family: monospace; background: #f0f0f0; padding: 10px; border: 1px solid #ccc;"></div>
+    
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += '<p>' + new Date().toLocaleTimeString() + ': ' + message + '</p>';
+            console.log(message);
+        }
+        
+        log('Starting WebSocket test...');
+        
+        const ws = new WebSocket('ws://localhost:8081/ws');
+        
+        ws.onopen = function() {
+            log('✅ WebSocket CONNECTED successfully');
+        };
+        
+        ws.onmessage = function(event) {
+            log('📨 Received: ' + event.data);
+        };
+        
+        ws.onclose = function(event) {
+            log('❌ WebSocket CLOSED: Code=' + event.code + ', Reason=' + event.reason);
+        };
+        
+        ws.onerror = function(error) {
+            log('🚨 WebSocket ERROR: ' + error);
+        };
+        
+        // Test connection status after 5 seconds
+        setTimeout(() => {
+            log('Connection state: ' + ws.readyState + ' (0=Connecting, 1=Open, 2=Closing, 3=Closed)');
+        }, 5000);
+    </script>
+</body>
+</html>

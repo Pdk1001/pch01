@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
@@ -18,8 +19,22 @@ import (
 )
 
 func main() {
+	// Parse command-line flags
+	operatorStation := flag.Bool("operator-station", false, "Run in operator station mode (port 8089, simplified UI)")
+	port := flag.Int("port", 0, "Override server port (0 = use default/config)")
+	flag.Parse()
+
 	// Load configuration
 	cfg := config.DefaultConfig()
+
+	// Override port if operator station mode
+	if *operatorStation {
+		cfg.Server.Port = 8089
+		log.Printf("Running in OPERATOR STATION mode (port 8089)")
+	} else if *port > 0 {
+		cfg.Server.Port = *port
+	}
+
 	log.Printf("Starting PCH01 Dashboard Service on %s:%d", cfg.Server.Host, cfg.Server.Port)
 
 	// Set Gin mode
@@ -85,15 +100,21 @@ func main() {
 
 	// Static files
 	r.Static("/static", "./static")
-	r.StaticFile("/", "./static/index.html")
+
+	// Serve operator station UI when in operator station mode
+	indexFile := "./static/index.html"
+	if *operatorStation {
+		indexFile = "./static/operator_station.html"
+	}
+	r.StaticFile("/", indexFile)
 	r.StaticFile("/favicon.ico", "./static/favicon.ico")
 
 	// SPA-friendly routes for hard refresh and deep links
 	r.GET("/dashboard", func(c *gin.Context) {
-		c.File("./static/index.html")
+		c.File(indexFile)
 	})
 	r.NoRoute(func(c *gin.Context) {
-		c.File("./static/index.html")
+		c.File(indexFile)
 	})
 
 	// WebSocket endpoint

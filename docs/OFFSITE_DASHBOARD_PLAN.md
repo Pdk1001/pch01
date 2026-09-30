@@ -1,8 +1,10 @@
 # PCH01 Off-Site Production Dashboard — Plan
 
-> **Status:** Planning / Pre-implementation  
-> **Created:** 2026-07-02  
-> **Last updated:** 2026-07-02  
+> **Status:** Planning / Pre-implementation
+> **Created:** 2026-07-02
+> **Last verified:** 2026-09-15 (header only; plan facts reflect 2026-07-02)
+
+> **Freshness rule:** Hosting details were pending as of creation. Confirm current status before resuming this workstream.
 
 ---
 

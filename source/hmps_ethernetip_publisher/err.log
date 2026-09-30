@@ -1,0 +1,15 @@
+2026/09/28 13:14:45 HMPS EtherNet/IP Publisher starting
+2026/09/28 13:14:45 PLC IP      : 192.168.1.113
+2026/09/28 13:14:45 NATS URL    : nats://10.109.10.8:4222
+2026/09/28 13:14:45 Tags file   : config/tags.csv
+2026/09/28 13:14:45 Poll interval: 1s
+2026/09/28 13:14:45 NATS topic  : plc.HMPS
+2026/09/28 13:14:45 Loaded 16 enabled tags
+2026/09/28 13:14:45 Connected to NATS at nats://10.109.10.8:4222
+2026/09/28 13:14:45 INFO Session connected controllerIp=192.168.1.113 sessionHandle=196609
+2026/09/28 13:14:45 INFO successfully opened connection controllerIp=192.168.1.113 ConnectionSize=4000 OTNetworkConnectionId=4287840258
+2026/09/28 13:14:45 Connected to PLC at 192.168.1.113
+2026/09/28 13:14:46 Reading chunk [1-16] of 16 tags
+2026/09/28 13:14:46 Chunk [1-16] read error: service returned status EmbeddedServiceError — skipping chunk
+2026/09/28 13:14:47 Reading chunk [1-16] of 16 tags
+2026/09/28 13:14:47 Chunk [1-16] read error: service returned status EmbeddedServiceError — skipping chunk

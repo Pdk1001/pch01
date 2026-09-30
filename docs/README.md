@@ -1,4 +1,13 @@
+# Documentation
+
+> **🔖 [DOCUMENTATION INDEX](../DOCUMENTATION_INDEX.md)** — Master bookmark for all date-stamped docs. Start here to navigate by task or timeline.
+
+---
+
 # PLC Monitor
+
+> **Created:** 2026-02-04 (approx.)
+> **Last verified:** 2026-09-15 (header only)
 
 A Go-based monitoring system for Allen-Bradley PLCs with NATS integration and alarm management.
 

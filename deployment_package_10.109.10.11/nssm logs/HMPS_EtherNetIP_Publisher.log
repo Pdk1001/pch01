@@ -1,0 +1,1128 @@
+2026/09/29 10:43:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:43:36 PLC IP      : 192.168.1.113
+2026/09/29 10:43:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:36 Tags file   : config/tags.csv
+2026/09/29 10:43:36 Poll interval: 1s
+2026/09/29 10:43:36 NATS topic  : plc.HMPS
+2026/09/29 10:43:36 Loaded 16 enabled tags
+2026/09/29 10:43:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:43:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:43:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:43:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:43:46 PLC IP      : 192.168.1.113
+2026/09/29 10:43:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:46 Tags file   : config/tags.csv
+2026/09/29 10:43:46 Poll interval: 1s
+2026/09/29 10:43:46 NATS topic  : plc.HMPS
+2026/09/29 10:43:46 Loaded 16 enabled tags
+2026/09/29 10:43:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:43:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:43:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:43:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:43:56 PLC IP      : 192.168.1.113
+2026/09/29 10:43:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:43:56 Tags file   : config/tags.csv
+2026/09/29 10:43:56 Poll interval: 1s
+2026/09/29 10:43:56 NATS topic  : plc.HMPS
+2026/09/29 10:43:56 Loaded 16 enabled tags
+2026/09/29 10:43:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:06 PLC IP      : 192.168.1.113
+2026/09/29 10:44:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:06 Tags file   : config/tags.csv
+2026/09/29 10:44:06 Poll interval: 1s
+2026/09/29 10:44:06 NATS topic  : plc.HMPS
+2026/09/29 10:44:06 Loaded 16 enabled tags
+2026/09/29 10:44:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:16 PLC IP      : 192.168.1.113
+2026/09/29 10:44:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:16 Tags file   : config/tags.csv
+2026/09/29 10:44:16 Poll interval: 1s
+2026/09/29 10:44:16 NATS topic  : plc.HMPS
+2026/09/29 10:44:16 Loaded 16 enabled tags
+2026/09/29 10:44:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:26 PLC IP      : 192.168.1.113
+2026/09/29 10:44:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:26 Tags file   : config/tags.csv
+2026/09/29 10:44:26 Poll interval: 1s
+2026/09/29 10:44:26 NATS topic  : plc.HMPS
+2026/09/29 10:44:26 Loaded 16 enabled tags
+2026/09/29 10:44:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:36 PLC IP      : 192.168.1.113
+2026/09/29 10:44:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:36 Tags file   : config/tags.csv
+2026/09/29 10:44:36 Poll interval: 1s
+2026/09/29 10:44:36 NATS topic  : plc.HMPS
+2026/09/29 10:44:36 Loaded 16 enabled tags
+2026/09/29 10:44:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:46 PLC IP      : 192.168.1.113
+2026/09/29 10:44:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:46 Tags file   : config/tags.csv
+2026/09/29 10:44:46 Poll interval: 1s
+2026/09/29 10:44:46 NATS topic  : plc.HMPS
+2026/09/29 10:44:46 Loaded 16 enabled tags
+2026/09/29 10:44:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:44:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:44:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:44:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:44:56 PLC IP      : 192.168.1.113
+2026/09/29 10:44:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:44:56 Tags file   : config/tags.csv
+2026/09/29 10:44:56 Poll interval: 1s
+2026/09/29 10:44:56 NATS topic  : plc.HMPS
+2026/09/29 10:44:56 Loaded 16 enabled tags
+2026/09/29 10:44:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:06 PLC IP      : 192.168.1.113
+2026/09/29 10:45:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:06 Tags file   : config/tags.csv
+2026/09/29 10:45:06 Poll interval: 1s
+2026/09/29 10:45:06 NATS topic  : plc.HMPS
+2026/09/29 10:45:06 Loaded 16 enabled tags
+2026/09/29 10:45:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:16 PLC IP      : 192.168.1.113
+2026/09/29 10:45:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:16 Tags file   : config/tags.csv
+2026/09/29 10:45:16 Poll interval: 1s
+2026/09/29 10:45:16 NATS topic  : plc.HMPS
+2026/09/29 10:45:16 Loaded 16 enabled tags
+2026/09/29 10:45:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:26 PLC IP      : 192.168.1.113
+2026/09/29 10:45:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:26 Tags file   : config/tags.csv
+2026/09/29 10:45:26 Poll interval: 1s
+2026/09/29 10:45:26 NATS topic  : plc.HMPS
+2026/09/29 10:45:26 Loaded 16 enabled tags
+2026/09/29 10:45:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:36 PLC IP      : 192.168.1.113
+2026/09/29 10:45:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:36 Tags file   : config/tags.csv
+2026/09/29 10:45:36 Poll interval: 1s
+2026/09/29 10:45:36 NATS topic  : plc.HMPS
+2026/09/29 10:45:36 Loaded 16 enabled tags
+2026/09/29 10:45:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:46 PLC IP      : 192.168.1.113
+2026/09/29 10:45:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:46 Tags file   : config/tags.csv
+2026/09/29 10:45:46 Poll interval: 1s
+2026/09/29 10:45:46 NATS topic  : plc.HMPS
+2026/09/29 10:45:46 Loaded 16 enabled tags
+2026/09/29 10:45:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:45:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:45:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:45:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:45:56 PLC IP      : 192.168.1.113
+2026/09/29 10:45:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:45:56 Tags file   : config/tags.csv
+2026/09/29 10:45:56 Poll interval: 1s
+2026/09/29 10:45:56 NATS topic  : plc.HMPS
+2026/09/29 10:45:56 Loaded 16 enabled tags
+2026/09/29 10:45:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:06 PLC IP      : 192.168.1.113
+2026/09/29 10:46:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:06 Tags file   : config/tags.csv
+2026/09/29 10:46:06 Poll interval: 1s
+2026/09/29 10:46:06 NATS topic  : plc.HMPS
+2026/09/29 10:46:06 Loaded 16 enabled tags
+2026/09/29 10:46:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:16 PLC IP      : 192.168.1.113
+2026/09/29 10:46:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:16 Tags file   : config/tags.csv
+2026/09/29 10:46:16 Poll interval: 1s
+2026/09/29 10:46:16 NATS topic  : plc.HMPS
+2026/09/29 10:46:16 Loaded 16 enabled tags
+2026/09/29 10:46:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:26 PLC IP      : 192.168.1.113
+2026/09/29 10:46:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:26 Tags file   : config/tags.csv
+2026/09/29 10:46:26 Poll interval: 1s
+2026/09/29 10:46:26 NATS topic  : plc.HMPS
+2026/09/29 10:46:26 Loaded 16 enabled tags
+2026/09/29 10:46:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:36 PLC IP      : 192.168.1.113
+2026/09/29 10:46:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:36 Tags file   : config/tags.csv
+2026/09/29 10:46:36 Poll interval: 1s
+2026/09/29 10:46:36 NATS topic  : plc.HMPS
+2026/09/29 10:46:36 Loaded 16 enabled tags
+2026/09/29 10:46:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:46 PLC IP      : 192.168.1.113
+2026/09/29 10:46:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:46 Tags file   : config/tags.csv
+2026/09/29 10:46:46 Poll interval: 1s
+2026/09/29 10:46:46 NATS topic  : plc.HMPS
+2026/09/29 10:46:46 Loaded 16 enabled tags
+2026/09/29 10:46:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:46:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:46:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:46:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:46:56 PLC IP      : 192.168.1.113
+2026/09/29 10:46:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:46:56 Tags file   : config/tags.csv
+2026/09/29 10:46:56 Poll interval: 1s
+2026/09/29 10:46:56 NATS topic  : plc.HMPS
+2026/09/29 10:46:56 Loaded 16 enabled tags
+2026/09/29 10:46:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:06 PLC IP      : 192.168.1.113
+2026/09/29 10:47:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:06 Tags file   : config/tags.csv
+2026/09/29 10:47:06 Poll interval: 1s
+2026/09/29 10:47:06 NATS topic  : plc.HMPS
+2026/09/29 10:47:06 Loaded 16 enabled tags
+2026/09/29 10:47:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:16 PLC IP      : 192.168.1.113
+2026/09/29 10:47:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:16 Tags file   : config/tags.csv
+2026/09/29 10:47:16 Poll interval: 1s
+2026/09/29 10:47:16 NATS topic  : plc.HMPS
+2026/09/29 10:47:16 Loaded 16 enabled tags
+2026/09/29 10:47:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:26 PLC IP      : 192.168.1.113
+2026/09/29 10:47:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:26 Tags file   : config/tags.csv
+2026/09/29 10:47:26 Poll interval: 1s
+2026/09/29 10:47:26 NATS topic  : plc.HMPS
+2026/09/29 10:47:26 Loaded 16 enabled tags
+2026/09/29 10:47:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:36 PLC IP      : 192.168.1.113
+2026/09/29 10:47:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:36 Tags file   : config/tags.csv
+2026/09/29 10:47:36 Poll interval: 1s
+2026/09/29 10:47:36 NATS topic  : plc.HMPS
+2026/09/29 10:47:36 Loaded 16 enabled tags
+2026/09/29 10:47:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:46 PLC IP      : 192.168.1.113
+2026/09/29 10:47:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:46 Tags file   : config/tags.csv
+2026/09/29 10:47:46 Poll interval: 1s
+2026/09/29 10:47:46 NATS topic  : plc.HMPS
+2026/09/29 10:47:46 Loaded 16 enabled tags
+2026/09/29 10:47:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:47:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:47:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:47:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:47:56 PLC IP      : 192.168.1.113
+2026/09/29 10:47:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:47:56 Tags file   : config/tags.csv
+2026/09/29 10:47:56 Poll interval: 1s
+2026/09/29 10:47:56 NATS topic  : plc.HMPS
+2026/09/29 10:47:56 Loaded 16 enabled tags
+2026/09/29 10:47:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:06 PLC IP      : 192.168.1.113
+2026/09/29 10:48:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:06 Tags file   : config/tags.csv
+2026/09/29 10:48:06 Poll interval: 1s
+2026/09/29 10:48:06 NATS topic  : plc.HMPS
+2026/09/29 10:48:06 Loaded 16 enabled tags
+2026/09/29 10:48:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:16 PLC IP      : 192.168.1.113
+2026/09/29 10:48:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:16 Tags file   : config/tags.csv
+2026/09/29 10:48:16 Poll interval: 1s
+2026/09/29 10:48:16 NATS topic  : plc.HMPS
+2026/09/29 10:48:16 Loaded 16 enabled tags
+2026/09/29 10:48:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:26 PLC IP      : 192.168.1.113
+2026/09/29 10:48:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:26 Tags file   : config/tags.csv
+2026/09/29 10:48:26 Poll interval: 1s
+2026/09/29 10:48:26 NATS topic  : plc.HMPS
+2026/09/29 10:48:26 Loaded 16 enabled tags
+2026/09/29 10:48:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:36 PLC IP      : 192.168.1.113
+2026/09/29 10:48:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:36 Tags file   : config/tags.csv
+2026/09/29 10:48:36 Poll interval: 1s
+2026/09/29 10:48:36 NATS topic  : plc.HMPS
+2026/09/29 10:48:36 Loaded 16 enabled tags
+2026/09/29 10:48:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:46 PLC IP      : 192.168.1.113
+2026/09/29 10:48:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:46 Tags file   : config/tags.csv
+2026/09/29 10:48:46 Poll interval: 1s
+2026/09/29 10:48:46 NATS topic  : plc.HMPS
+2026/09/29 10:48:46 Loaded 16 enabled tags
+2026/09/29 10:48:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:48:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:48:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:48:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:48:56 PLC IP      : 192.168.1.113
+2026/09/29 10:48:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:48:56 Tags file   : config/tags.csv
+2026/09/29 10:48:56 Poll interval: 1s
+2026/09/29 10:48:56 NATS topic  : plc.HMPS
+2026/09/29 10:48:56 Loaded 16 enabled tags
+2026/09/29 10:48:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:06 PLC IP      : 192.168.1.113
+2026/09/29 10:49:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:06 Tags file   : config/tags.csv
+2026/09/29 10:49:06 Poll interval: 1s
+2026/09/29 10:49:06 NATS topic  : plc.HMPS
+2026/09/29 10:49:06 Loaded 16 enabled tags
+2026/09/29 10:49:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:16 PLC IP      : 192.168.1.113
+2026/09/29 10:49:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:16 Tags file   : config/tags.csv
+2026/09/29 10:49:16 Poll interval: 1s
+2026/09/29 10:49:16 NATS topic  : plc.HMPS
+2026/09/29 10:49:16 Loaded 16 enabled tags
+2026/09/29 10:49:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:26 PLC IP      : 192.168.1.113
+2026/09/29 10:49:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:26 Tags file   : config/tags.csv
+2026/09/29 10:49:26 Poll interval: 1s
+2026/09/29 10:49:26 NATS topic  : plc.HMPS
+2026/09/29 10:49:26 Loaded 16 enabled tags
+2026/09/29 10:49:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:36 PLC IP      : 192.168.1.113
+2026/09/29 10:49:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:36 Tags file   : config/tags.csv
+2026/09/29 10:49:36 Poll interval: 1s
+2026/09/29 10:49:36 NATS topic  : plc.HMPS
+2026/09/29 10:49:36 Loaded 16 enabled tags
+2026/09/29 10:49:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:46 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:46 PLC IP      : 192.168.1.113
+2026/09/29 10:49:46 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:46 Tags file   : config/tags.csv
+2026/09/29 10:49:46 Poll interval: 1s
+2026/09/29 10:49:46 NATS topic  : plc.HMPS
+2026/09/29 10:49:46 Loaded 16 enabled tags
+2026/09/29 10:49:46 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:49:56 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:49:56 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:49:56 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:49:56 PLC IP      : 192.168.1.113
+2026/09/29 10:49:56 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:49:56 Tags file   : config/tags.csv
+2026/09/29 10:49:56 Poll interval: 1s
+2026/09/29 10:49:56 NATS topic  : plc.HMPS
+2026/09/29 10:49:56 Loaded 16 enabled tags
+2026/09/29 10:49:56 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:06 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:06 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:06 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:06 PLC IP      : 192.168.1.113
+2026/09/29 10:50:06 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:06 Tags file   : config/tags.csv
+2026/09/29 10:50:06 Poll interval: 1s
+2026/09/29 10:50:06 NATS topic  : plc.HMPS
+2026/09/29 10:50:06 Loaded 16 enabled tags
+2026/09/29 10:50:06 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:16 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:16 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:16 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:16 PLC IP      : 192.168.1.113
+2026/09/29 10:50:16 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:16 Tags file   : config/tags.csv
+2026/09/29 10:50:16 Poll interval: 1s
+2026/09/29 10:50:16 NATS topic  : plc.HMPS
+2026/09/29 10:50:16 Loaded 16 enabled tags
+2026/09/29 10:50:16 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:26 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:26 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:26 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:26 PLC IP      : 192.168.1.113
+2026/09/29 10:50:26 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:26 Tags file   : config/tags.csv
+2026/09/29 10:50:26 Poll interval: 1s
+2026/09/29 10:50:26 NATS topic  : plc.HMPS
+2026/09/29 10:50:26 Loaded 16 enabled tags
+2026/09/29 10:50:26 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:36 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:36 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:36 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:36 PLC IP      : 192.168.1.113
+2026/09/29 10:50:36 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:36 Tags file   : config/tags.csv
+2026/09/29 10:50:36 Poll interval: 1s
+2026/09/29 10:50:36 NATS topic  : plc.HMPS
+2026/09/29 10:50:36 Loaded 16 enabled tags
+2026/09/29 10:50:36 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:46 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:46 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:47 PLC IP      : 192.168.1.113
+2026/09/29 10:50:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:47 Tags file   : config/tags.csv
+2026/09/29 10:50:47 Poll interval: 1s
+2026/09/29 10:50:47 NATS topic  : plc.HMPS
+2026/09/29 10:50:47 Loaded 16 enabled tags
+2026/09/29 10:50:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:50:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:50:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:50:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:50:57 PLC IP      : 192.168.1.113
+2026/09/29 10:50:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:50:57 Tags file   : config/tags.csv
+2026/09/29 10:50:57 Poll interval: 1s
+2026/09/29 10:50:57 NATS topic  : plc.HMPS
+2026/09/29 10:50:57 Loaded 16 enabled tags
+2026/09/29 10:50:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:07 PLC IP      : 192.168.1.113
+2026/09/29 10:51:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:07 Tags file   : config/tags.csv
+2026/09/29 10:51:07 Poll interval: 1s
+2026/09/29 10:51:07 NATS topic  : plc.HMPS
+2026/09/29 10:51:07 Loaded 16 enabled tags
+2026/09/29 10:51:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:17 PLC IP      : 192.168.1.113
+2026/09/29 10:51:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:17 Tags file   : config/tags.csv
+2026/09/29 10:51:17 Poll interval: 1s
+2026/09/29 10:51:17 NATS topic  : plc.HMPS
+2026/09/29 10:51:17 Loaded 16 enabled tags
+2026/09/29 10:51:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:27 PLC IP      : 192.168.1.113
+2026/09/29 10:51:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:27 Tags file   : config/tags.csv
+2026/09/29 10:51:27 Poll interval: 1s
+2026/09/29 10:51:27 NATS topic  : plc.HMPS
+2026/09/29 10:51:27 Loaded 16 enabled tags
+2026/09/29 10:51:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:37 PLC IP      : 192.168.1.113
+2026/09/29 10:51:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:37 Tags file   : config/tags.csv
+2026/09/29 10:51:37 Poll interval: 1s
+2026/09/29 10:51:37 NATS topic  : plc.HMPS
+2026/09/29 10:51:37 Loaded 16 enabled tags
+2026/09/29 10:51:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:47 PLC IP      : 192.168.1.113
+2026/09/29 10:51:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:47 Tags file   : config/tags.csv
+2026/09/29 10:51:47 Poll interval: 1s
+2026/09/29 10:51:47 NATS topic  : plc.HMPS
+2026/09/29 10:51:47 Loaded 16 enabled tags
+2026/09/29 10:51:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:51:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:51:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:51:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:51:57 PLC IP      : 192.168.1.113
+2026/09/29 10:51:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:51:57 Tags file   : config/tags.csv
+2026/09/29 10:51:57 Poll interval: 1s
+2026/09/29 10:51:57 NATS topic  : plc.HMPS
+2026/09/29 10:51:57 Loaded 16 enabled tags
+2026/09/29 10:51:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:07 PLC IP      : 192.168.1.113
+2026/09/29 10:52:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:07 Tags file   : config/tags.csv
+2026/09/29 10:52:07 Poll interval: 1s
+2026/09/29 10:52:07 NATS topic  : plc.HMPS
+2026/09/29 10:52:07 Loaded 16 enabled tags
+2026/09/29 10:52:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:17 PLC IP      : 192.168.1.113
+2026/09/29 10:52:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:17 Tags file   : config/tags.csv
+2026/09/29 10:52:17 Poll interval: 1s
+2026/09/29 10:52:17 NATS topic  : plc.HMPS
+2026/09/29 10:52:17 Loaded 16 enabled tags
+2026/09/29 10:52:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:27 PLC IP      : 192.168.1.113
+2026/09/29 10:52:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:27 Tags file   : config/tags.csv
+2026/09/29 10:52:27 Poll interval: 1s
+2026/09/29 10:52:27 NATS topic  : plc.HMPS
+2026/09/29 10:52:27 Loaded 16 enabled tags
+2026/09/29 10:52:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:37 PLC IP      : 192.168.1.113
+2026/09/29 10:52:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:37 Tags file   : config/tags.csv
+2026/09/29 10:52:37 Poll interval: 1s
+2026/09/29 10:52:37 NATS topic  : plc.HMPS
+2026/09/29 10:52:37 Loaded 16 enabled tags
+2026/09/29 10:52:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:47 PLC IP      : 192.168.1.113
+2026/09/29 10:52:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:47 Tags file   : config/tags.csv
+2026/09/29 10:52:47 Poll interval: 1s
+2026/09/29 10:52:47 NATS topic  : plc.HMPS
+2026/09/29 10:52:47 Loaded 16 enabled tags
+2026/09/29 10:52:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:52:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:52:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:52:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:52:57 PLC IP      : 192.168.1.113
+2026/09/29 10:52:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:52:57 Tags file   : config/tags.csv
+2026/09/29 10:52:57 Poll interval: 1s
+2026/09/29 10:52:57 NATS topic  : plc.HMPS
+2026/09/29 10:52:57 Loaded 16 enabled tags
+2026/09/29 10:52:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:07 PLC IP      : 192.168.1.113
+2026/09/29 10:53:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:07 Tags file   : config/tags.csv
+2026/09/29 10:53:07 Poll interval: 1s
+2026/09/29 10:53:07 NATS topic  : plc.HMPS
+2026/09/29 10:53:07 Loaded 16 enabled tags
+2026/09/29 10:53:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:17 PLC IP      : 192.168.1.113
+2026/09/29 10:53:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:17 Tags file   : config/tags.csv
+2026/09/29 10:53:17 Poll interval: 1s
+2026/09/29 10:53:17 NATS topic  : plc.HMPS
+2026/09/29 10:53:17 Loaded 16 enabled tags
+2026/09/29 10:53:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:27 PLC IP      : 192.168.1.113
+2026/09/29 10:53:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:27 Tags file   : config/tags.csv
+2026/09/29 10:53:27 Poll interval: 1s
+2026/09/29 10:53:27 NATS topic  : plc.HMPS
+2026/09/29 10:53:27 Loaded 16 enabled tags
+2026/09/29 10:53:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:37 PLC IP      : 192.168.1.113
+2026/09/29 10:53:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:37 Tags file   : config/tags.csv
+2026/09/29 10:53:37 Poll interval: 1s
+2026/09/29 10:53:37 NATS topic  : plc.HMPS
+2026/09/29 10:53:37 Loaded 16 enabled tags
+2026/09/29 10:53:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:47 PLC IP      : 192.168.1.113
+2026/09/29 10:53:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:47 Tags file   : config/tags.csv
+2026/09/29 10:53:47 Poll interval: 1s
+2026/09/29 10:53:47 NATS topic  : plc.HMPS
+2026/09/29 10:53:47 Loaded 16 enabled tags
+2026/09/29 10:53:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:53:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:53:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:53:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:53:57 PLC IP      : 192.168.1.113
+2026/09/29 10:53:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:53:57 Tags file   : config/tags.csv
+2026/09/29 10:53:57 Poll interval: 1s
+2026/09/29 10:53:57 NATS topic  : plc.HMPS
+2026/09/29 10:53:57 Loaded 16 enabled tags
+2026/09/29 10:53:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:07 PLC IP      : 192.168.1.113
+2026/09/29 10:54:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:07 Tags file   : config/tags.csv
+2026/09/29 10:54:07 Poll interval: 1s
+2026/09/29 10:54:07 NATS topic  : plc.HMPS
+2026/09/29 10:54:07 Loaded 16 enabled tags
+2026/09/29 10:54:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:17 PLC IP      : 192.168.1.113
+2026/09/29 10:54:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:17 Tags file   : config/tags.csv
+2026/09/29 10:54:17 Poll interval: 1s
+2026/09/29 10:54:17 NATS topic  : plc.HMPS
+2026/09/29 10:54:17 Loaded 16 enabled tags
+2026/09/29 10:54:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:27 PLC IP      : 192.168.1.113
+2026/09/29 10:54:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:27 Tags file   : config/tags.csv
+2026/09/29 10:54:27 Poll interval: 1s
+2026/09/29 10:54:27 NATS topic  : plc.HMPS
+2026/09/29 10:54:27 Loaded 16 enabled tags
+2026/09/29 10:54:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:37 PLC IP      : 192.168.1.113
+2026/09/29 10:54:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:37 Tags file   : config/tags.csv
+2026/09/29 10:54:37 Poll interval: 1s
+2026/09/29 10:54:37 NATS topic  : plc.HMPS
+2026/09/29 10:54:37 Loaded 16 enabled tags
+2026/09/29 10:54:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:47 PLC IP      : 192.168.1.113
+2026/09/29 10:54:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:47 Tags file   : config/tags.csv
+2026/09/29 10:54:47 Poll interval: 1s
+2026/09/29 10:54:47 NATS topic  : plc.HMPS
+2026/09/29 10:54:47 Loaded 16 enabled tags
+2026/09/29 10:54:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:54:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:54:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:54:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:54:57 PLC IP      : 192.168.1.113
+2026/09/29 10:54:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:54:57 Tags file   : config/tags.csv
+2026/09/29 10:54:57 Poll interval: 1s
+2026/09/29 10:54:57 NATS topic  : plc.HMPS
+2026/09/29 10:54:57 Loaded 16 enabled tags
+2026/09/29 10:54:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:07 PLC IP      : 192.168.1.113
+2026/09/29 10:55:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:07 Tags file   : config/tags.csv
+2026/09/29 10:55:07 Poll interval: 1s
+2026/09/29 10:55:07 NATS topic  : plc.HMPS
+2026/09/29 10:55:07 Loaded 16 enabled tags
+2026/09/29 10:55:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:17 PLC IP      : 192.168.1.113
+2026/09/29 10:55:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:17 Tags file   : config/tags.csv
+2026/09/29 10:55:17 Poll interval: 1s
+2026/09/29 10:55:17 NATS topic  : plc.HMPS
+2026/09/29 10:55:17 Loaded 16 enabled tags
+2026/09/29 10:55:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:27 PLC IP      : 192.168.1.113
+2026/09/29 10:55:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:27 Tags file   : config/tags.csv
+2026/09/29 10:55:27 Poll interval: 1s
+2026/09/29 10:55:27 NATS topic  : plc.HMPS
+2026/09/29 10:55:27 Loaded 16 enabled tags
+2026/09/29 10:55:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:37 PLC IP      : 192.168.1.113
+2026/09/29 10:55:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:37 Tags file   : config/tags.csv
+2026/09/29 10:55:37 Poll interval: 1s
+2026/09/29 10:55:37 NATS topic  : plc.HMPS
+2026/09/29 10:55:37 Loaded 16 enabled tags
+2026/09/29 10:55:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:47 PLC IP      : 192.168.1.113
+2026/09/29 10:55:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:47 Tags file   : config/tags.csv
+2026/09/29 10:55:47 Poll interval: 1s
+2026/09/29 10:55:47 NATS topic  : plc.HMPS
+2026/09/29 10:55:47 Loaded 16 enabled tags
+2026/09/29 10:55:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:55:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:55:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:55:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:55:57 PLC IP      : 192.168.1.113
+2026/09/29 10:55:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:55:57 Tags file   : config/tags.csv
+2026/09/29 10:55:57 Poll interval: 1s
+2026/09/29 10:55:57 NATS topic  : plc.HMPS
+2026/09/29 10:55:57 Loaded 16 enabled tags
+2026/09/29 10:55:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:07 PLC IP      : 192.168.1.113
+2026/09/29 10:56:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:07 Tags file   : config/tags.csv
+2026/09/29 10:56:07 Poll interval: 1s
+2026/09/29 10:56:07 NATS topic  : plc.HMPS
+2026/09/29 10:56:07 Loaded 16 enabled tags
+2026/09/29 10:56:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:17 PLC IP      : 192.168.1.113
+2026/09/29 10:56:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:17 Tags file   : config/tags.csv
+2026/09/29 10:56:17 Poll interval: 1s
+2026/09/29 10:56:17 NATS topic  : plc.HMPS
+2026/09/29 10:56:17 Loaded 16 enabled tags
+2026/09/29 10:56:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:27 PLC IP      : 192.168.1.113
+2026/09/29 10:56:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:27 Tags file   : config/tags.csv
+2026/09/29 10:56:27 Poll interval: 1s
+2026/09/29 10:56:27 NATS topic  : plc.HMPS
+2026/09/29 10:56:27 Loaded 16 enabled tags
+2026/09/29 10:56:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:37 PLC IP      : 192.168.1.113
+2026/09/29 10:56:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:37 Tags file   : config/tags.csv
+2026/09/29 10:56:37 Poll interval: 1s
+2026/09/29 10:56:37 NATS topic  : plc.HMPS
+2026/09/29 10:56:37 Loaded 16 enabled tags
+2026/09/29 10:56:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:47 PLC IP      : 192.168.1.113
+2026/09/29 10:56:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:47 Tags file   : config/tags.csv
+2026/09/29 10:56:47 Poll interval: 1s
+2026/09/29 10:56:47 NATS topic  : plc.HMPS
+2026/09/29 10:56:47 Loaded 16 enabled tags
+2026/09/29 10:56:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:56:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:56:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:56:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:56:57 PLC IP      : 192.168.1.113
+2026/09/29 10:56:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:56:57 Tags file   : config/tags.csv
+2026/09/29 10:56:57 Poll interval: 1s
+2026/09/29 10:56:57 NATS topic  : plc.HMPS
+2026/09/29 10:56:57 Loaded 16 enabled tags
+2026/09/29 10:56:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:07 PLC IP      : 192.168.1.113
+2026/09/29 10:57:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:07 Tags file   : config/tags.csv
+2026/09/29 10:57:07 Poll interval: 1s
+2026/09/29 10:57:07 NATS topic  : plc.HMPS
+2026/09/29 10:57:07 Loaded 16 enabled tags
+2026/09/29 10:57:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:17 PLC IP      : 192.168.1.113
+2026/09/29 10:57:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:17 Tags file   : config/tags.csv
+2026/09/29 10:57:17 Poll interval: 1s
+2026/09/29 10:57:17 NATS topic  : plc.HMPS
+2026/09/29 10:57:17 Loaded 16 enabled tags
+2026/09/29 10:57:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:27 PLC IP      : 192.168.1.113
+2026/09/29 10:57:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:27 Tags file   : config/tags.csv
+2026/09/29 10:57:27 Poll interval: 1s
+2026/09/29 10:57:27 NATS topic  : plc.HMPS
+2026/09/29 10:57:27 Loaded 16 enabled tags
+2026/09/29 10:57:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:37 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:37 PLC IP      : 192.168.1.113
+2026/09/29 10:57:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:37 Tags file   : config/tags.csv
+2026/09/29 10:57:37 Poll interval: 1s
+2026/09/29 10:57:37 NATS topic  : plc.HMPS
+2026/09/29 10:57:37 Loaded 16 enabled tags
+2026/09/29 10:57:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:47 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:47 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:47 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:47 PLC IP      : 192.168.1.113
+2026/09/29 10:57:47 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:47 Tags file   : config/tags.csv
+2026/09/29 10:57:47 Poll interval: 1s
+2026/09/29 10:57:47 NATS topic  : plc.HMPS
+2026/09/29 10:57:47 Loaded 16 enabled tags
+2026/09/29 10:57:47 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:57:57 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:57:57 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:57:57 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:57:57 PLC IP      : 192.168.1.113
+2026/09/29 10:57:57 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:57:57 Tags file   : config/tags.csv
+2026/09/29 10:57:57 Poll interval: 1s
+2026/09/29 10:57:57 NATS topic  : plc.HMPS
+2026/09/29 10:57:57 Loaded 16 enabled tags
+2026/09/29 10:57:57 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:07 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:07 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:07 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:07 PLC IP      : 192.168.1.113
+2026/09/29 10:58:07 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:07 Tags file   : config/tags.csv
+2026/09/29 10:58:07 Poll interval: 1s
+2026/09/29 10:58:07 NATS topic  : plc.HMPS
+2026/09/29 10:58:07 Loaded 16 enabled tags
+2026/09/29 10:58:07 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:17 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:17 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:17 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:17 PLC IP      : 192.168.1.113
+2026/09/29 10:58:17 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:17 Tags file   : config/tags.csv
+2026/09/29 10:58:17 Poll interval: 1s
+2026/09/29 10:58:17 NATS topic  : plc.HMPS
+2026/09/29 10:58:17 Loaded 16 enabled tags
+2026/09/29 10:58:17 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:27 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:27 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:27 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:27 PLC IP      : 192.168.1.113
+2026/09/29 10:58:27 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:27 Tags file   : config/tags.csv
+2026/09/29 10:58:27 Poll interval: 1s
+2026/09/29 10:58:27 NATS topic  : plc.HMPS
+2026/09/29 10:58:27 Loaded 16 enabled tags
+2026/09/29 10:58:27 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:37 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:37 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:38 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:38 PLC IP      : 192.168.1.113
+2026/09/29 10:58:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:38 Tags file   : config/tags.csv
+2026/09/29 10:58:38 Poll interval: 1s
+2026/09/29 10:58:38 NATS topic  : plc.HMPS
+2026/09/29 10:58:38 Loaded 16 enabled tags
+2026/09/29 10:58:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:48 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:48 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:48 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:48 PLC IP      : 192.168.1.113
+2026/09/29 10:58:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:48 Tags file   : config/tags.csv
+2026/09/29 10:58:48 Poll interval: 1s
+2026/09/29 10:58:48 NATS topic  : plc.HMPS
+2026/09/29 10:58:48 Loaded 16 enabled tags
+2026/09/29 10:58:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:58:58 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:58:58 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:58:58 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:58:58 PLC IP      : 192.168.1.113
+2026/09/29 10:58:58 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:58:58 Tags file   : config/tags.csv
+2026/09/29 10:58:58 Poll interval: 1s
+2026/09/29 10:58:58 NATS topic  : plc.HMPS
+2026/09/29 10:58:58 Loaded 16 enabled tags
+2026/09/29 10:58:58 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:08 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:08 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:08 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:08 PLC IP      : 192.168.1.113
+2026/09/29 10:59:08 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:08 Tags file   : config/tags.csv
+2026/09/29 10:59:08 Poll interval: 1s
+2026/09/29 10:59:08 NATS topic  : plc.HMPS
+2026/09/29 10:59:08 Loaded 16 enabled tags
+2026/09/29 10:59:08 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:18 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:18 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:18 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:18 PLC IP      : 192.168.1.113
+2026/09/29 10:59:18 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:18 Tags file   : config/tags.csv
+2026/09/29 10:59:18 Poll interval: 1s
+2026/09/29 10:59:18 NATS topic  : plc.HMPS
+2026/09/29 10:59:18 Loaded 16 enabled tags
+2026/09/29 10:59:18 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:28 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:28 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:28 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:28 PLC IP      : 192.168.1.113
+2026/09/29 10:59:28 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:28 Tags file   : config/tags.csv
+2026/09/29 10:59:28 Poll interval: 1s
+2026/09/29 10:59:28 NATS topic  : plc.HMPS
+2026/09/29 10:59:28 Loaded 16 enabled tags
+2026/09/29 10:59:28 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:38 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:38 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:38 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:38 PLC IP      : 192.168.1.113
+2026/09/29 10:59:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:38 Tags file   : config/tags.csv
+2026/09/29 10:59:38 Poll interval: 1s
+2026/09/29 10:59:38 NATS topic  : plc.HMPS
+2026/09/29 10:59:38 Loaded 16 enabled tags
+2026/09/29 10:59:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:48 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:48 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:48 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:48 PLC IP      : 192.168.1.113
+2026/09/29 10:59:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:48 Tags file   : config/tags.csv
+2026/09/29 10:59:48 Poll interval: 1s
+2026/09/29 10:59:48 NATS topic  : plc.HMPS
+2026/09/29 10:59:48 Loaded 16 enabled tags
+2026/09/29 10:59:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 10:59:58 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 10:59:58 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 10:59:58 HMPS EtherNet/IP Publisher starting
+2026/09/29 10:59:58 PLC IP      : 192.168.1.113
+2026/09/29 10:59:58 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 10:59:58 Tags file   : config/tags.csv
+2026/09/29 10:59:58 Poll interval: 1s
+2026/09/29 10:59:58 NATS topic  : plc.HMPS
+2026/09/29 10:59:58 Loaded 16 enabled tags
+2026/09/29 10:59:58 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:08 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:08 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:08 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:08 PLC IP      : 192.168.1.113
+2026/09/29 11:00:08 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:08 Tags file   : config/tags.csv
+2026/09/29 11:00:08 Poll interval: 1s
+2026/09/29 11:00:08 NATS topic  : plc.HMPS
+2026/09/29 11:00:08 Loaded 16 enabled tags
+2026/09/29 11:00:08 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:18 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:18 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:18 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:18 PLC IP      : 192.168.1.113
+2026/09/29 11:00:18 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:18 Tags file   : config/tags.csv
+2026/09/29 11:00:18 Poll interval: 1s
+2026/09/29 11:00:18 NATS topic  : plc.HMPS
+2026/09/29 11:00:18 Loaded 16 enabled tags
+2026/09/29 11:00:18 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:28 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:28 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:28 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:28 PLC IP      : 192.168.1.113
+2026/09/29 11:00:28 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:28 Tags file   : config/tags.csv
+2026/09/29 11:00:28 Poll interval: 1s
+2026/09/29 11:00:28 NATS topic  : plc.HMPS
+2026/09/29 11:00:28 Loaded 16 enabled tags
+2026/09/29 11:00:28 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:38 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:38 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:38 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:38 PLC IP      : 192.168.1.113
+2026/09/29 11:00:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:38 Tags file   : config/tags.csv
+2026/09/29 11:00:38 Poll interval: 1s
+2026/09/29 11:00:38 NATS topic  : plc.HMPS
+2026/09/29 11:00:38 Loaded 16 enabled tags
+2026/09/29 11:00:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:48 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:48 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:48 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:48 PLC IP      : 192.168.1.113
+2026/09/29 11:00:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:48 Tags file   : config/tags.csv
+2026/09/29 11:00:48 Poll interval: 1s
+2026/09/29 11:00:48 NATS topic  : plc.HMPS
+2026/09/29 11:00:48 Loaded 16 enabled tags
+2026/09/29 11:00:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:00:58 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:00:58 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:00:58 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:00:58 PLC IP      : 192.168.1.113
+2026/09/29 11:00:58 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:00:58 Tags file   : config/tags.csv
+2026/09/29 11:00:58 Poll interval: 1s
+2026/09/29 11:00:58 NATS topic  : plc.HMPS
+2026/09/29 11:00:58 Loaded 16 enabled tags
+2026/09/29 11:00:58 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:08 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:08 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:08 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:08 PLC IP      : 192.168.1.113
+2026/09/29 11:01:08 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:08 Tags file   : config/tags.csv
+2026/09/29 11:01:08 Poll interval: 1s
+2026/09/29 11:01:08 NATS topic  : plc.HMPS
+2026/09/29 11:01:08 Loaded 16 enabled tags
+2026/09/29 11:01:08 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:18 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:18 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:18 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:18 PLC IP      : 192.168.1.113
+2026/09/29 11:01:18 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:18 Tags file   : config/tags.csv
+2026/09/29 11:01:18 Poll interval: 1s
+2026/09/29 11:01:18 NATS topic  : plc.HMPS
+2026/09/29 11:01:18 Loaded 16 enabled tags
+2026/09/29 11:01:18 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:28 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:28 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:28 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:28 PLC IP      : 192.168.1.113
+2026/09/29 11:01:28 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:28 Tags file   : config/tags.csv
+2026/09/29 11:01:28 Poll interval: 1s
+2026/09/29 11:01:28 NATS topic  : plc.HMPS
+2026/09/29 11:01:28 Loaded 16 enabled tags
+2026/09/29 11:01:28 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:38 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:38 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:38 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:38 PLC IP      : 192.168.1.113
+2026/09/29 11:01:38 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:38 Tags file   : config/tags.csv
+2026/09/29 11:01:38 Poll interval: 1s
+2026/09/29 11:01:38 NATS topic  : plc.HMPS
+2026/09/29 11:01:38 Loaded 16 enabled tags
+2026/09/29 11:01:38 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:48 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:48 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:48 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:48 PLC IP      : 192.168.1.113
+2026/09/29 11:01:48 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:48 Tags file   : config/tags.csv
+2026/09/29 11:01:48 Poll interval: 1s
+2026/09/29 11:01:48 NATS topic  : plc.HMPS
+2026/09/29 11:01:48 Loaded 16 enabled tags
+2026/09/29 11:01:48 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:01:58 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:01:58 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:01:58 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:01:58 PLC IP      : 192.168.1.113
+2026/09/29 11:01:58 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:01:58 Tags file   : config/tags.csv
+2026/09/29 11:01:58 Poll interval: 1s
+2026/09/29 11:01:58 NATS topic  : plc.HMPS
+2026/09/29 11:01:58 Loaded 16 enabled tags
+2026/09/29 11:01:58 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:02:08 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:02:08 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:02:08 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:02:08 PLC IP      : 192.168.1.113
+2026/09/29 11:02:08 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:02:08 Tags file   : config/tags.csv
+2026/09/29 11:02:08 Poll interval: 1s
+2026/09/29 11:02:08 NATS topic  : plc.HMPS
+2026/09/29 11:02:08 Loaded 16 enabled tags
+2026/09/29 11:02:08 Connected to NATS at nats://10.109.10.8:4222
+2026/09/29 11:02:18 ERROR cannot connect to controller controllerIp=192.168.1.113 err="dial tcp 192.168.1.113:44818: i/o timeout"
+2026/09/29 11:02:18 Failed to connect to PLC at 192.168.1.113: cannot connect to controller: dial tcp 192.168.1.113:44818: i/o timeout
+2026/09/29 11:02:18 HMPS EtherNet/IP Publisher starting
+2026/09/29 11:02:18 PLC IP      : 192.168.1.113
+2026/09/29 11:02:18 NATS URL    : nats://10.109.10.8:4222
+2026/09/29 11:02:18 Tags file   : config/tags.csv
+2026/09/29 11:02:18 Poll interval: 1s
+2026/09/29 11:02:18 NATS topic  : plc.HMPS
+2026/09/29 11:02:18 Loaded 16 enabled tags
+2026/09/29 11:02:18 Connected to NATS at nats://10.109.10.8:4222

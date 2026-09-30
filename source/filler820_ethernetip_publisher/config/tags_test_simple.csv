@@ -1,0 +1,5 @@
+tag_name,controllogix_path,data_type,enabled,description
+SEQ_RUN,SEQ_Filler820.ST_RUN,Boolean,true,Machine running - authoritative run state
+SEQ_STOPPED,SEQ_Filler820.ST_STOPPED,Boolean,true,Machine in Stopped state
+SEQ_HELD,SEQ_Filler820.ST_HELD,Boolean,true,Machine held/paused
+CAN_PRODUCTION_COUNT,Empty_Can_Production_Counter,Long,true,Empty can production counter

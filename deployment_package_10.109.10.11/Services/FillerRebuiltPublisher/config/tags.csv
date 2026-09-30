@@ -1,0 +1,13 @@
+﻿tag_name,controllogix_path,data_type,enabled,description
+# ─── Machine running state ───────────────────────────────────────────────────
+CAN_STOP,CAN_STOP,Boolean,true,Machine stopped signal
+ESTOP_ACTIVE,ESTOP,Boolean,true,E-stop button pressed
+BLOWER_RUN,BLOWER,Boolean,true,Blower motor running
+AUTOMAN_MODE,AutoMan,Integer,true,Auto(1)/Manual(0) mode selector
+# ─── Can counters ─────────────────────────────────────────────────────────────
+CAN_PRODUCTION_COUNT,Empty_Can_Production_Counter,Long,true,Production counter
+CAN_TOTAL_COUNT,Empty_Can_Total_Counter,Long,true,Total counter
+INFEED_CAN_COUNT,InfeedCanCount,Long,true,Cans at infeed
+CANS_PER_MIN,CanPerMin,Long,true,Cans per minute rate
+# ─── Production bits ─────────────────────────────────────────────────────────
+FILLERFRB_BITS,FillerREBUILT_Bits,Long,true,FillerRebuilt state bits (bit 0 = Lid Open, bit 3 = Piston Open)

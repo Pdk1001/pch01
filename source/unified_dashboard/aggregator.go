@@ -417,10 +417,10 @@ func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, err
 // Mock data functions for local development/testing
 func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
 	statuses := []string{"RUNNING", "STOPPED", "HELD", "OFFLINE", "RUNNING", "STOPPED"}
-	rates := []float64{120.5, 95.3, 110.2, 0, 35.2, 31.8}                    // Cans/min for f820,frb,hmps; Pouches/min for vp1,vp2
-	runtimes := []int{465, 420, 480, 0, 450, 420}                            // Minutes
-	downtimes := []int{45, 60, 30, 0, 50, 60}                                // Minutes
-	efficiencies := []float64{91.2, 87.5, 94.1, 0, 85.3, 80.1}               // Percentage
+	rates := []float64{120.5, 95.3, 110.2, 0, 35.2, 31.8}      // Cans/min for f820,frb,hmps; Pouches/min for vp1,vp2
+	runtimes := []int{465, 420, 480, 0, 450, 420}              // Minutes
+	downtimes := []int{45, 60, 30, 0, 50, 60}                  // Minutes
+	efficiencies := []float64{91.2, 87.5, 94.1, 0, 85.3, 80.1} // Percentage
 
 	statusIdx := 0
 	if machine.ID == "filler_rebuilt" {
@@ -437,7 +437,7 @@ func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
 	produced := int64(1250 + len(machine.ID)*50)
 	total := int64(125420 + len(machine.ID)*1000)
 	if machine.ID == "vp1" {
-		produced = int64(1575 + len(machine.ID)*40)  // More pouches per shift
+		produced = int64(1575 + len(machine.ID)*40) // More pouches per shift
 		total = int64(98750 + len(machine.ID)*900)
 	} else if machine.ID == "vp2" {
 		produced = int64(1350 + len(machine.ID)*35)

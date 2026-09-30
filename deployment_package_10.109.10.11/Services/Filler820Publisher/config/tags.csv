@@ -1,0 +1,12 @@
+tag_name,controllogix_path,data_type,enabled,description
+# ─── Machine running state ───────────────────────────────────────────────────
+CAN_STOP,CAN_STOP,Boolean,true,Machine stopped signal - candidate downtime trigger
+BLOWER_RUN,BLOWER,Boolean,true,Blower motor running
+AUTOMAN_MODE,AutoMan,Integer,true,Auto(1)/Manual(0) mode selector
+# ─── Can counters ─────────────────────────────────────────────────────────────
+CAN_PRODUCTION_COUNT,Empty_Can_Production_Counter,Long,true,Production can counter (may reset on shift or daily)
+CAN_TOTAL_COUNT,Empty_Can_Total_Counter,Long,true,Accumulated total can counter (lifetime)
+INFEED_CAN_COUNT,InfeedCanCount,Long,true,Cans present at infeed
+CANS_PER_MIN,CanPerMin,Long,true,Live cans-per-minute rate
+# ─── Production bits ─────────────────────────────────────────────────────────
+FILLER820_BITS,Filler820_Bits,Long,true,Filler820 state bits (bit 0 = Speed1 Flag, bit 3 = Lid Open)

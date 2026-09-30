@@ -34,6 +34,10 @@ New-Item -ItemType Directory -Force -Path "$OutputDir\logs"        | Out-Null
 Copy-Item "$SourceDir\operator_dashboard.exe" "$OutputDir\" -Force
 Copy-Item "$DashboardStaticDir\operator_station.html" "$OutputDir\static\index.html" -Force
 Copy-Item "$DashboardStaticDir\css\*" "$OutputDir\static\css\" -Recurse -Force
+Copy-Item "$DashboardStaticDir\js\utils.js" "$OutputDir\static\js\" -Force
+Copy-Item "$DashboardStaticDir\js\websocket.js" "$OutputDir\static\js\" -Force
+Copy-Item "$DashboardStaticDir\js\production.js" "$OutputDir\static\js\" -Force
+Copy-Item "$DashboardStaticDir\js\dashboard.js" "$OutputDir\static\js\" -Force
 Copy-Item "$DashboardStaticDir\js\downtime.js" "$OutputDir\static\js\" -Force
 
 Write-Host ""

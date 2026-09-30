@@ -3,11 +3,15 @@ module gologix_publisher
 go 1.26.4
 
 require (
-	github.com/gopcua/opcua v0.9.1
-	github.com/klauspost/compress v1.20.1
+	github.com/danomagnum/gologix v0.42.0-beta
 	github.com/nats-io/nats.go v1.54.0
-	github.com/nats-io/nkeys v0.4.16
-	github.com/nats-io/nuid v1.0.1
-	golang.org/x/crypto v0.57.0
-	golang.org/x/sys v0.48.0
+)
+
+require (
+	github.com/klauspost/compress v1.20.0 // indirect
+	github.com/nats-io/nkeys v0.4.16 // indirect
+	github.com/nats-io/nuid v1.0.1 // indirect
+	github.com/npat-efault/crc16 v0.0.0-20161013170008-4128ccbe47c3 // indirect
+	golang.org/x/crypto v0.57.0 // indirect
+	golang.org/x/sys v0.48.0 // indirect
 )

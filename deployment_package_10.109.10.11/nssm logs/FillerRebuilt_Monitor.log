@@ -1,0 +1,11 @@
+2026/09/29 10:43:34 FillerRebuilt Monitor starting
+2026/09/29 10:43:34 NATS    : nats://10.109.10.8:4222  topic: plc.FillerRebuilt
+2026/09/29 10:43:34 Postgres: host=localhost port=5432 user=pch01_dt password=*** dbname=filler_rebuilt_production sslmode=disable
+2026/09/29 10:43:34 API     : :8087
+2026/09/29 10:43:34 Shifts  : day=07:00  night=19:00  timezone=Africa/Johannesburg
+2026/09/29 10:43:34 PostgreSQL connected and schema ready
+2026/09/29 10:43:34 NATS connected to nats://10.109.10.8:4222
+2026/09/29 10:43:34 Fault codes loaded: 48 entries from C:\PCH01_Production_Deployment\Services\FillerRebuiltMonitor\config\fault_codes.csv
+2026/09/29 10:43:34 Serving static files from: C:\PCH01_Production_Deployment\Services\FillerRebuiltMonitor\web
+2026/09/29 10:43:34 HTTP API listening on :8087
+2026/09/29 10:43:34 Subscribed to NATS topic plc.FillerRebuilt

@@ -1,0 +1,13 @@
+2026/09/28 13:14:37 Filler820 EtherNet/IP Publisher starting
+2026/09/28 13:14:37 PLC IP      : 10.109.99.127
+2026/09/28 13:14:37 NATS URL    : nats://10.109.10.8:4222
+2026/09/28 13:14:37 Tags file   : config/tags.csv
+2026/09/28 13:14:37 Poll interval: 1s
+2026/09/28 13:14:37 NATS topic  : plc.Filler820
+2026/09/28 13:14:37 Loaded 34 enabled tags
+2026/09/28 13:14:37 Connected to NATS at nats://10.109.10.8:4222
+2026/09/28 13:14:37 INFO Session connected controllerIp=10.109.99.127 sessionHandle=983041
+2026/09/28 13:14:37 INFO successfully opened connection controllerIp=10.109.99.127 ConnectionSize=4000 OTNetworkConnectionId=4294933617
+2026/09/28 13:14:37 Connected to PLC at 10.109.99.127
+2026/09/28 13:14:38 Poll error: PLC read error: problem reading tag {CURRENT_RECIPE.Name.DATA 0xFF - (gologix specific) String 1 }: string length 3238002688 exceeds the 16 bytes available — will retry next cycle
+2026/09/28 13:14:39 Poll error: PLC read error: problem reading tag {CURRENT_RECIPE.Name.DATA 0xFF - (gologix specific) String 1 }: string length 3238002688 exceeds the 31 bytes available — will retry next cycle

@@ -3,8 +3,26 @@
  * Handles downtime monitoring, reason entry, and reporting
  */
 
-// API Configuration - always use the same host the dashboard is served from
-const DOWNTIME_API_BASE = `http://${window.location.hostname}:8083/api/downtime`;
+// API Configuration
+function getDowntimeAPIBase() {
+    // For operator station deployment (port 8089) or local testing (localhost),
+    // connect to downtime tracker API on 10.109.10.11:8083
+    const isOperatorStation = window.location.port === '8089';
+    const isLocalhost = window.location.hostname === 'localhost' || 
+                       window.location.hostname === '127.0.0.1' ||
+                       window.location.hostname === '10.109.10.197';
+    
+    if (isOperatorStation || isLocalhost) {
+        console.log('🔌 Downtime API connecting to 10.109.10.11:8083');
+        return 'http://10.109.10.11:8083/api/downtime';
+    }
+    
+    // Default: use same server
+    console.log(`🔌 Downtime API connecting to ${window.location.hostname}:8083`);
+    return `http://${window.location.hostname}:8083/api/downtime`;
+}
+
+const DOWNTIME_API_BASE = getDowntimeAPIBase();
 
 // Global state
 let downtimeReasons = {};

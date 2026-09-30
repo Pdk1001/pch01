@@ -3,14 +3,33 @@
  * Handles downtime monitoring, reason entry, and reporting
  */
 
-// API Configuration - always use the same host the dashboard is served from
-const DOWNTIME_API_BASE = `http://${window.location.hostname}:8083/api/downtime`;
+// API Configuration
+function getDowntimeAPIBase() {
+    // For operator station deployment (port 8089) or local testing (localhost),
+    // connect to downtime tracker API on 10.109.10.11:8083
+    const isOperatorStation = window.location.port === '8089';
+    const isLocalhost = window.location.hostname === 'localhost' || 
+                       window.location.hostname === '127.0.0.1' ||
+                       window.location.hostname === '10.109.10.197';
+    
+    if (isOperatorStation || isLocalhost) {
+        console.log('🔌 Downtime API connecting to 10.109.10.11:8083');
+        return 'http://10.109.10.11:8083/api/downtime';
+    }
+    
+    // Default: use same server
+    console.log(`🔌 Downtime API connecting to ${window.location.hostname}:8083`);
+    return `http://${window.location.hostname}:8083/api/downtime`;
+}
+
+const DOWNTIME_API_BASE = getDowntimeAPIBase();
 
 // Global state
 let downtimeReasons = {};
 let activeStoppages = [];
 let currentEventId = null;
 let refreshInterval = null;
+let modalShownStoppageIds = new Set(); // Track which stoppages already had modal shown
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', function() {
@@ -155,6 +174,19 @@ async function loadActiveStoppages() {
         // API returns array directly, not wrapped in object
         activeStoppages = Array.isArray(data) ? data : (data.stoppages || []);
         
+        // Clean up modal tracking for stoppages that are no longer unacknowledged
+        const currentUnackedIds = new Set(
+            activeStoppages
+                .filter(s => !s.acknowledged && (s.stoppage_end_time === null || s.stoppage_end_time === undefined) === false)
+                .map(s => s.id)
+        );
+        // Remove from shown set any stoppages that are no longer in unacknowledged list
+        for (const id of modalShownStoppageIds) {
+            if (!currentUnackedIds.has(id)) {
+                modalShownStoppageIds.delete(id);
+            }
+        }
+        
         displayActiveStoppages(activeStoppages);
         updateActiveStoppagesBadge(activeStoppages.length);
     } catch (error) {
@@ -182,31 +214,73 @@ function displayActiveStoppages(stoppages) {
     
     // Build table rows
     tbody.innerHTML = stoppages.map(stoppage => {
-        const status = stoppage.status === 'open' ? 
-            '<span class="status-badge status-open">ONGOING</span>' :
-            '<span class="status-badge status-unack">NEEDS REASON</span>';
+        const isOpen = stoppage.stoppage_end_time === null || stoppage.stoppage_end_time === undefined;
+        const isAcknowledged = Boolean(stoppage.acknowledged);
+
+        const status = isOpen
+            ? (isAcknowledged
+                ? '<span class="status-badge status-ack">RECORDED</span>'
+                : '<span class="status-badge status-open">ONGOING</span>')
+            : (isAcknowledged
+                ? '<span class="status-badge status-ack">ACKNOWLEDGED</span>'
+                : '<span class="status-badge status-unack">NEEDS REASON</span>');
         
-        const duration = stoppage.status === 'open' ?
+        const duration = isOpen ?
             formatDuration(stoppage.duration_seconds || 0) :
             formatDuration(stoppage.duration_seconds || 0);
         
         const shiftLabel = stoppage.shift_type && stoppage.shift_type.includes('Day') ? '☀️' : '🌙';
+        const actionCell = isOpen
+            ? (isAcknowledged
+                ? '<span class="text-muted">Recorded</span>'
+                : '<span class="text-muted">Ongoing...</span>')
+            : '<button class="btn btn-sm btn-primary" onclick="openReasonModal(' + stoppage.id + ')">Enter Reason</button>';
         
         return `
-            <tr class="stoppage-row ${stoppage.status === 'open' ? 'open-stoppage' : 'unack-stoppage'}">
+            <tr class="stoppage-row ${isOpen ? 'open-stoppage' : 'unack-stoppage'}">
                 <td><strong>${stoppage.equipment_name}</strong></td>
                 <td>${status}</td>
                 <td>${formatDateTime(stoppage.stoppage_start_time)}</td>
                 <td><strong>${duration}</strong></td>
                 <td>${shiftLabel} ${stoppage.shift_type} - Day ${stoppage.shift_day}</td>
                 <td>
-                    ${stoppage.status !== 'open' ? 
-                        `<button class="btn btn-sm btn-primary" onclick="openReasonModal(${stoppage.id})">Enter Reason</button>` :
-                        '<span class="text-muted">Ongoing...</span>'}
+                    ${actionCell}
                 </td>
             </tr>
         `;
     }).join('');
+    
+    // Auto-open modal for stoppages exceeding 10 minutes and needing reason
+    checkAndAutoPopupModals(stoppages);
+}
+
+/**
+ * Auto-popup modal for stoppages exceeding 10 minutes that need reason entry
+ */
+function checkAndAutoPopupModals(stoppages) {
+    if (!stoppages || stoppages.length === 0) {
+        return;
+    }
+    
+    // Find the first unacknowledged stoppage that:
+    // 1. Has status 'closed' or stoppage_end_time is set (not ongoing)
+    // 2. Is unacknowledged (no reason entered yet)
+    // 3. Exceeds 10 minutes (600 seconds)
+    // 4. Hasn't already had its modal shown
+    for (const stoppage of stoppages) {
+        const isClosed = stoppage.status === 'closed' || (stoppage.stoppage_end_time !== null && stoppage.stoppage_end_time !== undefined);
+        const isAcknowledged = Boolean(stoppage.acknowledged);
+        const durationSeconds = stoppage.duration_seconds || 0;
+        const exceedsThreshold = durationSeconds >= 600; // 10 minutes
+        
+        if (isClosed && !isAcknowledged && exceedsThreshold && !modalShownStoppageIds.has(stoppage.id)) {
+            // Auto-open modal for this stoppage
+            console.log(`Auto-opening modal for ${stoppage.equipment_name} stoppage #${stoppage.id} (duration: ${formatDuration(durationSeconds)})`);
+            modalShownStoppageIds.add(stoppage.id);
+            setTimeout(() => openReasonModal(stoppage.id), 300); // Small delay for smooth UX
+            break; // Only show one modal at a time
+        }
+    }
 }
 
 /**
@@ -299,7 +373,8 @@ function displayShiftSummary(summary) {
     const shiftLabel = summary.shift_type && summary.shift_type.includes('Day') ? '☀️ Day Shift' : '🌙 Night Shift';
     const shiftDate = summary.shift_date || '';
     const dayOfWeek = shiftDate ? new Date(shiftDate + 'T12:00:00').getDay() : 0; // Get day of week (0-6)
-    document.getElementById('current-shift-name').textContent = `${shiftLabel} - Day ${dayOfWeek}`;
+    const shiftNameEl = document.getElementById('current-shift-name');
+    if (shiftNameEl) shiftNameEl.textContent = `${shiftLabel} - Day ${dayOfWeek}`;
     
     // Support both response shapes:
     // 1) object map: {"VP1": {...}, "VP2": {...}}
