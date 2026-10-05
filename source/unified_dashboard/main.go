@@ -23,11 +23,12 @@ func main() {
 	// Parse configuration
 	ParseFlags()
 
-	// PostgreSQL connection string for .11 server
-	// Credentials from confirmed live service config
+	// PostgreSQL connection string for local Docker Compose development
+	// Use pch01_user / pch01_password for Docker Compose
+	// For production (.11 server), update these to pch01_dt / pch01_2026
 	pgDSN := fmt.Sprintf(
 		"host=%s port=%d user=%s password=%s sslmode=disable connect_timeout=10",
-		"localhost", 5432, "pch01_dt", "pch01_2026",
+		"localhost", 5432, "pch01_user", "pch01_password",
 	)
 
 	// Create aggregator

@@ -83,12 +83,12 @@ type DashboardResponse struct {
 	MachineID     string    `json:"machine_id"`
 	MachineName   string    `json:"machine_name"`
 	Status        string    `json:"status"`
-	Rate          float64   `json:"rate,omitempty"`
-	ProducedShift int64     `json:"produced_shift,omitempty"`
-	TotalCounter  int64     `json:"total_counter,omitempty"`
-	Runtime       int       `json:"runtime_minutes,omitempty"`    // Minutes since shift start
-	Downtime      int       `json:"downtime_minutes,omitempty"`   // Total downtime this shift
-	Efficiency    float64   `json:"efficiency_percent,omitempty"` // Uptime percentage
+	Rate          float64   `json:"rate"`
+	ProducedShift int64     `json:"produced_shift"`
+	TotalCounter  int64     `json:"total_counter"`
+	Runtime       int       `json:"runtime_minutes"`    // Minutes since shift start
+	Downtime      int       `json:"downtime_minutes"`   // Total downtime this shift
+	Efficiency    float64   `json:"efficiency_percent"` // Uptime percentage
 	LastUpdated   time.Time `json:"last_updated"`
 }
 

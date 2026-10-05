@@ -37,7 +37,7 @@
 
 ```powershell
 cd "d:\PCH01_Production"
-docker-compose -f docker-compose.local.yml up -d
+docker-compose -f docker-compose.yml up -d
 ```
 
 **Verify services ready:**
@@ -162,7 +162,7 @@ Browser UI + REST API
 # Stop dashboard (Ctrl+C)
 
 # Stop Docker services
-docker-compose -f docker-compose.local.yml down
+docker-compose -f docker-compose.yml down
 ```
 
 ---

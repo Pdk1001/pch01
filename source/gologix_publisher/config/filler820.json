@@ -7,7 +7,7 @@
     "endpoint": "10.109.99.127"
   },
   "nats": {
-    "url": "nats://10.109.10.8:4222",
+    "url": "nats://localhost:4222",
     "topic": "plc.Filler820"
   },
   "tags": {

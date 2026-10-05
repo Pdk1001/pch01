@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"regexp"
 	"strconv"
-	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
@@ -68,9 +68,9 @@ type TagValue struct {
 }
 
 type NATSMessage struct {
-	Topic     string               `json:"topic"`
-	Timestamp time.Time            `json:"timestamp"`
-	Tags      map[string]TagValue  `json:"tags"`
+	Topic     string              `json:"topic"`
+	Timestamp time.Time           `json:"timestamp"`
+	Tags      map[string]TagValue `json:"tags"`
 }
 
 // PlcSnapshot holds decoded tag values from one NATS poll cycle.
@@ -108,7 +108,7 @@ type PlcSnapshot struct {
 
 func boolVal(tags map[string]TagValue, name string) bool {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "Good" {
+	if !ok || tv.Quality != "GOOD" {
 		return false
 	}
 	switch v := tv.Value.(type) {
@@ -122,7 +122,7 @@ func boolVal(tags map[string]TagValue, name string) bool {
 
 func strVal(tags map[string]TagValue, name string) string {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "Good" {
+	if !ok || tv.Quality != "GOOD" {
 		return ""
 	}
 	if s, ok := tv.Value.(string); ok {
@@ -133,7 +133,7 @@ func strVal(tags map[string]TagValue, name string) string {
 
 func intVal(tags map[string]TagValue, name string) int64 {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "Good" {
+	if !ok || tv.Quality != "GOOD" {
 		return 0
 	}
 	switch v := tv.Value.(type) {
@@ -301,7 +301,7 @@ type Monitor struct {
 	db         *sql.DB
 	dayHour    int
 	nightHour  int
-	loc        *time.Location // configured local timezone (e.g. Africa/Johannesburg)
+	loc        *time.Location   // configured local timezone (e.g. Africa/Johannesburg)
 	faultCodes map[int64]string // fault code → description (loaded from fault_codes.csv)
 	reportsDir string           // directory where shift reports are written
 
@@ -645,8 +645,8 @@ func (m *Monitor) generateShiftReport(s *currentShift, endAt time.Time, cansEnd,
 	line("  Cans produced:  %d", cansProduced)
 	line("")
 	line("TIME DISTRIBUTION (of accounted time)")
-	line("  Running:        %s  (%s)", hms(s.runSeconds),       pct(s.runSeconds))
-	line("  Stopped:        %s  (%s)", hms(s.stoppedSeconds),   pct(s.stoppedSeconds))
+	line("  Running:        %s  (%s)", hms(s.runSeconds), pct(s.runSeconds))
+	line("  Stopped:        %s  (%s)", hms(s.stoppedSeconds), pct(s.stoppedSeconds))
 	line("  Fault:          %s", hms(s.faultSeconds))
 	line("  Held:           %s", hms(s.heldSeconds))
 	line("  Build-back:     %s", hms(s.buildBackSeconds))

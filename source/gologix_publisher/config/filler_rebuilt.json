@@ -7,7 +7,7 @@
     "endpoint": "opc.tcp://10.109.10.8:49320"
   },
   "nats": {
-    "url": "nats://10.109.10.8:4222",
+    "url": "nats://localhost:4222",
     "topic": "plc.FillerRebuilt"
   },
   "tags": {

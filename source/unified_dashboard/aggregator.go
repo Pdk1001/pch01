@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -40,8 +41,14 @@ func (dp *DatabasePool) GetConnection(dbname, dsn string) (*sql.DB, error) {
 		}
 	}
 
+	// Append database name to DSN if not already present
+	fullDSN := dsn
+	if !strings.Contains(dsn, "dbname=") {
+		fullDSN = dsn + " dbname=" + dbname
+	}
+
 	// Create new connection
-	conn, err := sql.Open("postgres", dsn)
+	conn, err := sql.Open("postgres", fullDSN)
 	if err != nil {
 		return nil, err
 	}
@@ -213,11 +220,74 @@ func extractVPMetrics(machineID string, tags map[string]interface{}, resp *Dashb
 	return resp
 }
 
+// enrichNATSResponseWithCalculatedMetrics queries the database for calculated metrics
+// and fills in runtime, downtime, efficiency, and shift production fields in the response
+func (a *Aggregator) enrichNATSResponseWithCalculatedMetrics(machine *Machine, resp *DashboardResponse, conn *sql.DB) {
+	// Query shift_summaries for current shift metrics (most recent shift)
+	// Include cans_produced to override the all-time counter from NATS
+	query := `
+		SELECT running_seconds, stopped_seconds, COALESCE(cans_produced, 0)
+		FROM shift_summaries
+		WHERE shift_date = CURRENT_DATE
+		ORDER BY created_at DESC
+		LIMIT 1
+	`
+
+	log.Printf("[ENRICH] Querying %s for shift metrics", machine.ID)
+
+	var runningSeconds, stoppedSeconds, cansProduced sql.NullInt64
+
+	row := conn.QueryRow(query)
+	if err := row.Scan(&runningSeconds, &stoppedSeconds, &cansProduced); err != nil {
+		if err != sql.ErrNoRows {
+			log.Printf("[ENRICH] Error for %s: %v", machine.ID, err)
+		} else {
+			log.Printf("[ENRICH] No rows found for %s on today's date", machine.ID)
+		}
+		return
+	}
+
+	log.Printf("[ENRICH] %s: Found running=%v, stopped=%v, produced=%v", machine.ID, runningSeconds.Int64, stoppedSeconds.Int64, cansProduced.Int64)
+
+	if runningSeconds.Valid {
+		resp.Runtime = int(runningSeconds.Int64 / 60)
+		log.Printf("[ENRICH] %s: Set Runtime=%d min (from %d sec)", machine.ID, resp.Runtime, runningSeconds.Int64)
+	}
+	if stoppedSeconds.Valid {
+		resp.Downtime = int(stoppedSeconds.Int64 / 60)
+		log.Printf("[ENRICH] %s: Set Downtime=%d min (from %d sec)", machine.ID, resp.Downtime, stoppedSeconds.Int64)
+	}
+	if cansProduced.Valid {
+		resp.ProducedShift = cansProduced.Int64
+		log.Printf("[ENRICH] %s: Set ProducedShift=%d cans (shift production, not all-time counter)", machine.ID, resp.ProducedShift)
+	}
+
+	// Calculate efficiency from running/stopped seconds
+	if runningSeconds.Valid && stoppedSeconds.Valid && (runningSeconds.Int64+stoppedSeconds.Int64) > 0 {
+		totalSeconds := runningSeconds.Int64 + stoppedSeconds.Int64
+		efficiency := (float64(runningSeconds.Int64) / float64(totalSeconds)) * 100
+		resp.Efficiency = efficiency
+		log.Printf("[ENRICH] %s: Set Efficiency=%.1f%% (running=%d, stopped=%d, total=%d)", machine.ID, resp.Efficiency, runningSeconds.Int64, stoppedSeconds.Int64, totalSeconds)
+	}
+}
+
 // GetMachineDashboard retrieves current dashboard data for a machine
 func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, error) {
 	// Try to get live data from NATS first
-	if natsResp := a.extractMetricsFromNATS(machine.ID, machine); natsResp != nil {
+	natsResp := a.extractMetricsFromNATS(machine.ID, machine)
+	if natsResp != nil {
 		log.Printf("Retrieved live data from NATS for %s", machine.ID)
+
+		// For standard machines, always enrich with calculated metrics from database
+		if machine.Database.Name != "pch01_production" {
+			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
+			if err == nil {
+				a.enrichNATSResponseWithCalculatedMetrics(machine, natsResp, conn)
+			} else {
+				log.Printf("Warning: Could not connect to database for enrichment: %v", err)
+			}
+		}
+
 		return natsResp, nil
 	}
 
@@ -286,18 +356,33 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	} else {
 		// Standard machines (Filler820, FillerRebuilt, HMPS) use production_metrics
 		query := fmt.Sprintf(`
-			SELECT status, rate, produced_shift, total_counter
+			SELECT status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct
 			FROM %s
 			ORDER BY created_at DESC
 			LIMIT 1
 		`, machine.Database.Tables["metrics"])
 
+		var runningSeconds, stoppedSeconds sql.NullInt64
+		var efficiencyPct sql.NullFloat64
+
 		row := conn.QueryRow(query)
-		if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter); err != nil {
+		if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter,
+			&runningSeconds, &stoppedSeconds, &efficiencyPct); err != nil {
 			if err == sql.ErrNoRows {
 				resp.Status = "OFFLINE"
 			} else {
 				log.Printf("Error querying %s metrics: %v", machine.ID, err)
+			}
+		} else {
+			// Populate runtime, downtime, and efficiency from database
+			if runningSeconds.Valid {
+				resp.Runtime = int(runningSeconds.Int64 / 60)
+			}
+			if stoppedSeconds.Valid {
+				resp.Downtime = int(stoppedSeconds.Int64 / 60)
+			}
+			if efficiencyPct.Valid {
+				resp.Efficiency = efficiencyPct.Float64
 			}
 		}
 	}
