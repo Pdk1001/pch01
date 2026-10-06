@@ -151,7 +151,7 @@ The Structured Text routine **reads** these flags and performs the accumulation 
    - F820_DS_Stopped_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
    - F820_NS_Running_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
    - F820_NS_Stopped_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
-   - F820_LastRunState (BOOL)              — Edge detection, resets on power loss (OK)
+   - F820_LastRunState (DINT)              — Three-state: 0=None, 1=Day, 2=Night (resets on power loss OK)
    - F820_ShiftChangeDetected (BOOL)       — Edge detection, resets on power loss (OK)
    ──────────────────────────────────────────────────────────────────────────── *)
 
@@ -191,7 +191,7 @@ IsRunning := SEQ_Filler820.ST_RUN;
 
 (* === TRANSITION TO DAY SHIFT: Transfer final delta BEFORE reset === *)
 (* Triggered when DayShift_Flag transitions from FALSE → TRUE (Night→Day) *)
-IF DayShift_Flag AND NOT F820_LastRunState THEN
+IF DayShift_Flag AND F820_LastRunState <> 1 THEN
     (* Last chance to capture NIGHT shift running time delta before reset *)
     IF F820_NS_Running_Timer.ACC > F820_NS_Running_LastACC THEN
         DeltaRunning := F820_NS_Running_Timer.ACC - F820_NS_Running_LastACC;
@@ -209,7 +209,7 @@ END_IF;
 
 (* === TRANSITION TO NIGHT SHIFT: Transfer final delta BEFORE reset === *)
 (* Triggered when NightShift_Flag transitions from FALSE → TRUE (Day→Night) *)
-IF NightShift_Flag AND NOT F820_LastRunState THEN
+IF NightShift_Flag AND F820_LastRunState <> 2 THEN
     (* Last chance to capture DAY shift running time delta before reset *)
     IF F820_DS_Running_Timer.ACC > F820_DS_Running_LastACC THEN
         DeltaRunning := F820_DS_Running_Timer.ACC - F820_DS_Running_LastACC;
@@ -233,7 +233,7 @@ END_IF;
 
 (* === RESET NIGHT SHIFT (at Day→Night transition) === *)
 (* Triggered when NightShift_Flag transitions from FALSE → TRUE *)
-IF NightShift_Flag AND NOT F820_LastRunState THEN
+IF NightShift_Flag AND F820_LastRunState <> 2 THEN
     (* Night shift began - clear Day Shift accumulators & timers for fresh count next day *)
     F820_DS_Running_Accum := 0;
     F820_DS_Stopped_Accum := 0;
@@ -246,7 +246,7 @@ END_IF;
 
 (* === RESET DAY SHIFT (at Night→Day transition) === *)
 (* Triggered when DayShift_Flag transitions from FALSE → TRUE *)
-IF DayShift_Flag AND NOT F820_LastRunState THEN
+IF DayShift_Flag AND F820_LastRunState <> 1 THEN
     (* Day shift began - clear Night Shift accumulators & timers for fresh count next night *)
     F820_NS_Running_Accum := 0;
     F820_NS_Stopped_Accum := 0;

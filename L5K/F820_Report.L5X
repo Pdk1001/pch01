@@ -3136,13 +3136,13 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <DataValue DataType="BOOL" Radix="Decimal" Value="1"/>
 </Data>
 </Tag>
-<Tag Name="F820_LastRunState" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Tag Name="F820_LastRunState" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
 <Description>
-<![CDATA[State of Shift]]>
+<![CDATA[Three-state shift tracking: 0=No shift, 1=Day Shift, 2=Night Shift]]>
 </Description>
-<Data>00</Data>
+<Data>00 00 00 00</Data>
 <Data Format="Decorated">
-<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
 </Data>
 </Tag>
 <Tag Name="DeltaStopped" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
@@ -3408,7 +3408,7 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[(* Triggered when DayShift_Flag transitions from FALSE → TRUE (Night→Day) *)]]>
 </Line>
 <Line Number="75">
-<![CDATA[IF DayShift_Flag AND NOT F820_LastRunState THEN]]>
+<![CDATA[IF DayShift_Flag AND F820_LastRunState <> 1 THEN]]>
 </Line>
 <Line Number="76">
 <![CDATA[    (* Last chance to capture NIGHT shift running time delta before reset *)]]>
@@ -3462,7 +3462,7 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[(* Triggered when NightShift_Flag transitions from FALSE → TRUE (Day→Night) *)]]>
 </Line>
 <Line Number="93">
-<![CDATA[IF NightShift_Flag AND NOT F820_LastRunState THEN]]>
+<![CDATA[IF NightShift_Flag AND F820_LastRunState <> 2 THEN]]>
 </Line>
 <Line Number="94">
 <![CDATA[    (* Last chance to capture DAY shift running time delta before reset *)]]>
@@ -3534,7 +3534,7 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[(* Triggered when NightShift_Flag transitions from FALSE → TRUE *)]]>
 </Line>
 <Line Number="117">
-<![CDATA[IF NightShift_Flag AND NOT F820_LastRunState THEN]]>
+<![CDATA[IF NightShift_Flag AND F820_LastRunState <> 2 THEN]]>
 </Line>
 <Line Number="118">
 <![CDATA[    (* Night shift began - clear Day Shift accumulators & timers for fresh count next day *)]]>
@@ -3573,7 +3573,7 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[(* Triggered when DayShift_Flag transitions from FALSE → TRUE *)]]>
 </Line>
 <Line Number="130">
-<![CDATA[IF DayShift_Flag AND NOT F820_LastRunState THEN]]>
+<![CDATA[IF DayShift_Flag AND F820_LastRunState <> 1 THEN]]>
 </Line>
 <Line Number="131">
 <![CDATA[    (* Day shift began - clear Night Shift accumulators & timers for fresh count next night *)]]>
