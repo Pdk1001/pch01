@@ -3657,10 +3657,13 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[        F820_DS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
 </Line>
 <Line Number="158">
-<![CDATA[        F820_DS_Running_Timer.EN := 1;       (* Enable running timer *)]]>
+<![CDATA[        F820_DS_Running_Timer.TimerEnable := 1; (* Enable running timer *)]]>
 </Line>
 <Line Number="159">
-<![CDATA[        F820_DS_Stopped_Timer.EN := 0;      (* Disable stopped timer *)]]>
+<![CDATA[        TONR(F820_DS_Running_Timer);            (* Execute timer instruction *)]]>
+</Line>
+<Line Number="160">
+<![CDATA[        F820_DS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)]]>
 </Line>
 <Line Number="160">
 <![CDATA[        ]]>
@@ -3693,10 +3696,13 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[        F820_DS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
 </Line>
 <Line Number="170">
-<![CDATA[        F820_DS_Stopped_Timer.EN := 1;       (* Enable stopped timer *)]]>
+<![CDATA[        F820_DS_Stopped_Timer.TimerEnable := 1; (* Enable stopped timer *)]]>
 </Line>
 <Line Number="171">
-<![CDATA[        F820_DS_Running_Timer.EN := 0;      (* Disable running timer *)]]>
+<![CDATA[        TONR(F820_DS_Stopped_Timer);            (* Execute timer instruction *)]]>
+</Line>
+<Line Number="172">
+<![CDATA[        F820_DS_Running_Timer.EN := 0;          (* Disable running timer *)]]>
 </Line>
 <Line Number="172">
 <![CDATA[        ]]>
@@ -3738,10 +3744,13 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[        F820_NS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
 </Line>
 <Line Number="185">
-<![CDATA[        F820_NS_Running_Timer.EN := 1;       (* Enable running timer *)]]>
+<![CDATA[        F820_NS_Running_Timer.TimerEnable := 1; (* Enable running timer *)]]>
 </Line>
 <Line Number="186">
-<![CDATA[        F820_NS_Stopped_Timer.EN := 0;      (* Disable stopped timer *)]]>
+<![CDATA[        TONR(F820_NS_Running_Timer);            (* Execute timer instruction *)]]>
+</Line>
+<Line Number="187">
+<![CDATA[        F820_NS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)]]>
 </Line>
 <Line Number="187">
 <![CDATA[        ]]>
@@ -3774,10 +3783,13 @@ E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00
 <![CDATA[        F820_NS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
 </Line>
 <Line Number="197">
-<![CDATA[        F820_NS_Stopped_Timer.EN := 1;       (* Enable stopped timer *)]]>
+<![CDATA[        F820_NS_Stopped_Timer.TimerEnable := 1; (* Enable stopped timer *)]]>
 </Line>
 <Line Number="198">
-<![CDATA[        F820_NS_Running_Timer.EN := 0;      (* Disable running timer *)]]>
+<![CDATA[        TONR(F820_NS_Stopped_Timer);            (* Execute timer instruction *)]]>
+</Line>
+<Line Number="199">
+<![CDATA[        F820_NS_Running_Timer.EN := 0;          (* Disable running timer *)]]>
 </Line>
 <Line Number="199">
 <![CDATA[        ]]>

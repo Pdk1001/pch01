@@ -274,7 +274,8 @@ IF DayShift_Flag THEN
     (* Run Day Shift running timer while machine is running *)
     IF IsRunning THEN
         F820_DS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
-        F820_DS_Running_Timer.EN := 1;          (* Enable running timer *)
+        F820_DS_Running_Timer.TimerEnable := 1; (* Enable running timer *)
+        TONR(F820_DS_Running_Timer);            (* Execute timer instruction *)
         F820_DS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)
         
         (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)
@@ -286,7 +287,8 @@ IF DayShift_Flag THEN
     ELSE
         (* Machine stopped *)
         F820_DS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
-        F820_DS_Stopped_Timer.EN := 1;          (* Enable stopped timer *)
+        F820_DS_Stopped_Timer.TimerEnable := 1; (* Enable stopped timer *)
+        TONR(F820_DS_Stopped_Timer);            (* Execute timer instruction *)
         F820_DS_Running_Timer.EN := 0;          (* Disable running timer *)
         
         (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)
@@ -303,7 +305,8 @@ ELSIF NightShift_Flag THEN
     (* Run Night Shift running timer while machine is running *)
     IF IsRunning THEN
         F820_NS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
-        F820_NS_Running_Timer.EN := 1;          (* Enable running timer *)
+        F820_NS_Running_Timer.TimerEnable := 1; (* Enable running timer *)
+        TONR(F820_NS_Running_Timer);            (* Execute timer instruction *)
         F820_NS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)
         
         (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)
@@ -315,7 +318,8 @@ ELSIF NightShift_Flag THEN
     ELSE
         (* Machine stopped *)
         F820_NS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
-        F820_NS_Stopped_Timer.EN := 1;          (* Enable stopped timer *)
+        F820_NS_Stopped_Timer.TimerEnable := 1; (* Enable stopped timer *)
+        TONR(F820_NS_Stopped_Timer);            (* Execute timer instruction *)
         F820_NS_Running_Timer.EN := 0;          (* Disable running timer *)
         
         (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)
