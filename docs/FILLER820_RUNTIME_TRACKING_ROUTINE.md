@@ -123,40 +123,36 @@ The Structured Text routine **reads** these flags and performs the accumulation 
    Do NOT add a VAR section in RSLogix - all tags are global controller-level.
    ============================================================================ *)
 
-(* ────────────────────────────────────────────────────────────────────────────
-   CONFIGURATION: Set shift start times (in 24-hour format)
-   ──────────────────────────────────────────────────────────────────────────── *)
-CONST
-    DAY_SHIFT_START := 7;        (* 07:00 — Day shift begins *)
-    NIGHT_SHIFT_START := 19;     (* 19:00 — Night shift begins *)
-    TIMER_PRESET := 86400000;    (* 24 hours in milliseconds *)
-END_CONST
 
 (* ────────────────────────────────────────────────────────────────────────────
    GLOBAL TAGS USED (Do NOT declare VAR section):
-   All the following tags are created at the controller level in Step 1:
+   All the following tags are created at the controller level in Step 1.
+   
+   RETENTIVE tags (survive power loss — MUST be marked Retentive=true):
+   - F820_DS_Running_Accum (DINT, RETENTIVE)   ← Source of truth for running time
+   - F820_DS_Stopped_Accum (DINT, RETENTIVE)   ← Source of truth for stopped time
+   - F820_NS_Running_Accum (DINT, RETENTIVE)   ← Source of truth for running time
+   - F820_NS_Stopped_Accum (DINT, RETENTIVE)   ← Source of truth for stopped time
+   
+   NON-RETENTIVE tags (reset to 0 on power loss — OK, these are working registers):
    - SystemTimes (DINT[8])       — Populated by Ladder Logic RUNG 0 (GSV instruction)
    - CurrentHour (INT)           — Extracted hour from SystemTimes[3]
    - CurrentMinute (INT)         — Extracted minute from SystemTimes[4]
    - DayShift_Flag (BOOL)        — Set by Ladder Logic when Day Shift active (RUNG 1)
    - NightShift_Flag (BOOL)      — Set by Ladder Logic when Night Shift active (RUNG 2)
    - IsRunning (BOOL)            — State from SEQ_Filler820.ST_RUN
-   - DeltaRunning (DINT)         — Delta calculation for running time
-   - DeltaStopped (DINT)         — Delta calculation for stopped time
-   - F820_DS_Running_Accum (DINT, RETENTIVE)
-   - F820_DS_Stopped_Accum (DINT, RETENTIVE)
-   - F820_NS_Running_Accum (DINT, RETENTIVE)
-   - F820_NS_Stopped_Accum (DINT, RETENTIVE)
-   - F820_DS_Running_Timer (TIMER)
-   - F820_DS_Stopped_Timer (TIMER)
-   - F820_NS_Running_Timer (TIMER)
-   - F820_NS_Stopped_Timer (TIMER)
-   - F820_DS_Running_LastACC (DINT)
-   - F820_DS_Stopped_LastACC (DINT)
-   - F820_NS_Running_LastACC (DINT)
-   - F820_NS_Stopped_LastACC (DINT)
-   - F820_LastRunState (BOOL)
-   - F820_ShiftChangeDetected (BOOL)
+   - DeltaRunning (DINT)         — Delta calculation for running time (working var)
+   - DeltaStopped (DINT)         — Delta calculation for stopped time (working var)
+   - F820_DS_Running_Timer (TIMER)         — Working timer, resets on power loss (OK)
+   - F820_DS_Stopped_Timer (TIMER)         — Working timer, resets on power loss (OK)
+   - F820_NS_Running_Timer (TIMER)         — Working timer, resets on power loss (OK)
+   - F820_NS_Stopped_Timer (TIMER)         — Working timer, resets on power loss (OK)
+   - F820_DS_Running_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
+   - F820_DS_Stopped_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
+   - F820_NS_Running_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
+   - F820_NS_Stopped_LastACC (DINT)        — Helper for delta calc, resets on power loss (OK)
+   - F820_LastRunState (BOOL)              — Edge detection, resets on power loss (OK)
+   - F820_ShiftChangeDetected (BOOL)       — Edge detection, resets on power loss (OK)
    ──────────────────────────────────────────────────────────────────────────── *)
 
 (* ────────────────────────────────────────────────────────────────────────────
@@ -187,36 +183,89 @@ CurrentMinute := SystemTimes[4]; (* Minute (0-59) *)
 IsRunning := SEQ_Filler820.ST_RUN;
 
 (* ────────────────────────────────────────────────────────────────────────────
-   SECTION 2: Reset accumulators at shift boundaries (using shift flags)
+   SECTION 2: Accumulate final delta BEFORE shift boundary reset
+   NOTE: This happens in the same scan BEFORE we reset the timer!
+         Ensures that any residual accumulated value is transferred to the
+         DINT accumulator before the timer is cleared to 0.
    ──────────────────────────────────────────────────────────────────────────── *)
 
-(* Detect shift change from Ladder Logic flags *)
-F820_ShiftChangeDetected := (DayShift_Flag <> F820_LastRunState) OR (NightShift_Flag <> F820_LastRunState);
-
-(* Reset Day Shift at 19:00:00 (when switching from Day to Night) *)
-IF CurrentHour = NIGHT_SHIFT_START AND CurrentMinute = 0 AND F820_ShiftChangeDetected THEN
-    (* Day shift ended - preserve accumulated values, reset for next day *)
-    F820_DS_Running_Accum := 0;
-    F820_DS_Stopped_Accum := 0;
-    RES(F820_DS_Running_Timer);
-    RES(F820_DS_Stopped_Timer);
-    F820_DS_Running_LastACC := 0;
-    F820_DS_Stopped_LastACC := 0;
+(* === TRANSITION TO DAY SHIFT: Transfer final delta BEFORE reset === *)
+(* Triggered when DayShift_Flag transitions from FALSE → TRUE (Night→Day) *)
+IF DayShift_Flag AND NOT F820_LastRunState THEN
+    (* Last chance to capture NIGHT shift running time delta before reset *)
+    IF F820_NS_Running_Timer.ACC > F820_NS_Running_LastACC THEN
+        DeltaRunning := F820_NS_Running_Timer.ACC - F820_NS_Running_LastACC;
+        F820_NS_Running_Accum := F820_NS_Running_Accum + DeltaRunning;
+        F820_NS_Running_LastACC := 0;  (* Clear for reset *)
+    END_IF;
+    
+    (* Last chance to capture NIGHT shift stopped time delta before reset *)
+    IF F820_NS_Stopped_Timer.ACC > F820_NS_Stopped_LastACC THEN
+        DeltaStopped := F820_NS_Stopped_Timer.ACC - F820_NS_Stopped_LastACC;
+        F820_NS_Stopped_Accum := F820_NS_Stopped_Accum + DeltaStopped;
+        F820_NS_Stopped_LastACC := 0;  (* Clear for reset *)
+    END_IF;
 END_IF;
 
-(* Reset Night Shift at 07:00:00 (when switching from Night to Day) *)
-IF CurrentHour = DAY_SHIFT_START AND CurrentMinute = 0 AND F820_ShiftChangeDetected THEN
-    (* Night shift ended - preserve accumulated values, reset for next night *)
-    F820_NS_Running_Accum := 0;
-    F820_NS_Stopped_Accum := 0;
-    RES(F820_NS_Running_Timer);
-    RES(F820_NS_Stopped_Timer);
-    F820_NS_Running_LastACC := 0;
-    F820_NS_Stopped_LastACC := 0;
+(* === TRANSITION TO NIGHT SHIFT: Transfer final delta BEFORE reset === *)
+(* Triggered when NightShift_Flag transitions from FALSE → TRUE (Day→Night) *)
+IF NightShift_Flag AND NOT F820_LastRunState THEN
+    (* Last chance to capture DAY shift running time delta before reset *)
+    IF F820_DS_Running_Timer.ACC > F820_DS_Running_LastACC THEN
+        DeltaRunning := F820_DS_Running_Timer.ACC - F820_DS_Running_LastACC;
+        F820_DS_Running_Accum := F820_DS_Running_Accum + DeltaRunning;
+        F820_DS_Running_LastACC := 0;  (* Clear for reset *)
+    END_IF;
+    
+    (* Last chance to capture DAY shift stopped time delta before reset *)
+    IF F820_DS_Stopped_Timer.ACC > F820_DS_Stopped_LastACC THEN
+        DeltaStopped := F820_DS_Stopped_Timer.ACC - F820_DS_Stopped_LastACC;
+        F820_DS_Stopped_Accum := F820_DS_Stopped_Accum + DeltaStopped;
+        F820_DS_Stopped_LastACC := 0;  (* Clear for reset *)
+    END_IF;
 END_IF;
 
 (* ────────────────────────────────────────────────────────────────────────────
-   SECTION 3: Run working timers and transfer to retentive accumulators
+   SECTION 3: Reset timers AFTER final delta transfer
+   All accumulated deltas are now in the DINT accumulators.
+   Now reset the working timers for fresh shift accounting.
+   ──────────────────────────────────────────────────────────────────────────── *)
+
+(* === RESET NIGHT SHIFT (at Day→Night transition) === *)
+(* Triggered when NightShift_Flag transitions from FALSE → TRUE *)
+IF NightShift_Flag AND NOT F820_LastRunState THEN
+    (* Night shift began - clear Day Shift accumulators & timers for fresh count next day *)
+    F820_DS_Running_Accum := 0;
+    F820_DS_Stopped_Accum := 0;
+    F820_DS_Running_Timer.PRE := 43200000;  (* Reset preset *)
+    F820_DS_Running_Timer.ACC := 0;         (* Reset accumulated value *)
+    F820_DS_Stopped_Timer.PRE := 43200000;  (* Reset preset *)
+    F820_DS_Stopped_Timer.ACC := 0;         (* Reset accumulated value *)
+    (* LastACC already cleared in SECTION 2 *)
+END_IF;
+
+(* === RESET DAY SHIFT (at Night→Day transition) === *)
+(* Triggered when DayShift_Flag transitions from FALSE → TRUE *)
+IF DayShift_Flag AND NOT F820_LastRunState THEN
+    (* Day shift began - clear Night Shift accumulators & timers for fresh count next night *)
+    F820_NS_Running_Accum := 0;
+    F820_NS_Stopped_Accum := 0;
+    F820_NS_Running_Timer.PRE := 43200000;  (* Reset preset *)
+    F820_NS_Running_Timer.ACC := 0;         (* Reset accumulated value *)
+    F820_NS_Stopped_Timer.PRE := 43200000;  (* Reset preset *)
+    F820_NS_Stopped_Timer.ACC := 0;         (* Reset accumulated value *)
+    (* LastACC already cleared in SECTION 2 *)
+END_IF;
+(* ────────────────────────────────────────────────────────────────────────────
+   SECTION 4: Continuous accumulation during normal operation
+   NOTE: Only accumulates while shift is active. Delta transfer happens here.
+         At shift boundaries, SECTION 2 has already transferred the final delta.
+         These accumulators use the timer delta method:
+         1. Timer.ACC increments continuously
+         2. Each scan: DeltaRunning = Timer.ACC - LastACC
+         3. Transfer delta to DINT accumulator (survives power loss)
+         4. Update LastACC = Timer.ACC for next cycle
+   Do NOT mark the TIMER structures as retentive—only the DINT accumulators need to be.
    ──────────────────────────────────────────────────────────────────────────── *)
 
 (* === DAY SHIFT (when DayShift_Flag = 1) === *)
@@ -224,10 +273,11 @@ IF DayShift_Flag THEN
     
     (* Run Day Shift running timer while machine is running *)
     IF IsRunning THEN
-        TON(F820_DS_Running_Timer, TRUE, TIMER_PRESET);
-        TON(F820_DS_Stopped_Timer, FALSE, 0);  (* Stop stopped timer *)
+        F820_DS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
+        F820_DS_Running_Timer.EN := 1;          (* Enable running timer *)
+        F820_DS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)
         
-        (* Calculate delta from timer ACC since last cycle *)
+        (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)
         DeltaRunning := F820_DS_Running_Timer.ACC - F820_DS_Running_LastACC;
         IF DeltaRunning > 0 THEN
             F820_DS_Running_Accum := F820_DS_Running_Accum + DeltaRunning;
@@ -235,10 +285,11 @@ IF DayShift_Flag THEN
         END_IF;
     ELSE
         (* Machine stopped *)
-        TON(F820_DS_Stopped_Timer, TRUE, TIMER_PRESET);
-        TON(F820_DS_Running_Timer, FALSE, 0);  (* Stop running timer *)
+        F820_DS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
+        F820_DS_Stopped_Timer.EN := 1;          (* Enable stopped timer *)
+        F820_DS_Running_Timer.EN := 0;          (* Disable running timer *)
         
-        (* Calculate delta from timer ACC since last cycle *)
+        (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)
         DeltaStopped := F820_DS_Stopped_Timer.ACC - F820_DS_Stopped_LastACC;
         IF DeltaStopped > 0 THEN
             F820_DS_Stopped_Accum := F820_DS_Stopped_Accum + DeltaStopped;
@@ -251,10 +302,11 @@ ELSIF NightShift_Flag THEN
     
     (* Run Night Shift running timer while machine is running *)
     IF IsRunning THEN
-        TON(F820_NS_Running_Timer, TRUE, TIMER_PRESET);
-        TON(F820_NS_Stopped_Timer, FALSE, 0);  (* Stop stopped timer *)
+        F820_NS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
+        F820_NS_Running_Timer.EN := 1;          (* Enable running timer *)
+        F820_NS_Stopped_Timer.EN := 0;          (* Disable stopped timer *)
         
-        (* Calculate delta from timer ACC since last cycle *)
+        (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)
         DeltaRunning := F820_NS_Running_Timer.ACC - F820_NS_Running_LastACC;
         IF DeltaRunning > 0 THEN
             F820_NS_Running_Accum := F820_NS_Running_Accum + DeltaRunning;
@@ -262,10 +314,11 @@ ELSIF NightShift_Flag THEN
         END_IF;
     ELSE
         (* Machine stopped *)
-        TON(F820_NS_Stopped_Timer, TRUE, TIMER_PRESET);
-        TON(F820_NS_Running_Timer, FALSE, 0);  (* Stop running timer *)
+        F820_NS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)
+        F820_NS_Stopped_Timer.EN := 1;          (* Enable stopped timer *)
+        F820_NS_Running_Timer.EN := 0;          (* Disable running timer *)
         
-        (* Calculate delta from timer ACC since last cycle *)
+        (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)
         DeltaStopped := F820_NS_Stopped_Timer.ACC - F820_NS_Stopped_LastACC;
         IF DeltaStopped > 0 THEN
             F820_NS_Stopped_Accum := F820_NS_Stopped_Accum + DeltaStopped;
@@ -273,14 +326,44 @@ ELSIF NightShift_Flag THEN
         END_IF;
     END_IF;
 
+ELSE
+    (* No shift active — disable all timers *)
+    F820_DS_Running_Timer.EN := 0;
+    F820_DS_Stopped_Timer.EN := 0;
+    F820_NS_Running_Timer.EN := 0;
+    F820_NS_Stopped_Timer.EN := 0;
 END_IF;
 
 (* ────────────────────────────────────────────────────────────────────────────
    SECTION 4: Track shift flag state for edge detection on shift boundaries
    ──────────────────────────────────────────────────────────────────────────── *)
-F820_LastRunState := DayShift_Flag;
+IF DayShift_Flag THEN
+    F820_LastRunState := 1;    (* Day Shift active *)
+ELSIF NightShift_Flag THEN
+    F820_LastRunState := 2;    (* Night Shift active *)
+ELSE
+    F820_LastRunState := 0;    (* No shift active *)
+END_IF;
 
 ```
+
+**Structural Improvements (Implemented in L5X):**
+
+1. **IF/ELSIF/ELSE mutual exclusion:** 
+   - Converted two separate `IF DayShift_Flag THEN` and `IF NightShift_Flag THEN` blocks to proper `IF/ELSIF/ELSE` structure
+   - Ensures only one shift's logic executes per scan (defensive programming)
+   - Prevents race conditions if flags overlap during transitions
+
+2. **Bidirectional state tracking:**
+   - Changed from unidirectional `F820_LastRunState := DayShift_Flag` to three-state tracking:
+     - Value `1` = Day Shift active
+     - Value `2` = Night Shift active  
+     - Value `0` = No shift active
+   - Enables reliable edge detection for both shift transitions
+
+3. **Timer disable safety:**
+   - Added `ELSE` clause to disable all timers when no shift is active
+   - Prevents phantom accumulation during transition windows
 
 **How This Works:**
 

@@ -1,0 +1,3872 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="20.05" TargetName="F820_Report" TargetType="Routine" TargetSubType="ST" ContainsContext="true" Owner="Automation, Amantrini Automação" ExportDate="Tue Oct 06 10:35:40 2026" ExportOptions="References DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="Filler_820">
+<DataTypes Use="Context">
+<DataType Name="Constants_Structure" Family="NoFamily" Class="User">
+<Members>
+<Member Name="AlarmResetUpTime" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Alarm Reset Up Time Counter]]>
+</Description>
+</Member>
+<Member Name="Error" DataType="Error_Code_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Error Codes]]>
+</Description>
+</Member>
+<Member Name="Prompt_Confirm" DataType="Prompt_Confirm_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Confirm Code]]>
+</Description>
+</Member>
+<Member Name="Prompt_Type" DataType="Prompt_Type_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Types]]>
+</Description>
+</Member>
+<Member Name="Status" DataType="Status_Code_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Status Codes]]>
+</Description>
+</Member>
+<Member Name="TM_1SEC" DataType="TIMER" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Constant 1 Sec Timer]]>
+</Description>
+</Member>
+<Member Name="IO_Cards" DataType="IO_Card" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Constants used in IO card routines]]>
+</Description>
+</Member>
+<Member Name="Vessels" DataType="Vessels" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Vessels In plant]]>
+</Description>
+</Member>
+</Members>
+<Dependencies>
+<Dependency Type="DataType" Name="Error_Code_Structure"/>
+<Dependency Type="DataType" Name="Prompt_Confirm_Structure"/>
+<Dependency Type="DataType" Name="Prompt_Type_Structure"/>
+<Dependency Type="DataType" Name="Status_Code_Structure"/>
+<Dependency Type="DataType" Name="IO_Card"/>
+<Dependency Type="DataType" Name="Vessels"/>
+</Dependencies>
+</DataType>
+<DataType Name="Status_Code_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[STATUS NO EMPTYING ALLOWED = 29]]>
+</Description>
+<Members>
+<Member Name="AwaitingAnalysis" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS AWAITING ANALYSIS = 24]]>
+</Description>
+</Member>
+<Member Name="BatchComplete" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH COMPLETE = 100]]>
+</Description>
+</Member>
+<Member Name="BatchEmptying" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH EMPTYING = 90]]>
+</Description>
+</Member>
+<Member Name="BatchFilling" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH FILLING = 80]]>
+</Description>
+</Member>
+<Member Name="BatchLoaded" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH LOADED = 60]]>
+</Description>
+</Member>
+<Member Name="BatchNone" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH NONE = 50]]>
+</Description>
+</Member>
+<Member Name="BatchProcessing" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH PROCESSING = 85]]>
+</Description>
+</Member>
+<Member Name="BatchStarted" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FOR BATCH STARTED = 70]]>
+</Description>
+</Member>
+<Member Name="CIPIncomplete" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS CIP INCOMPLETE = 16]]>
+</Description>
+</Member>
+<Member Name="CIPInProgress" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS CIP IN PROGRESS = 15]]>
+</Description>
+</Member>
+<Member Name="Dirty" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS DIRTY = 19]]>
+</Description>
+</Member>
+<Member Name="EmptyButNotClean" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS EMPTY BUT NOT CLEAN = 11]]>
+</Description>
+</Member>
+<Member Name="Empty" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS EMPTY = 1]]>
+</Description>
+</Member>
+<Member Name="FastFilling" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FILLING FAST = 22]]>
+</Description>
+</Member>
+<Member Name="Filling" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FILLING = 2]]>
+</Description>
+</Member>
+<Member Name="Full" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FULL = 21]]>
+</Description>
+</Member>
+<Member Name="FillingComplete" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FILLING COMPLETE = 3]]>
+</Description>
+</Member>
+<Member Name="IngredientsRequired" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS INGREDIENTS REQUIRED = 6]]>
+</Description>
+</Member>
+<Member Name="Mixing" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS MIXING = 8]]>
+</Description>
+</Member>
+<Member Name="MixingComplete" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS MIXING COMPLETE = 23]]>
+</Description>
+</Member>
+<Member Name="NoFillingAllowed" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS NO FILLING ALLOWED = 28]]>
+</Description>
+</Member>
+<Member Name="NoEmtyingAllowed" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS NO EMPTYING ALLOWED = 29]]>
+</Description>
+</Member>
+<Member Name="OutOfSpec" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS COUT OF SPECIFICATION = 30]]>
+</Description>
+</Member>
+<Member Name="ProcessAborted" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS PROCESS HAS BEEN ABORTED = 25]]>
+</Description>
+</Member>
+<Member Name="Processing" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS PROCESSING = 13]]>
+</Description>
+</Member>
+<Member Name="ReadyForUse" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS READY FOR USE = 10]]>
+</Description>
+</Member>
+<Member Name="Rejected" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS REJECTED = 4]]>
+</Description>
+</Member>
+<Member Name="SlowFilling" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS FILLING SLOW = 20]]>
+</Description>
+</Member>
+<Member Name="TransferInandOut" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TRANSFER IN/OUT = 26]]>
+</Description>
+</Member>
+<Member Name="TransferOut" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TRANSFER OUT = 5]]>
+</Description>
+</Member>
+<Member Name="TransferInProgress" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TRANSFER IN PROGRESS = 9]]>
+</Description>
+</Member>
+<Member Name="TransferOutComplete" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TRANSFER OUT COMPLETE = 12]]>
+</Description>
+</Member>
+<Member Name="TolleranceFault" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TOLLERANCE FAULT = 17]]>
+</Description>
+</Member>
+<Member Name="TolleranceRetried" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS TOLLERANCE FAULT THEN RETRIED TXF = 18]]>
+</Description>
+</Member>
+<Member Name="UnAvailable" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS NOT AVAILABLE = 14]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="Global_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[GLOBAL Constants and Variables]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZGlobal_Str0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="dummyDigOut" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY GIGITAL OUTPUT]]>
+</Description>
+</Member>
+<Member Name="Boolean" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL BOOLEAN BIT]]>
+</Description>
+</Member>
+<Member Name="Bridge" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL BRIDGE BIT]]>
+</Description>
+</Member>
+<Member Name="FaultReset" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL FAULT RESET]]>
+</Description>
+</Member>
+<Member Name="HardwareDisable" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL HARDWARE DISABLE FOR COMMISSIONING]]>
+</Description>
+</Member>
+<Member Name="Logic0" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL LOGIC 0]]>
+</Description>
+</Member>
+<Member Name="Logic1" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL LOGIC 1]]>
+</Description>
+</Member>
+<Member Name="SimulationBit" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL SIMULATION BIT FOR TESTING]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZGlobal_Str9" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="Sys_ColdRestart" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZGlobal_Str9" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL COLD RESTART BIT]]>
+</Description>
+</Member>
+<Member Name="Int" DataType="INT" Dimension="20" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL INTEGER ARRAY]]>
+</Description>
+</Member>
+<Member Name="LoopIndex" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL LOOP INDEX]]>
+</Description>
+</Member>
+<Member Name="Dint" DataType="DINT" Dimension="20" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DOUBLE INTERGER ARRAY]]>
+</Description>
+</Member>
+<Member Name="DateTime" DataType="Date_Time_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL CURRENT TIME]]>
+</Description>
+</Member>
+<Member Name="DateTimeString" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[The Current DateTime displayed as a string in YYYY/MM/DD HH:mm:ss format]]>
+</Description>
+</Member>
+<Member Name="Real" DataType="REAL" Dimension="20" Radix="Float" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL REAL ARRAY]]>
+</Description>
+</Member>
+<Member Name="Active_DeviceIF" DataType="DeviceIF_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL CURRENT ACTIVE DEVICE IF]]>
+</Description>
+</Member>
+<Member Name="cons" DataType="Constants_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Global Constants]]>
+</Description>
+</Member>
+<Member Name="dum" DataType="Dummy_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Global Dummy Tags to use as placeholders]]>
+</Description>
+</Member>
+<Member Name="pulse" DataType="Pulse_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timing Pulse bits]]>
+</Description>
+</Member>
+</Members>
+<Dependencies>
+<Dependency Type="DataType" Name="Date_Time_Structure"/>
+<Dependency Type="DataType" Name="DeviceIF_Structure"/>
+<Dependency Type="DataType" Name="Constants_Structure"/>
+<Dependency Type="DataType" Name="Dummy_Structure"/>
+<Dependency Type="DataType" Name="Pulse_Structure"/>
+</Dependencies>
+</DataType>
+<DataType Name="Error_Code_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[UNITATOR CONFIGURATION ERROR]]>
+</Description>
+<Members>
+<Member Name="AnalogueIn" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[ANALOGUE INPUT FAULT = 36]]>
+</Description>
+</Member>
+<Member Name="AnalogueOut" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[ANALOGUE OUT FAULT = 37]]>
+</Description>
+</Member>
+<Member Name="Blocked" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LINE BLOCKED FAULT = 30]]>
+</Description>
+</Member>
+<Member Name="Communication" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[COMMUNICATION FAULT = 38]]>
+</Description>
+</Member>
+<Member Name="Conductivity_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CONDUCTIVITY ERROR = 11]]>
+</Description>
+</Member>
+<Member Name="Current_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CURRENT TRANSMITTER FAILURE = 17]]>
+</Description>
+</Member>
+<Member Name="Device" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[DEVICE FAILURE = 2]]>
+</Description>
+</Member>
+<Member Name="Digital_Totalizer" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[DIGITAL TOTALIZER FAILURE = 13]]>
+</Description>
+</Member>
+<Member Name="Equipment_Module" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[EQUIPMENT MODULE FAILURE = 14]]>
+</Description>
+</Member>
+<Member Name="EStop" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[EMERGENCY STOP ACTIVATED = 20]]>
+</Description>
+</Member>
+<Member Name="Flow_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[FLOW TRANSMITTER FAILURE = 7]]>
+</Description>
+</Member>
+<Member Name="HighCurrent" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HIGH CURRENT FAULT = 31]]>
+</Description>
+</Member>
+<Member Name="HighLevel" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HIGH LEVEL FAULT = 22]]>
+</Description>
+</Member>
+<Member Name="HighPressure" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HIGH PRESSURE FAULT = 24]]>
+</Description>
+</Member>
+<Member Name="HighTemp" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HIGH TEMPERATURE FAULT = 26]]>
+</Description>
+</Member>
+<Member Name="Incomplete_Selections" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[INCOMPLETE SELECTION ERROR]]>
+</Description>
+</Member>
+<Member Name="Incorrect_SBP_Position" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[INCORRECT SWING BEND PANEL POSITION ERROR = 9]]>
+</Description>
+</Member>
+<Member Name="Interlock" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[INTERLOCK FAULT = 21]]>
+</Description>
+</Member>
+<Member Name="InvalidCommand" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[INVALID COMMAND = 1]]>
+</Description>
+</Member>
+<Member Name="Level_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LEVEL TRANSMITTER FAILURE = 8]]>
+</Description>
+</Member>
+<Member Name="LoadCell_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOAD CELL TRANSMITTER FAILURE = 12]]>
+</Description>
+</Member>
+<Member Name="LowCurrent" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOW CURRENT FAULT = 32]]>
+</Description>
+</Member>
+<Member Name="LowFeed" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOW OR SLOW FEED FAULT = 29]]>
+</Description>
+</Member>
+<Member Name="LowLevel" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOW LEVEL FAULT = 23]]>
+</Description>
+</Member>
+<Member Name="LowPressure" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOW PRESSURE FAULT = 25]]>
+</Description>
+</Member>
+<Member Name="LowTemp" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[LOW TEMPERATURE FAULT = 27]]>
+</Description>
+</Member>
+<Member Name="Module" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MODULE or CARD FAULT = 39]]>
+</Description>
+</Member>
+<Member Name="Other_Seq_Running" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OTHER SEQUENCE RUNNING ERROR]]>
+</Description>
+</Member>
+<Member Name="PID" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PID FAILURE = 19]]>
+</Description>
+</Member>
+<Member Name="Product_Incompatible" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PRODUCT INCOMPATIBLE ERROR = 4]]>
+</Description>
+</Member>
+<Member Name="Pressure_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PRESSURE TRANSMITTER FAILURE = 16]]>
+</Description>
+</Member>
+<Member Name="Status_Incorrect" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STATUS INCORRECT ERROR = 3]]>
+</Description>
+</Member>
+<Member Name="Step_Mass_Out" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[STEP MASS OUT OF RANGE ERROR = 10]]>
+</Description>
+</Member>
+<Member Name="TankEmpty" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[TANK EMPTY ERROR = 5]]>
+</Description>
+</Member>
+<Member Name="Temp_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[TEMP TRANSMITTER FAILURE = 6]]>
+</Description>
+</Member>
+<Member Name="Tollerance" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[TOLLERANCE FAULT = 28]]>
+</Description>
+</Member>
+<Member Name="TrfInNotAllowed" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[TRANSFER IN NOT ALLOWED =33]]>
+</Description>
+</Member>
+<Member Name="TrfOutNotAllowed" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[TRANSFER OUT NOT ALLOWED =34]]>
+</Description>
+</Member>
+<Member Name="Valve" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[VALVE FAILURE = 15]]>
+</Description>
+</Member>
+<Member Name="VSD" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[VSD FAILURE = 18]]>
+</Description>
+</Member>
+<Member Name="Velocity_Transmitter" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[VELOCITY TRANSMITTER FAULT = 35]]>
+</Description>
+</Member>
+<Member Name="Motor" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MOTOR FAULT = 40]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="Vessels" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[This contains the constants codes of all Vessel number]]>
+</Description>
+<Members>
+<Member Name="A1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="A2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="A3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="A4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="A5" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="A6" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[A Silo]]>
+</Description>
+</Member>
+<Member Name="B1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[B Silo]]>
+</Description>
+</Member>
+<Member Name="B2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[B Silo]]>
+</Description>
+</Member>
+<Member Name="B3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[B Silo]]>
+</Description>
+</Member>
+<Member Name="B4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[B Silo]]>
+</Description>
+</Member>
+<Member Name="C1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C5" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C6" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C7" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C8" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C9" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C10" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C11" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C12" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C13" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C14" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C15" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C16" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C17" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="C18" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[C Silo]]>
+</Description>
+</Member>
+<Member Name="D1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[D Silo]]>
+</Description>
+</Member>
+<Member Name="D2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[D Silo]]>
+</Description>
+</Member>
+<Member Name="D3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[D Silo]]>
+</Description>
+</Member>
+<Member Name="D4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[D Silo]]>
+</Description>
+</Member>
+<Member Name="E1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1501]]>
+</Description>
+</Member>
+<Member Name="E2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1502]]>
+</Description>
+</Member>
+<Member Name="E3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1503]]>
+</Description>
+</Member>
+<Member Name="E4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1504]]>
+</Description>
+</Member>
+<Member Name="E5" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1505]]>
+</Description>
+</Member>
+<Member Name="E6" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1506]]>
+</Description>
+</Member>
+<Member Name="E7" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1507]]>
+</Description>
+</Member>
+<Member Name="E8" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1508]]>
+</Description>
+</Member>
+<Member Name="E9" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1509]]>
+</Description>
+</Member>
+<Member Name="E10" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1510]]>
+</Description>
+</Member>
+<Member Name="E11" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1511]]>
+</Description>
+</Member>
+<Member Name="E12" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[E Silo 1512]]>
+</Description>
+</Member>
+<Member Name="F1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1601]]>
+</Description>
+</Member>
+<Member Name="F2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1602]]>
+</Description>
+</Member>
+<Member Name="F3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1603]]>
+</Description>
+</Member>
+<Member Name="F4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1604]]>
+</Description>
+</Member>
+<Member Name="F5" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1605]]>
+</Description>
+</Member>
+<Member Name="F6" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1606]]>
+</Description>
+</Member>
+<Member Name="F7" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1607]]>
+</Description>
+</Member>
+<Member Name="F8" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1608]]>
+</Description>
+</Member>
+<Member Name="F9" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[F Silo 1609]]>
+</Description>
+</Member>
+<Member Name="G1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 1]]>
+</Description>
+</Member>
+<Member Name="G2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 2]]>
+</Description>
+</Member>
+<Member Name="G3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 3]]>
+</Description>
+</Member>
+<Member Name="G4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 4]]>
+</Description>
+</Member>
+<Member Name="G5" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 5]]>
+</Description>
+</Member>
+<Member Name="G6" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 6]]>
+</Description>
+</Member>
+<Member Name="G7" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 7]]>
+</Description>
+</Member>
+<Member Name="G8" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 8]]>
+</Description>
+</Member>
+<Member Name="G9" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 9]]>
+</Description>
+</Member>
+<Member Name="G10" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Micro Ingredients Bin 10]]>
+</Description>
+</Member>
+<Member Name="TruckSrc" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Truck as a Source. (Truck Offloading)]]>
+</Description>
+</Member>
+<Member Name="TruckDest" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Truck as a Destination (Truck Loading)]]>
+</Description>
+</Member>
+<Member Name="Scale1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Scale 1]]>
+</Description>
+</Member>
+<Member Name="Scale2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Scale 2]]>
+</Description>
+</Member>
+<Member Name="Scale3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Scale 3]]>
+</Description>
+</Member>
+<Member Name="Scale4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Scale 4]]>
+</Description>
+</Member>
+<Member Name="Hopper1" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hopper1]]>
+</Description>
+</Member>
+<Member Name="Hopper2" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hopper2]]>
+</Description>
+</Member>
+<Member Name="Hopper3" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hopper3]]>
+</Description>
+</Member>
+<Member Name="Hopper4" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hopper4]]>
+</Description>
+</Member>
+<Member Name="Mixer" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Mixer]]>
+</Description>
+</Member>
+<Member Name="ServicesArea" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="TrolliesArea" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="DriesStoreArea" DataType="INT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+</Members>
+</DataType>
+<DataType Name="Pulse_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 24 Hours]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZPulse_Stru0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="OnOff_500mSec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[On for 500 mSec Off for 500 mSec]]>
+</Description>
+</Member>
+<Member Name="OnOff_1Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[On for 1 Sec Off for 1 Sec]]>
+</Description>
+</Member>
+<Member Name="OnOff_2Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[On for 2 Sec Off for 2 Sec]]>
+</Description>
+</Member>
+<Member Name="OnOff_5Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[On for 5 Sec Off for 5 mSec]]>
+</Description>
+</Member>
+<Member Name="Pulse_500mSec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 500 mSec]]>
+</Description>
+</Member>
+<Member Name="Pulse_1Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 1 Sec]]>
+</Description>
+</Member>
+<Member Name="Pulse_2Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 2 Sec]]>
+</Description>
+</Member>
+<Member Name="Pulse_5Sec" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 5 Sec]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZPulse_Stru9" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="Pulse_1Min" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru9" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 1 Minute]]>
+</Description>
+</Member>
+<Member Name="Pulse_1Hr" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru9" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 1 Hour on the hour]]>
+</Description>
+</Member>
+<Member Name="Pulse_24Hr" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZPulse_Stru9" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pulse that is on for 1 Scan every 24 Hours at Midnight]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="DeviceIF_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Device Fault]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZDeviceIF_S0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="RST" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDeviceIF_S0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Owner Fault Reset]]>
+</Description>
+</Member>
+<Member Name="MAN_EN" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDeviceIF_S0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Owner Manual Enable]]>
+</Description>
+</Member>
+<Member Name="Identify" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDeviceIF_S0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Request to Identify Device on SCADA - from owner]]>
+</Description>
+</Member>
+<Member Name="DeviceID" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Owner Device ID]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="Prompt_Type_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Prompt Confirm Code for Yes]]>
+</Description>
+<Members>
+<Member Name="AcceptRetry" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Accept or Retry Prompt]]>
+</Description>
+</Member>
+<Member Name="AbortRetry" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Abort or Retry Prompt]]>
+</Description>
+</Member>
+<Member Name="Confirm" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Confirm Prompt]]>
+</Description>
+</Member>
+<Member Name="ConfirmEndRetry" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Confirm/End/Retry Prompt]]>
+</Description>
+</Member>
+<Member Name="Option2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for 2 Option Prompt]]>
+</Description>
+</Member>
+<Member Name="Option3" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for 3 Option Prompt]]>
+</Description>
+</Member>
+<Member Name="RetryChgDest" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Retry/Change Destination Prompt]]>
+</Description>
+</Member>
+<Member Name="RetryChgSrc" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Retry/Change Source Prompt]]>
+</Description>
+</Member>
+<Member Name="RetryChgSrcEnd" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Retry/Change Source/End Prompt]]>
+</Description>
+</Member>
+<Member Name="RetryEnd" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Retry/End Prompt]]>
+</Description>
+</Member>
+<Member Name="YesNo" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Code for a Yes/No Prompt]]>
+</Description>
+</Member>
+<Member Name="AcceptAbortRetry" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Accept, Abort or Retry Prompt]]>
+</Description>
+</Member>
+<Member Name="AcceptAbortRetryRetryLater" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Accept, Abort, Retry or Retry Later Prompt]]>
+</Description>
+</Member>
+<Member Name="ConfirmWithValue" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Confirm with a value entry field]]>
+</Description>
+</Member>
+<Member Name="AcceptAbortRetryRetryLaterChgSrc" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Type Accept, Abort, Retry or Retry Later or Change Source Prompt]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="IO_Card" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Constants used for IO cards scaling]]>
+</Description>
+<Members>
+<Member Name="IE12_RAW_L" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Raw Input Data value for Flex 12 Ch Analog Input Low]]>
+</Description>
+</Member>
+<Member Name="IE12_RAW_H" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Raw Input Data value for Flex 12 Ch Analog Input High]]>
+</Description>
+</Member>
+<Member Name="OE12_RAW_L" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Raw Output Data value for Flex 12 Ch Analog Output Low]]>
+</Description>
+</Member>
+<Member Name="OE12_RAW_H" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Raw Output Data value for Flex 12 Ch Analog Output High]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="Dummy_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR MOTOR FEEDBACK]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZDummy_Stru0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="Bool" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY BOOL]]>
+</Description>
+</Member>
+<Member Name="HandSwitchON" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Handswitch ON]]>
+</Description>
+</Member>
+<Member Name="Thermal_OL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Thermal Overload]]>
+</Description>
+</Member>
+<Member Name="HandSwitchTest" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Handswitch Test]]>
+</Description>
+</Member>
+<Member Name="Run_FB" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Level Switch Intermediate]]>
+</Description>
+</Member>
+<Member Name="DeviceIF" DataType="DeviceIF_Structure" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY DEVICE INTERFACE]]>
+</Description>
+</Member>
+<Member Name="Level" DataType="REAL" Dimension="0" Radix="Float" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Global Dummy Level]]>
+</Description>
+</Member>
+<Member Name="Temp" DataType="REAL" Dimension="0" Radix="Float" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Global DummyTemp]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZDummy_Stru9" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="LSL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Level Switch Low]]>
+</Description>
+</Member>
+<Member Name="LSI" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Level Switch Intermediate]]>
+</Description>
+</Member>
+<Member Name="LSH" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Level Switch High]]>
+</Description>
+</Member>
+<Member Name="Spare" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Spare Tag]]>
+</Description>
+</Member>
+<Member Name="SpareDIN" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL SPARE DIN]]>
+</Description>
+</Member>
+<Member Name="SpareDOUT" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL SPARE DOUT]]>
+</Description>
+</Member>
+<Member Name="FeedbackClose" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Feedback Closed]]>
+</Description>
+</Member>
+<Member Name="FeedbackOpen" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru9" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Feedback Open]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZDummy_Stru18" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="OutputA" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru18" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Output A]]>
+</Description>
+</Member>
+<Member Name="OutputB" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru18" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR Output B]]>
+</Description>
+</Member>
+<Member Name="Rotating" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZDummy_Stru18" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY ROTATING]]>
+</Description>
+</Member>
+<Member Name="NullString" DataType="STRING_25" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[GLOBAL DUMMY FOR NULL STRING]]>
+</Description>
+</Member>
+</Members>
+<Dependencies>
+<Dependency Type="DataType" Name="DeviceIF_Structure"/>
+<Dependency Type="DataType" Name="STRING_25"/>
+</Dependencies>
+</DataType>
+<DataType Name="Date_Time_Structure" Family="NoFamily" Class="User">
+<Members>
+<Member Name="Year" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="Month" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="Day" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="Hour" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="Minute" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="Second" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="MicroSecond" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+</Members>
+</DataType>
+<DataType Name="Prompt_Confirm_Structure" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Prompt Confirm Code for Yes]]>
+</Description>
+<Members>
+<Member Name="Abort" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Abort]]>
+</Description>
+</Member>
+<Member Name="Accept" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Accept]]>
+</Description>
+</Member>
+<Member Name="ChangeDst" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Change Destination]]>
+</Description>
+</Member>
+<Member Name="ChangeSrc" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Change Source]]>
+</Description>
+</Member>
+<Member Name="Confirm" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Confirm]]>
+</Description>
+</Member>
+<Member Name="End" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for End]]>
+</Description>
+</Member>
+<Member Name="No" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for No]]>
+</Description>
+</Member>
+<Member Name="Option1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Option 1]]>
+</Description>
+</Member>
+<Member Name="Option2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Option 2]]>
+</Description>
+</Member>
+<Member Name="Option3" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Option 3]]>
+</Description>
+</Member>
+<Member Name="Retry" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Retry]]>
+</Description>
+</Member>
+<Member Name="RetryLater" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm for Retry Later]]>
+</Description>
+</Member>
+<Member Name="Yes" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Confirm Code for Yes]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="STRING_25" Family="StringFamily" Class="User">
+<Description>
+<![CDATA[25 Character string]]>
+</Description>
+<Members>
+<Member Name="LEN" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write"/>
+<Member Name="DATA" DataType="SINT" Dimension="25" Radix="ASCII" Hidden="false" ExternalAccess="Read/Write"/>
+</Members>
+</DataType>
+</DataTypes>
+<AddOnInstructionDefinitions Use="Context">
+<AddOnInstructionDefinition Name="AOI_Phase" Revision="2.4" ExecutePrescan="true" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2009-05-02T04:20:52.776Z" CreatedBy="QUADAUTOMATION\Johan.Fourie" EditedDate="2014-11-14T11:13:26.210Z" EditedBy="VIRT-MASTER\User" SoftwareRevision="v20.01">
+<Description>
+<![CDATA[This implements S88 Phase logic control. Used to manage sequences and phases]]>
+</Description>
+<RevisionNote>
+<![CDATA[Rev 2.0 - Fixed Timer pulse. Was using 2 sec instead of 1 sec
+Rev 2.0 - Added UID,UIE and split status reset
+Rev 1.9 - Changed glb.pulses tags
+Rev 1.8 - Fixed Step Timer Bug
+Rev 1.7 - Changed Global Fault Reset Tag
+Modified Hold In Step and Resume in Step Functionality
+
+
+
+]]>
+</RevisionNote>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableIn1" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="EnableOut1" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_ABORTING" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Aborting State Activated]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_ABRTD" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Aborting state complete flag]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_DONE" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Running state complete flag]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_HOLDING" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Holding State Activated]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_HELD" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Holding state complete flag]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_INTLK" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase  status Interlocked]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_READY" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[On when phase is Idle (Step=0) Ready to be started]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_RESTARTING" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Restarting State Activated]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_RUN" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Running State Activated]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_STOPPING" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Stopping State Activated]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_STOPPED" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stopping state complete flag]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Aborting_Complete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Aborting State Complete Feedback Flag to Phase logic]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Holding_Complete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Holding State Complete Feedback Flag to Phase logic]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Restarting_Complete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Restarting State Complete Feedback Flag to Phase logic]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Complete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Running State Complete Feedback Flag to Phase logic]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Stopping_Complete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stopping State Complete Feedback Flag to Phase logic]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ReExecute_Hold_CF" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[ReExecute Hold Logic Configuration Bool -- 1 -> Reexecute, 0 -> Not]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="STEP_OS" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[One shot when phase goes to new SI. Can be used in Phase code on every step as a ONS]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_SINGLESTEP" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Single Step command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_PAUSE" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pause command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_UNPAUSE" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Resume from pause command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_RESET" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase State 
+reset Command. Valid from COMPLETE, STOPPED and ABORTED STates.]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_START" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Start Command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_STOP" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stop Command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_HOLD" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hold Command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_RSTRT" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Restart Command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_ABORT" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Abort Command from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CMD_RESET_FAULT" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Fault Reset Command From SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="RESET" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Fault Reset from SCADA]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Step_TM1_DN" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Step Timer 1 Timed Out - DN]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Step_TM2_DN" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Step Timer 2 Timed Out - DN]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="SAFESTATE" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Request Safestate for the Sequence]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="SAFEFB" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Safestate Feedback]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="FLT_GEN" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[General Fault]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="INFO_Msg" TagType="Base" DataType="SINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Information Message Number]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="SINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PROMPT" TagType="Base" DataType="SINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Message Number]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="SINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PROMPT_TYPE" TagType="Base" DataType="SINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Prompt Message Number Type]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="SINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PROMPT_VALUE" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="false" Visible="false" ExternalAccess="Read/Write">
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="REAL" Radix="Float" Value="0.0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PROMPT_VALUE_MIN" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="false" Visible="false" ExternalAccess="Read/Write">
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="REAL" Radix="Float" Value="0.0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PROMPT_VALUE_MAX" TagType="Base" DataType="REAL" Usage="Input" Radix="Float" Required="false" Visible="false" ExternalAccess="Read/Write">
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="REAL" Radix="Float" Value="0.0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CONFIRM" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Confirm Command from SCADA]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="FAULT_Code" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[General Fault Code]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="PHASE" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[The Unique ID number for the Phase]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="STEP" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Step Number]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="N_STEP" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Requested Next Step Number]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="RESUME_STEP" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[The step that the sequence will return to on Restart after a Hold]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="ST_Code" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Status Code. RUNNING, ABORTING etc]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Buffer_Status" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Status Register Buffer. Contains the previous status code that the phase was in before the current status]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Buffer_Step" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step Index Buffer. Shows the lat step number that the phase was in before a HOLD, STOP or ABORT]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Buffer_Fault_Code" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Last Phase Fault]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Last_Step" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Last Step Number. Allways contains the previous step number to the one that the sequence is currently in]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CONFIG" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Device Configuration Word]]>
+</Description>
+<DefaultData>0A 00</DefaultData>
+<Comments>
+<Comment Operand=".0">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".1">
+<![CDATA[1 = Allow Seq to Hold, 0 = Disallow Seq to Hold]]>
+</Comment>
+<Comment Operand=".2">
+<![CDATA[1 = Hold and Resume In Current Step 0 = Jump To Resume Step defined in Seq]]>
+</Comment>
+<Comment Operand=".3">
+<![CDATA[1 = Auto Reset Phase Status to IDLE after COMPLETE]]>
+</Comment>
+<Comment Operand=".4">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".5">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".6">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".7">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".8">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".9">
+<![CDATA[Spare]]>
+</Comment>
+<Comment Operand=".10">
+<![CDATA[1 = Disable SCADA Start Button]]>
+</Comment>
+<Comment Operand=".11">
+<![CDATA[1 = Disable SCADA Stop Button]]>
+</Comment>
+<Comment Operand=".12">
+<![CDATA[1 = Disable SCADA Abort Button]]>
+</Comment>
+<Comment Operand=".13">
+<![CDATA[1 = Disable SCADA Hold Button]]>
+</Comment>
+<Comment Operand=".14">
+<![CDATA[1 = Disable SCADA Resume Button]]>
+</Comment>
+<Comment Operand=".15">
+<![CDATA[Spare]]>
+</Comment>
+</Comments>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="10"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="COMMAND" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HMI Commands]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Interlocks" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pre-Start Checks Bools]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="UnitID" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[UNIT ID That the Phase belongs to]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="UserCommand" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Used for Custom Phse Button Commands]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="UserCommandEnable" TagType="Base" DataType="INT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Used to Enable Custom User Commands at different points in Phase]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Step_Interval" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Interval in milliseconds to delay stepping the phase. Used to slow down the stepping if required]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="DeviceID" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Unique Device Number]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="OwnerID" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Device's Owner ID]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Step_TM1_Preset" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Preset in milliseconds for general use Step Timer 1]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Step_TM2_Preset" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Preset in milliseconds for general use Step Timer 2]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="User_Bools" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Sequence User Bools -]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="STATUS" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HMI Status]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="GlobalStructure" TagType="Base" DataType="Global_Structure" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Global tags used throughout PLC]]>
+</Description>
+</Parameter>
+<Parameter Name="DeviceIF" TagType="Base" DataType="DeviceIF_Structure" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Used to interface with all controlled Equipment Modules and Control Modules]]>
+</Description>
+</Parameter>
+<Parameter Name="CMD_NewParameters" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Command to initialise a new parameter download]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="CanBeHeld" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Configuration Bit to allow Holding of a Sequences/Phase]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="EStop" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Emergency Stop. Will force the Seq into Aborting State]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Alarm" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Phase Alarm bit]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Interlock" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Interlock Bit to Interlock the Phase]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="RST_SB" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Fault Reset from SCADA Storage Bool]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="User_Command_SB" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[User Command from SCADA Storage Bool]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="CONFIRM_SB" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Confirm Command from SCADA Storage Bool]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="IDLE_OS" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[One shot when phase goes to Idle (SI=0)]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="PLI_Reset" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Command_Buffer" DataType="DINT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Internal Buffer for Command]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="New_Phase_Fault" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[New Phase Fault detected]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TM_RSI" DataType="TIMER" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timer for Delay to goto RSI]]>
+</Description>
+<DefaultData>00 00 00 00 E8 03 00 00 00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="1000"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="DL" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Download Bool -- Transfer of Control]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="SS" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Single Step ** RSB]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="PD" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Paused ** RSB]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="P" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pause ** RSB]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TM_Step2" DataType="TIMER" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timer 2 For Use in Grafcet]]>
+</Description>
+<DefaultData>00 00 00 00 20 4E 00 00 55 4E 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="20000"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="20053"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TM_Step1" DataType="TIMER" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timer 1 For Use in Grafcet]]>
+</Description>
+<DefaultData>00 00 00 00 20 4E 00 00 55 4E 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="20000"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="20053"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="ABORT_StepNo" DataType="INT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step to goto on Abort Command]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="STOP_StepNo" DataType="INT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step  to goto on Stop Command]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="RESTART_StepNo" DataType="INT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step  to goto on Restart Command]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="HOLD_StepNo" DataType="INT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step  to goto on Hold Command]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="START_StepNo" DataType="INT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Step to goto on Start Command]]>
+</Description>
+<DefaultData>00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="INT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="RST_UpTime" DataType="SINT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Alarm Reset Up Time Counter in Seconds]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="SINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Idle_1st_Scan_CF" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Idle Reset on First Scan Configuration  1 -> Reset, 0 -> Not]]>
+</Description>
+<DefaultData>01</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="1"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Hold_1st_Scan_CF" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Hold on First Scan Configuration --    1 -> Hold, 0 -> Not]]>
+</Description>
+<DefaultData>01</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="1"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="ONS" DataType="DINT" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reserved bits to be used for Oneshots]]>
+</Description>
+<DefaultData>00 00 00 00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Int_Interlock" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Internal Interlock]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Int_CanBeHeld" DataType="BOOL" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Internal tag to show Hold Configuration]]>
+</Description>
+<DefaultData>00</DefaultData>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[##############################################################################
+AOI Phase
+##############################################################################
+This instruction manages a Phase or a Sequence.
+
+Revision Log
+----------------------------------------------------------------
+V1.0                                   2009/05/07                  Johan Fourie        Quad Automation            Created Initial version
+           ----------------------------------------------------------------           
+                                                                                                          Implemented to Nestle Purina                                                                                                                                     
+
+##############################################################################
+Input Parameters
+----------------------------------------------------------
+parPhase_Structure - Controller Tag for the phase of type Phase_Structure
+----------------------------------------------------------
+Config.0
+-----------------------------
+Spare
+----------------------------------------------------------
+Config.1
+-----------------------------
+0 if a Fault During Running MUST NOT cause the Phase or Sequence to Hold
+1 if a Fault During Running MUST cause the Phase or Sequence to Hold
+----------------------------------------------------------
+parPhaseConfig.2
+-----------------------------
+0 if required to jump to the HOLD_SI
+1 if required to hold and remain in the same step
+----------------------------------------------------------
+parPhaseConfig.3
+-----------------------------
+0 if Phase neads to be Reset from complete to Start
+1 if the phase should auto reset at complete
+----------------------------------------------------------
+parPhaseConfig.8
+-----------------------------
+1 = Disable SCADA START Button
+-----------------------------
+parPhaseConfig.9
+-----------------------------
+1 = Disable SCADA STOP Button
+-----------------------------
+parPhaseConfig.10
+-----------------------------
+1 = Disable SCADA ABORT Button
+-----------------------------
+parPhaseConfig.11
+-----------------------------
+1 = Disable SCADA HOLD Button
+-----------------------------
+parPhaseConfig.12
+-----------------------------
+1 = Disable SCADA RESUME Button
+----------------------------------------------------------
+parMaxMessages - The maximum number of prompts or info messages in this phase
+Step Interval Timer Preset in milliseconds - The timer preset used to delay the stepping speed
+DeviceID - The Unique Device ID for the phase
+Globalstructure - The Glogal Constants structure that contains global resets, simulation and system pulses
+
+----------------------------------------------------------------
+Commands
+----------------------------------------------------------------
+10 = Abort
+20 = Hold
+30 = Stop
+40 = Reset
+50 = Pause
+60 = Single Step
+70 = New Parameters/TOC
+80 = Un Pause
+90 = Restart
+100 = Run
+130 = Fault Reset
+
+----------------------------------------------------------------
+Status
+----------------------------------------------------------------
+10 = Aborting
+20 = Holding
+30 = Stopping
+40 = Restarting
+50 = Running
+60 = Holding Complete
+70 = Running Complete
+80 = Stopping Complete
+90 = Aborting Complete
+100 = Idle
+]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[UID();]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[If the status register doesn't contain a value then set it to IDLE]]>
+</Comment>
+<Text>
+<![CDATA[EQU(ST_Code,0)MOV(100,ST_Code);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[--------------------------------------------------------------
+Set device's fault reset if Global Fault Reset is on
+--------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(GlobalStructure.FaultReset)OTL(RESET);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[On cold restart reset the phase configuration bits]]>
+</Comment>
+<Text>
+<![CDATA[XIC(GlobalStructure.Sys_ColdRestart)[OTU(Hold_1st_Scan_CF) ,OTL(Idle_1st_Scan_CF) ];]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[After Cold Restart or on warm restart set the phase configuration bits]]>
+</Comment>
+<Text>
+<![CDATA[XIO(GlobalStructure.Sys_ColdRestart)[OTL(Hold_1st_Scan_CF) ,OTU(Idle_1st_Scan_CF) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[[XIC(CONFIG.1) ,XIC(CanBeHeld) ]OTE(Int_CanBeHeld);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[Set the standard phase state initial SIs]]>
+</Comment>
+<Text>
+<![CDATA[[MOV(10,START_StepNo) ,MOV(3000,HOLD_StepNo) ,MOV(4000,RESTART_StepNo) ,MOV(5000,STOP_StepNo) ,MOV(6000,ABORT_StepNo) ];]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment>
+<![CDATA[Move the passed in device to the device inteface device ID for propogation to its slaves]]>
+</Comment>
+<Text>
+<![CDATA[MOV(DeviceID,DeviceIF.DeviceID);]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment>
+<![CDATA[Propogate the phase fault reset to the device interface]]>
+</Comment>
+<Text>
+<![CDATA[XIC(RESET)[OTE(DeviceIF.RST) ,OTU(FLT_GEN) ];]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[Set the manual enable to slave devices if the phase is in Idle or in Hold]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(ST_READY) ,XIC(ST_HELD) ]OTE(DeviceIF.MAN_EN);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment>
+<![CDATA[Initialize the Internal Command Buffer Register.]]>
+</Comment>
+<Text>
+<![CDATA[MOV(0,Command_Buffer);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Text>
+<![CDATA[XIC(Interlock)OTE(Interlocks.0);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Text>
+<![CDATA[[EQU(Interlocks,0) OTU(Int_Interlock) ,GRT(Interlocks,0) OTL(Int_Interlock) ]XIC(Int_Interlock)OTE(ST_INTLK);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[NEQ(COMMAND,0)[[EQU(COMMAND,100) EQU(Interlocks,0) XIO(Int_Interlock) ,NEQ(COMMAND,100) ] MOV(COMMAND,Command_Buffer) ,MOV(0,COMMAND) ];]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Comment>
+<![CDATA[----------------------------------------------------------------------------------------------------------------------------------
+Automatic Seq RESET
+------------------------------------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[[XIC(ST_STOPPED) ,XIC(ST_ABRTD) ,XIC(ST_DONE) ] XIC(CONFIG.3) ,XIC(CMD_RESET) ]MOV(40,Command_Buffer);]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Comment>
+<![CDATA[Determine if there is a new phase fault]]>
+</Comment>
+<Text>
+<![CDATA[NEQ(FAULT_Code,Buffer_Fault_Code)[OTL(FLT_GEN) OTE(New_Phase_Fault) ,MOV(FAULT_Code,Buffer_Fault_Code) ];]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Comment>
+<![CDATA[Reset the store fault if there is no current fault]]>
+</Comment>
+<Text>
+<![CDATA[EQU(FAULT_Code,0)MOV(0,Buffer_Fault_Code);]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------
+Generate Sequence Status bits
+-------------------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[XIO(PD) EQU(ST_Code,10) OTE(ST_ABORTING) ,XIO(PD) EQU(ST_Code,20) OTE(ST_HOLDING) ,XIO(PD) EQU(ST_Code,30) OTE(ST_STOPPING) ,XIO(PD) EQU(ST_Code,40) OTE(ST_RESTARTING) ,XIO(PD) EQU(ST_Code,50) OTE(ST_RUN) ,EQU(ST_Code,60) OTE(ST_HELD) ,EQU(ST_Code,70) OTE(ST_DONE) ,EQU(ST_Code,80) OTE(ST_STOPPED) ,EQU(ST_Code,90) OTE(ST_ABRTD) ,EQU(ST_Code,100) OTE(ST_READY) ];]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------
+Generate Sequence Command bits
+------------------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[EQU(Command_Buffer,10) OTL(CMD_ABORT) ,EQU(Command_Buffer,20) OTL(CMD_HOLD) ,EQU(Command_Buffer,30) OTL(CMD_STOP) ,EQU(Command_Buffer,40) OTL(CMD_RESET) ,EQU(Command_Buffer,50) OTL(CMD_PAUSE) ,EQU(Command_Buffer,60) OTL(CMD_SINGLESTEP) ,EQU(Command_Buffer,70) OTL(CMD_NewParameters) ,EQU(Command_Buffer,80) OTL(CMD_UNPAUSE) ,EQU(Command_Buffer,90) OTL(CMD_RSTRT) ,EQU(Command_Buffer,100) OTL(CMD_START) ,EQU(Command_Buffer,130) OTL(CMD_RESET_FAULT) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RUNNING COMPLETE
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_RUN)XIC(Complete)MOV(ST_Code,Buffer_Status)MOV(70,ST_Code);]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+HOLDING COMPLETE
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_HOLDING)XIC(Holding_Complete)MOV(ST_Code,Buffer_Status)MOV(60,ST_Code);]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RESTARTING COMPLETE
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_RESTARTING)XIC(Restarting_Complete)[MOV(RESUME_STEP,N_STEP) ,MOV(RESUME_STEP,STEP) ,MOV(ST_Code,Buffer_Status) MOV(50,ST_Code) ];]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+STOPPING COMPLETE
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_STOPPING)XIC(Stopping_Complete)MOV(ST_Code,Buffer_Status)MOV(80,ST_Code);]]>
+</Text>
+</Rung>
+<Rung Number="24" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+ABORTING COMPLETE
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_ABORTING)XIC(Aborting_Complete)MOV(ST_Code,Buffer_Status)MOV(90,ST_Code);]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------
+Phase Command Handling
+--------------------------------------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(CMD_ABORT) ,XIC(EStop) ][XIC(ST_HOLDING) ,XIC(ST_STOPPING) ,XIC(ST_RESTARTING) ,XIC(ST_RUN) ,XIC(ST_HELD) ][MOV(STEP,Buffer_Step) RES(TM_Step1) RES(TM_Step2) ,MOV(ABORT_StepNo,N_STEP) MOV(ABORT_StepNo,STEP) ,MOV(0,PROMPT) MOV(0,PROMPT_TYPE) ,MOV(ABORT_StepNo,RESUME_STEP) ,MOV(ST_Code,Buffer_Status) MOV(10,ST_Code) OTU(CMD_ABORT) ];]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+HOLD COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[[XIC(CMD_HOLD) XIC(Int_CanBeHeld) ,[XIC(New_Phase_Fault) ,XIC(Alarm) ] XIC(Int_CanBeHeld) ,XIC(PLI_Reset) XIC(Hold_1st_Scan_CF) ] [XIC(ST_RESTARTING) ,XIC(ST_RUN) ] ,XIC(New_Phase_Fault) XIC(ST_HELD) XIC(ReExecute_Hold_CF) ][XIC(ST_RUN) MOV(STEP,Buffer_Step) RES(TM_Step1) RES(TM_Step2) ,MOV(HOLD_StepNo,N_STEP) MOV(HOLD_StepNo,STEP) ,MOV(0,PROMPT) MOV(0,PROMPT_TYPE) ,MOV(ST_Code,Buffer_Status) MOV(20,ST_Code) OTU(CMD_HOLD) ];]]>
+</Text>
+</Rung>
+<Rung Number="27" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+STOP COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_STOP)[XIC(ST_HOLDING) ,XIC(ST_RESTARTING) ,XIC(ST_RUN) ,XIC(ST_HELD) ][MOV(STEP,Buffer_Step) RES(TM_Step1) RES(TM_Step2) ,MOV(STOP_StepNo,N_STEP) MOV(STOP_StepNo,STEP) ,MOV(0,PROMPT) MOV(0,PROMPT_TYPE) ,MOV(STOP_StepNo,RESUME_STEP) ,MOV(ST_Code,Buffer_Status) MOV(30,ST_Code) OTU(CMD_STOP) ];]]>
+</Text>
+</Rung>
+<Rung Number="28" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RESET COMMAND
+-------------------------------------------------------------------------
+
+Confirms the sequence is in step zero, before setting the status to READY]]>
+</Comment>
+<Text>
+<![CDATA[EQU(STEP,0)MOV(ST_Code,Buffer_Status)MOV(100,ST_Code)RES(TM_Step1)RES(TM_Step2);]]>
+</Text>
+</Rung>
+<Rung Number="29" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RESET COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(CMD_RESET) [XIC(ST_DONE) ,XIC(ST_STOPPED) ,XIC(ST_ABRTD) ] ,XIC(PLI_Reset) XIC(Idle_1st_Scan_CF) ][MOV(0,STEP) MOV(0,N_STEP) MOV(0,FAULT_Code) ,OTU(CMD_RESET) ];]]>
+</Text>
+</Rung>
+<Rung Number="30" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RESTART COMMAND
+-------------------------------------------------------------------------
+Restart if :
+-No Fault
+-Held]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_RSTRT)XIC(ST_HELD)EQU(FAULT_Code,0)XIO(Alarm)[MOV(RESTART_StepNo,N_STEP) MOV(RESTART_StepNo,STEP) RES(TM_Step1) RES(TM_Step2) ,MOV(ST_Code,Buffer_Status) MOV(40,ST_Code) OTU(CMD_RSTRT) ];]]>
+</Text>
+</Rung>
+<Rung Number="31" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RUN COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_START)XIC(ST_READY)EQU(FAULT_Code,0)[MOV(START_StepNo,N_STEP) MOV(START_StepNo,STEP) ,MOV(0,PROMPT) MOV(0,PROMPT_TYPE) ,MOV(START_StepNo,RESUME_STEP) RES(TM_Step1) RES(TM_Step2) ,MOV(ST_Code,Buffer_Status) MOV(50,ST_Code) OTU(CMD_START) ];]]>
+</Text>
+</Rung>
+<Rung Number="32" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+CLEAR FAILURE COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_RESET_FAULT)[MOV(0,FAULT_Code) OTU(FLT_GEN) ,OTU(CMD_RESET_FAULT) OTL(RESET) ];]]>
+</Text>
+</Rung>
+<Rung Number="33" Type="N">
+<Text>
+<![CDATA[OTU(CMD_START)OTU(CMD_STOP)OTU(CMD_HOLD)OTU(CMD_ABORT)OTU(CMD_RSTRT)OTU(CMD_RESET)OTU(CMD_RESET_FAULT);]]>
+</Text>
+</Rung>
+<Rung Number="34" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+NEW PARAMETERS/TOC COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_NewParameters)OTL(DL);]]>
+</Text>
+</Rung>
+<Rung Number="35" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+SINGLE STEP COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(CMD_SINGLESTEP) XIC(SS) [OTU(SS) ,MOV(0,Command_Buffer) ,OTU(P) ,OTU(PD) ] ,XIC(CMD_SINGLESTEP) [XIO(SS) OTL(SS) ,OTU(CMD_SINGLESTEP) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="36" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+PAUSE COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(CMD_PAUSE) ,XIC(SS) ][OTL(P) ,XIC(GlobalStructure.Logic0) OTL(PD) ,OTU(CMD_PAUSE) ];]]>
+</Text>
+</Rung>
+<Rung Number="37" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+RESUME FROM PAUSE COMMAND
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(CMD_UNPAUSE)[OTU(P) ,OTU(PD) ,OTU(CMD_PAUSE) OTU(CMD_UNPAUSE) ];]]>
+</Text>
+</Rung>
+<Rung Number="38" Type="N">
+<Comment>
+<![CDATA[-------------------------------------------------------------------------
+IDLE STATUS
+-------------------------------------------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[XIC(ST_READY)[OTU(P) ,OTU(PD) ,OTU(SS) ,OTU(DL) ,XIO(ST_READY) OTE(IDLE_OS) ];]]>
+</Text>
+</Rung>
+<Rung Number="39" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Step Delay expired and not in hold then move to next step
+---]]>
+</Comment>
+<Text>
+<![CDATA[XIC(TM_RSI.DN)[MOV(N_STEP,STEP) ,XIC(CONFIG.2) XIC(ST_RUN) MOV(STEP,RESUME_STEP) ];]]>
+</Text>
+</Rung>
+<Rung Number="40" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Delayed stepping timer
+--------------------------------------]]>
+</Comment>
+<Text>
+<![CDATA[[LEQ(TM_RSI.PRE,50) MOV(50,TM_RSI.PRE) ,GRT(Step_Interval,50) MOV(Step_Interval,TM_RSI.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="41" Type="N">
+<Text>
+<![CDATA[NEQ(STEP,N_STEP)XIO(TM_RSI.DN)TON(TM_RSI,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="42" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+General Timer1 for use in Sequence
+--------------------------]]>
+</Comment>
+<Text>
+<![CDATA[EQU(STEP,N_STEP)MOV(Step_TM1_Preset,TM_Step1.PRE);]]>
+</Text>
+</Rung>
+<Rung Number="43" Type="N">
+<Text>
+<![CDATA[EQU(STEP,N_STEP)[TON(TM_Step1,?,?) ,XIC(TM_Step1.DN) OTE(Step_TM1_DN) ];]]>
+</Text>
+</Rung>
+<Rung Number="44" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+General Timer 2 for use in Sequence
+-------------------------]]>
+</Comment>
+<Text>
+<![CDATA[EQU(STEP,N_STEP)[MOV(Step_TM2_Preset,TM_Step2.PRE) ,XIC(TM_Step2.DN) OTE(Step_TM2_DN) ];]]>
+</Text>
+</Rung>
+<Rung Number="45" Type="N">
+<Text>
+<![CDATA[EQU(STEP,N_STEP)TON(TM_Step2,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="46" Type="N">
+<Comment>
+<![CDATA[Reset the info message]]>
+</Comment>
+<Text>
+<![CDATA[XIC(GlobalStructure.pulse.OnOff_1Sec)ONS(ONS.1)MOV(0,INFO_Msg);]]>
+</Text>
+</Rung>
+<Rung Number="47" Type="N">
+<Comment>
+<![CDATA[If the operator pushes any confirm button then reset the prompt and type]]>
+</Comment>
+<Text>
+<![CDATA[NEQ(CONFIRM,0)[MOV(0,PROMPT) ,MOV(0,PROMPT_TYPE) ];]]>
+</Text>
+</Rung>
+<Rung Number="48" Type="N">
+<Comment>
+<![CDATA[-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Store the state of all Confirm Commands and Reset if they have]]>
+</Comment>
+<Text>
+<![CDATA[NEQ(CONFIRM,0)XIC(CONFIRM_SB)MOV(0,CONFIRM);]]>
+</Text>
+</Rung>
+<Rung Number="49" Type="N">
+<Text>
+<![CDATA[NEQ(CONFIRM,0)OTE(CONFIRM_SB);]]>
+</Text>
+</Rung>
+<Rung Number="50" Type="N">
+<Comment>
+<![CDATA[Reset the Fault Reset After Alarm Up TIme Expired]]>
+</Comment>
+<Text>
+<![CDATA[XIC(RESET)[XIC(GlobalStructure.pulse.OnOff_500mSec) ONS(ONS.0) ADD(RST_UpTime,1,RST_UpTime) ,GEQ(RST_UpTime,GlobalStructure.cons.AlarmResetUpTime) XIC(RST_SB) [OTU(RESET) ,MOV(0,RST_UpTime) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="51" Type="N">
+<Text>
+<![CDATA[XIC(RESET)OTE(RST_SB);]]>
+</Text>
+</Rung>
+<Rung Number="52" Type="N">
+<Comment>
+<![CDATA[Unlatch the safesate command]]>
+</Comment>
+<Text>
+<![CDATA[OTU(SAFESTATE);]]>
+</Text>
+</Rung>
+<Rung Number="53" Type="N">
+<Text>
+<![CDATA[[XIC(GlobalStructure.Logic0) OTE(STATUS.0) ,XIC(GlobalStructure.Logic0) OTE(STATUS.1) ,XIC(GlobalStructure.Logic0) OTE(STATUS.2) ,XIC(GlobalStructure.Logic0) [OTE(STATUS.3) ,OTE(STATUS.4) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="54" Type="N">
+<Comment>
+<![CDATA[Generate the SI one shot when entering a new SI]]>
+</Comment>
+<Text>
+<![CDATA[NEQ(STEP,Last_Step)OTE(STEP_OS);]]>
+</Text>
+</Rung>
+<Rung Number="55" Type="N">
+<Comment>
+<![CDATA[Store the current SI value]]>
+</Comment>
+<Text>
+<![CDATA[MOV(STEP,Last_Step);]]>
+</Text>
+</Rung>
+<Rung Number="56" Type="N">
+<Comment>
+<![CDATA[On first PLC cycle or Overall Reset set the PLI reset bit]]>
+</Comment>
+<Text>
+<![CDATA[OTU(PLI_Reset);]]>
+</Text>
+</Rung>
+<Rung Number="57" Type="N">
+<Text>
+<![CDATA[UIE();]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Prescan" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Text>
+<![CDATA[MOV(0,Interlocks)MOV(0,Buffer_Fault_Code)MOV(0,FAULT_Code)OTL(PLI_Reset);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+<Dependencies>
+<Dependency Type="DataType" Name="DeviceIF_Structure"/>
+<Dependency Type="DataType" Name="Global_Structure"/>
+</Dependencies>
+</AddOnInstructionDefinition>
+</AddOnInstructionDefinitions>
+<Tags Use="Context">
+<Tag Name="F820_NS_Running_LastACC" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_NS_Running_Accum" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Running_LastACC" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_NS_Stopped_Accum" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Stopped_Timer" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00 00 00 00 00 00 00 00 00</Data>
+<Data Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Running_Timer" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00 00 00 00 00 00 00 00 00</Data>
+<Data Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+<Tag Name="SEQ_Filler820" TagType="Base" DataType="AOI_Phase" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[820 MAIN SEQUENCE]]>
+</Description>
+<Comments>
+<Comment Operand=".USER_BOOLS.18">
+<![CDATA[Bypass]]>
+</Comment>
+<Comment Operand=".STATUS.0">
+<![CDATA[Line Is Synchronized]]>
+</Comment>
+<Comment Operand=".STATUS.1">
+<![CDATA[Synchronization Sensor]]>
+</Comment>
+<Comment Operand=".STATUS.2">
+<![CDATA[Can Position Sensor Infeed Conveyor]]>
+</Comment>
+<Comment Operand=".STATUS.3">
+<![CDATA[Oil Level Switch]]>
+</Comment>
+<Comment Operand=".STATUS.4">
+<![CDATA[Lids Level]]>
+</Comment>
+<Comment Operand=".STATUS.5">
+<![CDATA[Hand Wheel Switch]]>
+</Comment>
+<Comment Operand=".STATUS.6">
+<![CDATA[Can Present At Filler Feed]]>
+</Comment>
+</Comments>
+<Data>03 10 00 00 06 00 40 01 00 00 00 00 00 00 00 00 
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 28 00 
+28 00 0A 00 32 00 28 00 28 00 00 00 28 00 1A 0C 
+00 00 00 00 00 00 00 00 00 00 00 00 E8 03 00 00 
+64 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+35 90 00 02 00 00 00 00 00 00 00 00 C8 2E 30 00 
+E8 03 00 00 00 00 00 00 96 68 06 A0 00 00 00 00 
+0A 00 00 00 96 68 06 A0 00 00 00 00 0A 00 00 00 
+70 17 88 13 A0 0F B8 0B 0A 00 00 00 02 00 00 00</Data>
+<Data Format="Decorated">
+<Structure DataType="AOI_Phase">
+<DataValueMember Name="EnableIn" DataType="BOOL" Value="1"/>
+<DataValueMember Name="EnableOut" DataType="BOOL" Value="1"/>
+<DataValueMember Name="EnableIn1" DataType="BOOL" Value="0"/>
+<DataValueMember Name="EnableOut1" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_ABORTING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_ABRTD" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_DONE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_HOLDING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_HELD" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_INTLK" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_READY" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_RESTARTING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_RUN" DataType="BOOL" Value="1"/>
+<DataValueMember Name="ST_STOPPING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ST_STOPPED" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Aborting_Complete" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Holding_Complete" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Restarting_Complete" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Complete" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Stopping_Complete" DataType="BOOL" Value="0"/>
+<DataValueMember Name="ReExecute_Hold_CF" DataType="BOOL" Value="0"/>
+<DataValueMember Name="STEP_OS" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_SINGLESTEP" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_PAUSE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_UNPAUSE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_RESET" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_START" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_STOP" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_HOLD" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_RSTRT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_ABORT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CMD_RESET_FAULT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="RESET" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Step_TM1_DN" DataType="BOOL" Value="1"/>
+<DataValueMember Name="Step_TM2_DN" DataType="BOOL" Value="1"/>
+<DataValueMember Name="SAFESTATE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="SAFEFB" DataType="BOOL" Value="0"/>
+<DataValueMember Name="FLT_GEN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="INFO_Msg" DataType="SINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="PROMPT" DataType="SINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="PROMPT_TYPE" DataType="SINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="PROMPT_VALUE" DataType="REAL" Radix="Float" Value="0.0"/>
+<DataValueMember Name="PROMPT_VALUE_MIN" DataType="REAL" Radix="Float" Value="0.0"/>
+<DataValueMember Name="PROMPT_VALUE_MAX" DataType="REAL" Radix="Float" Value="0.0"/>
+<DataValueMember Name="CONFIRM" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="FAULT_Code" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="PHASE" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="STEP" DataType="INT" Radix="Decimal" Value="40"/>
+<DataValueMember Name="N_STEP" DataType="INT" Radix="Decimal" Value="40"/>
+<DataValueMember Name="RESUME_STEP" DataType="INT" Radix="Decimal" Value="10"/>
+<DataValueMember Name="ST_Code" DataType="INT" Radix="Decimal" Value="50"/>
+<DataValueMember Name="Buffer_Status" DataType="INT" Radix="Decimal" Value="40"/>
+<DataValueMember Name="Buffer_Step" DataType="INT" Radix="Decimal" Value="40"/>
+<DataValueMember Name="Buffer_Fault_Code" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="Last_Step" DataType="INT" Radix="Decimal" Value="40"/>
+<DataValueMember Name="CONFIG" DataType="INT" Radix="Decimal" Value="3098"/>
+<DataValueMember Name="COMMAND" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="Interlocks" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="UnitID" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="UserCommand" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="UserCommandEnable" DataType="INT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="Step_Interval" DataType="DINT" Radix="Decimal" Value="1000"/>
+<DataValueMember Name="DeviceID" DataType="DINT" Radix="Decimal" Value="100"/>
+<DataValueMember Name="OwnerID" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="Step_TM1_Preset" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="Step_TM2_Preset" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="User_Bools" DataType="DINT" Radix="Decimal" Value="33591349"/>
+<DataValueMember Name="STATUS" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="CMD_NewParameters" DataType="BOOL" Value="0"/>
+<DataValueMember Name="CanBeHeld" DataType="BOOL" Value="0"/>
+<DataValueMember Name="EStop" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Alarm" DataType="BOOL" Value="0"/>
+<DataValueMember Name="Interlock" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Stopped_Accum" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Day Shift running ms]]>
+</Description>
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Stopped_LastACC" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="IsRunning" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[State from SEQ_Filler820.ST_RUN]]>
+</Description>
+<Data>00</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_DS_Running_Accum" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Day Shift running ms]]>
+</Description>
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_NS_Stopped_LastACC" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_NS_Stopped_Timer" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00 00 00 00 00 00 00 00 00</Data>
+<Data Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+</Tags>
+<Programs Use="Context">
+<Program Use="Context" Name="FILLER_820">
+<Tags Use="Context">
+<Tag Name="DayShift_Flag" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Day Shift Flag is Active]]>
+</Description>
+<Data>01</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="1"/>
+</Data>
+</Tag>
+<Tag Name="F820_LastRunState" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[State of Shift]]>
+</Description>
+<Data>00</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="DeltaStopped" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="F820_NS_Running_Timer" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00 00 00 00 00 00 00 00 00</Data>
+<Data Format="Decorated">
+<Structure DataType="TIMER">
+<DataValueMember Name="PRE" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="ACC" DataType="DINT" Radix="Decimal" Value="0"/>
+<DataValueMember Name="EN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="DN" DataType="BOOL" Value="0"/>
+</Structure>
+</Data>
+</Tag>
+<Tag Name="NightShift_Flag" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Night Shift Flag is Active]]>
+</Description>
+<Data>00</Data>
+<Data Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+<Tag Name="DeltaRunning" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Data>00 00 00 00</Data>
+<Data Format="Decorated">
+<DataValue DataType="DINT" Radix="Decimal" Value="0"/>
+</Data>
+</Tag>
+</Tags>
+<Routines Use="Context">
+<Routine Use="Target" Name="F820_Report" Type="ST">
+<STContent>
+<Line Number="0">
+<![CDATA[(* ============================================================================]]>
+</Line>
+<Line Number="1">
+<![CDATA[   Filler 820 Runtime Tracking Routine (with Retentive Accumulators)]]>
+</Line>
+<Line Number="2">
+<![CDATA[   Purpose: Accumulate running/stopped time for Day and Night shifts]]>
+</Line>
+<Line Number="3">
+<![CDATA[           using retentive DINT tags that persist across power loss]]>
+</Line>
+<Line Number="4">
+<![CDATA[   Author:  Peter de Kock]]>
+</Line>
+<Line Number="5">
+<![CDATA[   Date:    2026-10-05]]>
+</Line>
+<Line Number="6">
+<![CDATA[   ]]>
+</Line>
+<Line Number="7">
+<![CDATA[   NOTE: This routine is PAIRED with Ladder Logic (RUNG 0) that runs the GSV ]]>
+</Line>
+<Line Number="8">
+<![CDATA[   instruction. The Ladder Logic populates SystemTimes[10] array with current ]]>
+</Line>
+<Line Number="9">
+<![CDATA[   system time every scan. This ST routine uses those values.]]>
+</Line>
+<Line Number="10">
+<![CDATA[   Do NOT add a VAR section in RSLogix - all tags are global controller-level.]]>
+</Line>
+<Line Number="11">
+<![CDATA[   ============================================================================ *)]]>
+</Line>
+<Line Number="12">
+<![CDATA[]]>
+</Line>
+<Line Number="13">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="14">
+<![CDATA[   CONFIGURATION: Set shift start times (in 24-hour format)]]>
+</Line>
+<Line Number="15">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="16">
+<![CDATA[]]>
+</Line>
+<Line Number="17">
+<![CDATA[]]>
+</Line>
+<Line Number="18">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="19">
+<![CDATA[   GLOBAL TAGS USED (Do NOT declare VAR section):]]>
+</Line>
+<Line Number="20">
+<![CDATA[   All the following tags are created at the controller level in Step 1:]]>
+</Line>
+<Line Number="21">
+<![CDATA[   - SystemTimes (DINT[8])       — Populated by Ladder Logic RUNG 0 (GSV instruction)]]>
+</Line>
+<Line Number="22">
+<![CDATA[   - CurrentHour (INT)           — Extracted hour from SystemTimes[3]]]>
+</Line>
+<Line Number="23">
+<![CDATA[   - CurrentMinute (INT)         — Extracted minute from SystemTimes[4]]]>
+</Line>
+<Line Number="24">
+<![CDATA[   - IsRunning (BOOL)            — State from SEQ_Filler820.ST_RUN]]>
+</Line>
+<Line Number="25">
+<![CDATA[   - ShiftType (INT)             — 0=Day, 1=Night]]>
+</Line>
+<Line Number="26">
+<![CDATA[   - DeltaRunning (DINT)         — Delta calculation for running time]]>
+</Line>
+<Line Number="27">
+<![CDATA[   - DeltaStopped (DINT)         — Delta calculation for stopped time]]>
+</Line>
+<Line Number="28">
+<![CDATA[   - F820_DS_Running_Accum (DINT, RETENTIVE)]]>
+</Line>
+<Line Number="29">
+<![CDATA[   - F820_DS_Stopped_Accum (DINT, RETENTIVE)]]>
+</Line>
+<Line Number="30">
+<![CDATA[   - F820_NS_Running_Accum (DINT, RETENTIVE)]]>
+</Line>
+<Line Number="31">
+<![CDATA[   - F820_NS_Stopped_Accum (DINT, RETENTIVE)]]>
+</Line>
+<Line Number="32">
+<![CDATA[   - F820_DS_Running_Timer (TIMER)]]>
+</Line>
+<Line Number="33">
+<![CDATA[   - F820_DS_Stopped_Timer (TIMER)]]>
+</Line>
+<Line Number="34">
+<![CDATA[   - F820_NS_Running_Timer (TIMER)]]>
+</Line>
+<Line Number="35">
+<![CDATA[   - F820_NS_Stopped_Timer (TIMER)]]>
+</Line>
+<Line Number="36">
+<![CDATA[   - F820_DS_Running_LastACC (DINT)]]>
+</Line>
+<Line Number="37">
+<![CDATA[   - F820_DS_Stopped_LastACC (DINT)]]>
+</Line>
+<Line Number="38">
+<![CDATA[   - F820_NS_Running_LastACC (DINT)]]>
+</Line>
+<Line Number="39">
+<![CDATA[   - F820_NS_Stopped_LastACC (DINT)]]>
+</Line>
+<Line Number="40">
+<![CDATA[   - F820_LastRunState (BOOL)]]>
+</Line>
+<Line Number="41">
+<![CDATA[   - F820_ShiftChangeDetected (BOOL)]]>
+</Line>
+<Line Number="42">
+<![CDATA[   - F820_CurrentShiftType (INT)]]>
+</Line>
+<Line Number="43">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="44">
+<![CDATA[]]>
+</Line>
+<Line Number="45">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="46">
+<![CDATA[   SECTION 1: Get current time using GSV instruction and determine shift]]>
+</Line>
+<Line Number="47">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="48">
+<![CDATA[(* VAR declarations commented out - all tags are created as global controller tags]]>
+</Line>
+<Line Number="49">
+<![CDATA[   VAR]]>
+</Line>
+<Line Number="50">
+<![CDATA[       SystemTimes: DINT[8];  (* Array: [0]=Year, [1]=Month, [2]=Day, [3]=Hour, [4]=Minute, [5]=Second, [6]=Day of Week, [7]=Milliseconds *)]]>
+</Line>
+<Line Number="51">
+<![CDATA[      (* CurrentHour: INT;]]>
+</Line>
+<Line Number="52">
+<![CDATA[       CurrentMinute: INT;]]>
+</Line>
+<Line Number="53">
+<![CDATA[       IsRunning: BOOL;]]>
+</Line>
+<Line Number="54">
+<![CDATA[       ShiftType: INT;  (* 0 = Day Shift, 1 = Night Shift *)]]>
+</Line>
+<Line Number="55">
+<![CDATA[      (* DeltaRunning: DINT;]]>
+</Line>
+<Line Number="56">
+<![CDATA[       DeltaStopped: DINT;]]>
+</Line>
+<Line Number="57">
+<![CDATA[   END_VAR]]>
+</Line>
+<Line Number="58">
+<![CDATA[*)]]>
+</Line>
+<Line Number="59">
+<![CDATA[]]>
+</Line>
+<Line Number="60">
+<![CDATA[(* NOTE: GSV(WallClockTime, LocalDatetime) is already populated in Ladder Logic]]>
+</Line>
+<Line Number="61">
+<![CDATA[   The SystemTimes[8] array is continuously updated there, so we just use it here *)]]>
+</Line>
+<Line Number="62">
+<![CDATA[]]>
+</Line>
+<Line Number="63">
+<![CDATA[(* Get running state from sequence *)]]>
+</Line>
+<Line Number="64">
+<![CDATA[IsRunning := SEQ_Filler820.ST_RUN;]]>
+</Line>
+<Line Number="65">
+<![CDATA[]]>
+</Line>
+<Line Number="66">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="67">
+<![CDATA[   SECTION 2: Accumulate final delta BEFORE shift boundary reset]]>
+</Line>
+<Line Number="68">
+<![CDATA[   NOTE: This happens in the same scan BEFORE we reset the timer!]]>
+</Line>
+<Line Number="69">
+<![CDATA[         Ensures that any residual accumulated value is transferred to the]]>
+</Line>
+<Line Number="70">
+<![CDATA[         DINT accumulator before the timer is cleared to 0.]]>
+</Line>
+<Line Number="71">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="72">
+<![CDATA[]]>
+</Line>
+<Line Number="73">
+<![CDATA[(* === TRANSITION TO DAY SHIFT: Transfer final delta BEFORE reset === *)]]>
+</Line>
+<Line Number="74">
+<![CDATA[(* Triggered when DayShift_Flag transitions from FALSE → TRUE (Night→Day) *)]]>
+</Line>
+<Line Number="75">
+<![CDATA[IF DayShift_Flag AND NOT F820_LastRunState THEN]]>
+</Line>
+<Line Number="76">
+<![CDATA[    (* Last chance to capture NIGHT shift running time delta before reset *)]]>
+</Line>
+<Line Number="77">
+<![CDATA[    IF F820_NS_Running_Timer.ACC > F820_NS_Running_LastACC THEN]]>
+</Line>
+<Line Number="78">
+<![CDATA[        DeltaRunning := F820_NS_Running_Timer.ACC - F820_NS_Running_LastACC;]]>
+</Line>
+<Line Number="79">
+<![CDATA[        F820_NS_Running_Accum := F820_NS_Running_Accum + DeltaRunning;]]>
+</Line>
+<Line Number="80">
+<![CDATA[        F820_NS_Running_LastACC := 0;  (* Clear for reset *)]]>
+</Line>
+<Line Number="81">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="82">
+<![CDATA[    ]]>
+</Line>
+<Line Number="83">
+<![CDATA[    (* Last chance to capture NIGHT shift stopped time delta before reset *)]]>
+</Line>
+<Line Number="84">
+<![CDATA[    IF F820_NS_Stopped_Timer.ACC > F820_NS_Stopped_LastACC THEN]]>
+</Line>
+<Line Number="85">
+<![CDATA[        DeltaStopped := F820_NS_Stopped_Timer.ACC - F820_NS_Stopped_LastACC;]]>
+</Line>
+<Line Number="86">
+<![CDATA[        F820_NS_Stopped_Accum := F820_NS_Stopped_Accum + DeltaStopped;]]>
+</Line>
+<Line Number="87">
+<![CDATA[        F820_NS_Stopped_LastACC := 0;  (* Clear for reset *)]]>
+</Line>
+<Line Number="88">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="89">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="90">
+<![CDATA[]]>
+</Line>
+<Line Number="91">
+<![CDATA[(* === TRANSITION TO NIGHT SHIFT: Transfer final delta BEFORE reset === *)]]>
+</Line>
+<Line Number="92">
+<![CDATA[(* Triggered when NightShift_Flag transitions from FALSE → TRUE (Day→Night) *)]]>
+</Line>
+<Line Number="93">
+<![CDATA[IF NightShift_Flag AND NOT F820_LastRunState THEN]]>
+</Line>
+<Line Number="94">
+<![CDATA[    (* Last chance to capture DAY shift running time delta before reset *)]]>
+</Line>
+<Line Number="95">
+<![CDATA[    IF F820_DS_Running_Timer.ACC > F820_DS_Running_LastACC THEN]]>
+</Line>
+<Line Number="96">
+<![CDATA[        DeltaRunning := F820_DS_Running_Timer.ACC - F820_DS_Running_LastACC;]]>
+</Line>
+<Line Number="97">
+<![CDATA[        F820_DS_Running_Accum := F820_DS_Running_Accum + DeltaRunning;]]>
+</Line>
+<Line Number="98">
+<![CDATA[        F820_DS_Running_LastACC := 0;  (* Clear for reset *)]]>
+</Line>
+<Line Number="99">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="100">
+<![CDATA[    ]]>
+</Line>
+<Line Number="101">
+<![CDATA[    (* Last chance to capture DAY shift stopped time delta before reset *)]]>
+</Line>
+<Line Number="102">
+<![CDATA[    IF F820_DS_Stopped_Timer.ACC > F820_DS_Stopped_LastACC THEN]]>
+</Line>
+<Line Number="103">
+<![CDATA[        DeltaStopped := F820_DS_Stopped_Timer.ACC - F820_DS_Stopped_LastACC;]]>
+</Line>
+<Line Number="104">
+<![CDATA[        F820_DS_Stopped_Accum := F820_DS_Stopped_Accum + DeltaStopped;]]>
+</Line>
+<Line Number="105">
+<![CDATA[        F820_DS_Stopped_LastACC := 0;  (* Clear for reset *)]]>
+</Line>
+<Line Number="106">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="107">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="108">
+<![CDATA[]]>
+</Line>
+<Line Number="109">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="110">
+<![CDATA[   SECTION 3: Reset timers AFTER final delta transfer]]>
+</Line>
+<Line Number="111">
+<![CDATA[   All accumulated deltas are now in the DINT accumulators.]]>
+</Line>
+<Line Number="112">
+<![CDATA[   Now reset the working timers for fresh shift accounting.]]>
+</Line>
+<Line Number="113">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="114">
+<![CDATA[]]>
+</Line>
+<Line Number="115">
+<![CDATA[(* === RESET NIGHT SHIFT (at Day→Night transition) === *)]]>
+</Line>
+<Line Number="116">
+<![CDATA[(* Triggered when NightShift_Flag transitions from FALSE → TRUE *)]]>
+</Line>
+<Line Number="117">
+<![CDATA[IF NightShift_Flag AND NOT F820_LastRunState THEN]]>
+</Line>
+<Line Number="118">
+<![CDATA[    (* Night shift began - clear Day Shift accumulators & timers for fresh count next day *)]]>
+</Line>
+<Line Number="119">
+<![CDATA[    F820_DS_Running_Accum := 0;]]>
+</Line>
+<Line Number="120">
+<![CDATA[    F820_DS_Stopped_Accum := 0;]]>
+</Line>
+<Line Number="121">
+<![CDATA[    F820_DS_Running_Timer.PRE := 43200000;  (* Reset preset *)]]>
+</Line>
+<Line Number="122">
+<![CDATA[    F820_DS_Running_Timer.ACC := 0;         (* Reset accumulated value *)]]>
+</Line>
+<Line Number="123">
+<![CDATA[    F820_DS_Stopped_Timer.PRE := 43200000;  (* Reset preset *)]]>
+</Line>
+<Line Number="124">
+<![CDATA[    F820_DS_Stopped_Timer.ACC := 0;         (* Reset accumulated value *)]]>
+</Line>
+<Line Number="125">
+<![CDATA[    (* LastACC already cleared in SECTION 2 *)]]>
+</Line>
+<Line Number="126">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="127">
+<![CDATA[]]>
+</Line>
+<Line Number="128">
+<![CDATA[(* === RESET DAY SHIFT (at Night→Day transition) === *)]]>
+</Line>
+<Line Number="129">
+<![CDATA[(* Triggered when DayShift_Flag transitions from FALSE → TRUE *)]]>
+</Line>
+<Line Number="130">
+<![CDATA[IF DayShift_Flag AND NOT F820_LastRunState THEN]]>
+</Line>
+<Line Number="131">
+<![CDATA[    (* Day shift began - clear Night Shift accumulators & timers for fresh count next night *)]]>
+</Line>
+<Line Number="132">
+<![CDATA[    F820_NS_Running_Accum := 0;]]>
+</Line>
+<Line Number="133">
+<![CDATA[    F820_NS_Stopped_Accum := 0;]]>
+</Line>
+<Line Number="134">
+<![CDATA[    F820_NS_Running_Timer.PRE := 43200000;  (* Reset preset *)]]>
+</Line>
+<Line Number="135">
+<![CDATA[    F820_NS_Running_Timer.ACC := 0;         (* Reset accumulated value *)]]>
+</Line>
+<Line Number="136">
+<![CDATA[    F820_NS_Stopped_Timer.PRE := 43200000;  (* Reset preset *)]]>
+</Line>
+<Line Number="137">
+<![CDATA[    F820_NS_Stopped_Timer.ACC := 0;         (* Reset accumulated value *)]]>
+</Line>
+<Line Number="138">
+<![CDATA[    (* LastACC already cleared in SECTION 2 *)]]>
+</Line>
+<Line Number="139">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="140">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="141">
+<![CDATA[   SECTION 4: Continuous accumulation during normal operation]]>
+</Line>
+<Line Number="142">
+<![CDATA[   NOTE: Only accumulates while shift is active. Delta transfer happens here.]]>
+</Line>
+<Line Number="143">
+<![CDATA[         At shift boundaries, SECTION 2 has already transferred the final delta.]]>
+</Line>
+<Line Number="144">
+<![CDATA[         These accumulators use the timer delta method:]]>
+</Line>
+<Line Number="145">
+<![CDATA[         1. Timer.ACC increments continuously]]>
+</Line>
+<Line Number="146">
+<![CDATA[         2. Each scan: DeltaRunning = Timer.ACC - LastACC]]>
+</Line>
+<Line Number="147">
+<![CDATA[         3. Transfer delta to DINT accumulator (survives power loss)]]>
+</Line>
+<Line Number="148">
+<![CDATA[         4. Update LastACC = Timer.ACC for next cycle]]>
+</Line>
+<Line Number="149">
+<![CDATA[   Do NOT mark the TIMER structures as retentive—only the DINT accumulators need to be.]]>
+</Line>
+<Line Number="150">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="151">
+<![CDATA[]]>
+</Line>
+<Line Number="152">
+<![CDATA[(* === DAY SHIFT (when DayShift_Flag = 1) === *)]]>
+</Line>
+<Line Number="153">
+<![CDATA[IF DayShift_Flag THEN]]>
+</Line>
+<Line Number="154">
+<![CDATA[    ]]>
+</Line>
+<Line Number="155">
+<![CDATA[    (* Run Day Shift running timer while machine is running *)]]>
+</Line>
+<Line Number="156">
+<![CDATA[    IF IsRunning THEN]]>
+</Line>
+<Line Number="157">
+<![CDATA[        F820_DS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
+</Line>
+<Line Number="158">
+<![CDATA[        F820_DS_Running_Timer.EN := 1;       (* Enable running timer *)]]>
+</Line>
+<Line Number="159">
+<![CDATA[        F820_DS_Stopped_Timer.EN := 0;      (* Disable stopped timer *)]]>
+</Line>
+<Line Number="160">
+<![CDATA[        ]]>
+</Line>
+<Line Number="161">
+<![CDATA[        (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)]]>
+</Line>
+<Line Number="162">
+<![CDATA[        DeltaRunning := F820_DS_Running_Timer.ACC - F820_DS_Running_LastACC;]]>
+</Line>
+<Line Number="163">
+<![CDATA[        IF DeltaRunning > 0 THEN]]>
+</Line>
+<Line Number="164">
+<![CDATA[            F820_DS_Running_Accum := F820_DS_Running_Accum + DeltaRunning;]]>
+</Line>
+<Line Number="165">
+<![CDATA[            F820_DS_Running_LastACC := F820_DS_Running_Timer.ACC;]]>
+</Line>
+<Line Number="166">
+<![CDATA[        END_IF;]]>
+</Line>
+<Line Number="167">
+<![CDATA[    ELSE]]>
+</Line>
+<Line Number="168">
+<![CDATA[        (* Machine stopped *)]]>
+</Line>
+<Line Number="169">
+<![CDATA[        F820_DS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
+</Line>
+<Line Number="170">
+<![CDATA[        F820_DS_Stopped_Timer.EN := 1;       (* Enable stopped timer *)]]>
+</Line>
+<Line Number="171">
+<![CDATA[        F820_DS_Running_Timer.EN := 0;      (* Disable running timer *)]]>
+</Line>
+<Line Number="172">
+<![CDATA[        ]]>
+</Line>
+<Line Number="173">
+<![CDATA[        (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)]]>
+</Line>
+<Line Number="174">
+<![CDATA[        DeltaStopped := F820_DS_Stopped_Timer.ACC - F820_DS_Stopped_LastACC;]]>
+</Line>
+<Line Number="175">
+<![CDATA[        IF DeltaStopped > 0 THEN]]>
+</Line>
+<Line Number="176">
+<![CDATA[            F820_DS_Stopped_Accum := F820_DS_Stopped_Accum + DeltaStopped;]]>
+</Line>
+<Line Number="177">
+<![CDATA[            F820_DS_Stopped_LastACC := F820_DS_Stopped_Timer.ACC;]]>
+</Line>
+<Line Number="178">
+<![CDATA[        END_IF;]]>
+</Line>
+<Line Number="179">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="180">
+<![CDATA[ELSIF NightShift_Flag THEN]]>
+</Line>
+<Line Number="181">
+<![CDATA[    ]]>
+</Line>
+<Line Number="182">
+<![CDATA[    (* Run Night Shift running timer while machine is running *)]]>
+</Line>
+<Line Number="183">
+<![CDATA[    IF IsRunning THEN]]>
+</Line>
+<Line Number="184">
+<![CDATA[        F820_NS_Running_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
+</Line>
+<Line Number="185">
+<![CDATA[        F820_NS_Running_Timer.EN := 1;       (* Enable running timer *)]]>
+</Line>
+<Line Number="186">
+<![CDATA[        F820_NS_Stopped_Timer.EN := 0;      (* Disable stopped timer *)]]>
+</Line>
+<Line Number="187">
+<![CDATA[        ]]>
+</Line>
+<Line Number="188">
+<![CDATA[        (* Calculate delta from timer ACC since last cycle — transfer ONLY while running *)]]>
+</Line>
+<Line Number="189">
+<![CDATA[        DeltaRunning := F820_NS_Running_Timer.ACC - F820_NS_Running_LastACC;]]>
+</Line>
+<Line Number="190">
+<![CDATA[        IF DeltaRunning > 0 THEN]]>
+</Line>
+<Line Number="191">
+<![CDATA[            F820_NS_Running_Accum := F820_NS_Running_Accum + DeltaRunning;]]>
+</Line>
+<Line Number="192">
+<![CDATA[            F820_NS_Running_LastACC := F820_NS_Running_Timer.ACC;]]>
+</Line>
+<Line Number="193">
+<![CDATA[        END_IF;]]>
+</Line>
+<Line Number="194">
+<![CDATA[    ELSE]]>
+</Line>
+<Line Number="195">
+<![CDATA[        (* Machine stopped *)]]>
+</Line>
+<Line Number="196">
+<![CDATA[        F820_NS_Stopped_Timer.PRE := 43200000;  (* 12 hours = max shift duration *)]]>
+</Line>
+<Line Number="197">
+<![CDATA[        F820_NS_Stopped_Timer.EN := 1;       (* Enable stopped timer *)]]>
+</Line>
+<Line Number="198">
+<![CDATA[        F820_NS_Running_Timer.EN := 0;      (* Disable running timer *)]]>
+</Line>
+<Line Number="199">
+<![CDATA[        ]]>
+</Line>
+<Line Number="200">
+<![CDATA[        (* Calculate delta from timer ACC since last cycle — transfer ONLY while stopped *)]]>
+</Line>
+<Line Number="201">
+<![CDATA[        DeltaStopped := F820_NS_Stopped_Timer.ACC - F820_NS_Stopped_LastACC;]]>
+</Line>
+<Line Number="202">
+<![CDATA[        IF DeltaStopped > 0 THEN]]>
+</Line>
+<Line Number="203">
+<![CDATA[            F820_NS_Stopped_Accum := F820_NS_Stopped_Accum + DeltaStopped;]]>
+</Line>
+<Line Number="204">
+<![CDATA[            F820_NS_Stopped_LastACC := F820_NS_Stopped_Timer.ACC;]]>
+</Line>
+<Line Number="205">
+<![CDATA[        END_IF;]]>
+</Line>
+<Line Number="206">
+<![CDATA[    END_IF;]]>
+</Line>
+<Line Number="207">
+<![CDATA[ELSE]]>
+</Line>
+<Line Number="208">
+<![CDATA[    (* No shift active — disable all timers *)]]>
+</Line>
+<Line Number="209">
+<![CDATA[    F820_DS_Running_Timer.EN := 0;]]>
+</Line>
+<Line Number="210">
+<![CDATA[    F820_DS_Stopped_Timer.EN := 0;]]>
+</Line>
+<Line Number="211">
+<![CDATA[    F820_NS_Running_Timer.EN := 0;]]>
+</Line>
+<Line Number="212">
+<![CDATA[    F820_NS_Stopped_Timer.EN := 0;]]>
+</Line>
+<Line Number="213">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="212">
+<![CDATA[]]>
+</Line>
+<Line Number="213">
+<![CDATA[(* ────────────────────────────────────────────────────────────────────────────]]>
+</Line>
+<Line Number="214">
+<![CDATA[   SECTION 4: Track shift flag state for edge detection on shift boundaries]]>
+</Line>
+<Line Number="215">
+<![CDATA[   ──────────────────────────────────────────────────────────────────────────── *)]]>
+</Line>
+<Line Number="216">
+<![CDATA[IF DayShift_Flag THEN]]>
+</Line>
+<Line Number="217">
+<![CDATA[    F820_LastRunState := 1;    (* Day Shift active *)]]>
+</Line>
+<Line Number="218">
+<![CDATA[ELSIF NightShift_Flag THEN]]>
+</Line>
+<Line Number="219">
+<![CDATA[    F820_LastRunState := 2;    (* Night Shift active *)]]>
+</Line>
+<Line Number="220">
+<![CDATA[ELSE]]>
+</Line>
+<Line Number="221">
+<![CDATA[    F820_LastRunState := 0;    (* No shift active *)]]>
+</Line>
+<Line Number="222">
+<![CDATA[END_IF;]]>
+</Line>
+<Line Number="217">
+<![CDATA[]]>
+</Line>
+<Line Number="218">
+<![CDATA[]]>
+</Line>
+</STContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>

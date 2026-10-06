@@ -14,3 +14,9 @@
 2026/10/05 07:24:21 INFO successfully opened connection controllerIp=10.109.99.127 ConnectionSize=4000 OTNetworkConnectionId=4294933220
 2026/10/05 07:24:21 Connected to OPC UA at 10.109.99.127
 2026/10/05 07:24:21 Publishing to NATS topic plc.Filler820 every 1s
+2026/10/05 15:07:46 Shutdown signal received, stopping publisher...
+2026/10/05 15:07:46 Publisher context cancelled, shutting down...
+2026/10/05 15:07:46 Publisher stopped
+2026/10/05 15:07:46 INFO starting disconnection controllerIp=10.109.99.127
+2026/10/05 15:07:46 INFO successfully disconnected from controller controllerIp=10.109.99.127
+2026/10/05 15:07:46 NATS disconnected: <nil>
