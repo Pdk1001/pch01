@@ -1,3 +1,0 @@
-2026-07-28 10:46:39.295 GMT [4060] LOG:  invalid value for parameter "effective_io_concurrency": 200
-2026-07-28 10:46:39.295 GMT [4060] DETAIL:  effective_io_concurrency must be set to 0 on platforms that lack posix_fadvise().
-2026-07-28 10:46:39 GMT [4060]: [3-1] user=,db=,app=,client= FATAL:  configuration file "C:/Program Files/PostgreSQL/15/data/postgresql.conf" contains errors
