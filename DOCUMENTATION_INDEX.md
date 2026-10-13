@@ -56,13 +56,27 @@
 
 ## 📋 **All Date-Stamped Documents (by Freshness)**
 
-### Most Recently Verified (2026-10-06 14:53 SAST)
+### Most Recently Verified (2026-10-13 15:00 SAST)
+| Document | Created | Key Updates |
+|----------|---------|-------------|
+| [DASHBOARD_DATA_VALIDATION_2026-10-13.md](DASHBOARD_DATA_VALIDATION_2026-10-13.md) | 2026-10-13 14:45 SAST | ✅ **DASHBOARD DATA VALIDATION COMPLETE** — Root cause analysis of schema mismatches, SQL query fixes, machine ID normalization, uptime calculation (84.82% VP1, 77.26% VP2), full technical documentation |
+| [sessions/2026-10-13-03_dashboard-data-validation.md](sessions/2026-10-13-03_dashboard-data-validation.md) | 2026-10-13 15:00 SAST | ✅ **SESSION RECORD** — Comprehensive handoff documentation; what was fixed, validation results, technical details, files changed, pending tests, next steps |
+| [master.md](master.md) | 2026-10-13 10:15 SAST | ✅ **Context anchor** — Updated to reflect data validation completion; no blockers remaining |
+
+### Verified 2026-10-13 (Earlier Today)
+| Document | Created | Key Updates |
+|----------|---------|-------------|
+| [STOPPAGE_LOGGING_FIX_2026-10-13.md](STOPPAGE_LOGGING_FIX_2026-10-13.md) | 2026-10-13 06:57 SAST | ✅ **STOPPAGE LOGGING DIAGNOSTIC** — Diagnosed and fixed pch01_monitor configuration (NATS URL, DB credentials, JSON encoding), verified database connectivity and event capture |
+| [sessions/2026-10-13-02_stoppage-logging-fix.md](sessions/2026-10-13-02_stoppage-logging-fix.md) | 2026-10-13 06:57 SAST | ✅ **SESSION RECORD** — Root cause of 18-hour logging gap; pch01_monitor was not running due to production config |
+| [sessions/2026-10-13-01_housekeeping-cleanup.md](sessions/2026-10-13-01_housekeeping-cleanup.md) | 2026-10-13 04:00 SAST | ✅ **CLEANUP SESSION** — Archived 366+ MB of backup files, logs, obsolete code; verified all services remained operational |
+
+### Verified 2026-10-06 14:53 SAST
 | Document | Last Verified | Key Updates |
 |----------|---------------|-------------|
 | [REVISIONS.md](REVISIONS.md) | 2026-10-06 14:53 SAST | ✅ **REVISION TRACKING SYSTEM LIVE** — Auto-reads at session start; tracks code changes with timestamps, impact analysis, and cross-references to checkpoint docs |
 | [.instructions.md](.instructions.md) | 2026-10-06 14:53 SAST | ✅ **UPDATED SESSION CONTEXT** — REVISIONS.md now first in load order; prominent banner link added |
 
-### Most Recently Verified (2026-09-30 10:15 SAST)
+### Verified 2026-09-30 10:15 SAST
 | Document | Last Verified | Key Updates |
 |----------|---------------|-------------|
 | [docs/ADD_MACHINE_BLUEPRINT.md](docs/ADD_MACHINE_BLUEPRINT.md) | 2026-09-30 10:15 SAST | ✅ **PHASE 3C COMPLETE** — Step-by-step onboarding checklist (6 parts); automation script (PowerShell deploy_new_machine.ps1); config templates; rollback procedures; success criteria |
