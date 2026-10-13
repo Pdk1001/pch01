@@ -147,8 +147,10 @@ class Shell {
         this.loadSubItemContent(machineId, subItemId);
     }
 
-    async loadSubItemContent(machineId, subItemId) {
-        this.showLoading(true);
+    async loadSubItemContent(machineId, subItemId, showLoadingIndicator = true) {
+        if (showLoadingIndicator) {
+            this.showLoading(true);
+        }
 
         try {
             let endpoint = '';
@@ -190,7 +192,9 @@ class Shell {
                 contentLoader(data, machineId);
             }
 
-            this.showLoading(false);
+            if (showLoadingIndicator) {
+                this.showLoading(false);
+            }
         } catch (error) {
             console.error(`Error loading ${subItemId}:`, error);
             this.showError(`Failed to load ${subItemId}`);

@@ -10,7 +10,7 @@ class Dashboard {
         // Auto-refresh every 5 seconds
         if (Dashboard.refreshInterval) clearInterval(Dashboard.refreshInterval);
         Dashboard.refreshInterval = setInterval(() => {
-            shell.loadSubItemContent(machineId, 'dashboard');
+            shell.loadSubItemContent(machineId, 'dashboard', false);
         }, 5000);
     }
 
@@ -35,8 +35,8 @@ class Dashboard {
             rateCard.className = 'metric-card';
             rateCard.innerHTML = `
                 <div class="metric-label">Production Rate</div>
-                <div class="metric-value">${API.fmtNum(Math.round(data.rate))}</div>
-                <div class="metric-unit">cans/min</div>
+                <div class="metric-value">${Number(data.rate).toLocaleString('en-ZA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
+                <div class="metric-unit">${data.rate_unit || 'cans/min'}</div>
             `;
             container.appendChild(rateCard);
         }
@@ -48,13 +48,13 @@ class Dashboard {
             producedCard.innerHTML = `
                 <div class="metric-label">Produced This Shift</div>
                 <div class="metric-value">${API.fmtNum(data.produced_shift)}</div>
-                <div class="metric-unit">cans</div>
+                <div class="metric-unit">${data.count_unit || 'cans'}</div>
             `;
             container.appendChild(producedCard);
         }
 
         // Total counter
-        if (data.total_counter !== undefined) {
+        if (data.total_counter_available === true && data.total_counter !== undefined) {
             const totalCard = document.createElement('div');
             totalCard.className = 'metric-card';
             totalCard.innerHTML = `
@@ -84,8 +84,8 @@ class Dashboard {
             const minutes = data.runtime_minutes % 60;
             runtimeCard.innerHTML = `
                 <div class="metric-label">Shift Runtime</div>
-                <div class="metric-value">${hours}h ${minutes}m</div>
-                <div class="metric-unit">elapsed</div>
+                <div class="metric-value">${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}</div>
+                <div class="metric-unit">HH:MM</div>
             `;
             container.appendChild(runtimeCard);
         }
@@ -98,8 +98,8 @@ class Dashboard {
             const minutes = data.downtime_minutes % 60;
             downtimeCard.innerHTML = `
                 <div class="metric-label">Total Downtime</div>
-                <div class="metric-value" style="color: #FF9800;">${hours}h ${minutes}m</div>
-                <div class="metric-unit">this shift</div>
+                <div class="metric-value" style="color: #FF9800;">${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}</div>
+                <div class="metric-unit">HH:MM</div>
             `;
             container.appendChild(downtimeCard);
         }

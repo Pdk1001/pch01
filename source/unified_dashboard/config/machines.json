@@ -215,7 +215,7 @@
       "nats": {
         "topic": "plc.PCH01"
       },
-      "unit": "pouches/min",
+      "unit": "pouches/hr",
       "sub_items": [
         {
           "id": "dashboard",
@@ -279,7 +279,7 @@
       "nats": {
         "topic": "plc.PCH01"
       },
-      "unit": "pouches/min",
+      "unit": "pouches/hr",
       "sub_items": [
         {
           "id": "dashboard",

@@ -15,13 +15,13 @@ func sampleTags() map[string]interface{} {
 		"VP2_Running":        false,
 		"VP2_Stopped":        true,
 		// VP1 day shift, index 2 (arrays, ms)
-		"VP1_DS_Running_Time[2]":       float64(2524338),
-		"VP1_DS_Stopped_Time[2]":       float64(900796),
-		"VP1_DS_Total_Pouch_Count[2]":  float64(1564),
+		"VP1_DS_Running_Time[2]":      float64(2524338),
+		"VP1_DS_Stopped_Time[2]":      float64(900796),
+		"VP1_DS_Total_Pouch_Count[2]": float64(1564),
 		// VP2 day shift uses TIMER .ACC (ms) + array for pouches
-		"VP2_DS_Running_Timer.ACC":     float64(2790369),
-		"VP2_DS_Stopped_Timer.ACC":     float64(633097),
-		"VP2_DS_Total_Pouch_Count[2]":  float64(3433),
+		"VP2_DS_Running_Timer.ACC":    float64(2790369),
+		"VP2_DS_Stopped_Timer.ACC":    float64(633097),
+		"VP2_DS_Total_Pouch_Count[2]": float64(3433),
 	}
 }
 
@@ -63,6 +63,29 @@ func TestDecodeSnapshotDayShift(t *testing.T) {
 	}
 	if vp2.Pouches != 3433 {
 		t.Errorf("VP2 Pouches = %d, want 3433", vp2.Pouches)
+	}
+}
+
+func TestDecodeCurrentPublisherPayload(t *testing.T) {
+	msg := &NATSMessage{
+		Machine:   "vp1",
+		Timestamp: time.Date(2026, 10, 12, 12, 0, 0, 0, time.FixedZone("SAST", 2*60*60)),
+		Tags: map[string]interface{}{
+			"VP1_Running":          map[string]interface{}{"value": true},
+			"VP1_Stopped":          map[string]interface{}{"value": false},
+			"VP1_Production_Count": map[string]interface{}{"value": float64(1200)},
+			"VP1_DS_Running_Timer": map[string]interface{}{"value": float64(7200000)},
+			"VP1_DS_Stopped_Timer": map[string]interface{}{"value": float64(1800000)},
+		},
+	}
+
+	snap := decodeSnapshot(msg, []string{"VP1"})
+	vp1 := snap.Machines["VP1"]
+	if !vp1.Running || vp1.Stopped {
+		t.Fatalf("current VP1 status decoded incorrectly: running=%v stopped=%v", vp1.Running, vp1.Stopped)
+	}
+	if vp1.Pouches != 1200 || vp1.RuntimeS != 7200 || vp1.DowntimeS != 1800 {
+		t.Fatalf("current VP1 payload decoded incorrectly: %+v", vp1)
 	}
 }
 

@@ -60,35 +60,41 @@ func parseHour(s string) int {
 // ─── NATS / PLC data ──────────────────────────────────────────────────────────
 
 // The PCH01 payload (from the Python plc_nats_service) uses a FLAT tags map:
-//   { "plc": "PCH01", "tags": { "VP1_Running": false, "Shift_Day": 2, ... }, "timestamp": "..." }
+//
+//	{ "plc": "PCH01", "tags": { "VP1_Running": false, "Shift_Day": 2, ... }, "timestamp": "..." }
+//
 // Unlike the filler820 publisher there are no per-tag quality wrappers — values are raw.
 type NATSMessage struct {
 	PLC       string                 `json:"plc"`
+	Machine   string                 `json:"machine"`
 	Timestamp time.Time              `json:"timestamp"`
 	Tags      map[string]interface{} `json:"tags"`
 }
 
 // machineSnapshot holds the decoded live state for one machine (VP1 or VP2).
 type machineSnapshot struct {
-	Running  bool  `json:"running"`
-	Stopped  bool  `json:"stopped"`
-	Pouches  int64 `json:"pouches"` // current-shift pouch count from array[Shift_Day]
-	RuntimeS int64 `json:"runtime_s"` // current-shift runtime seconds (PLC array/timer, ms→s)
+	Running   bool  `json:"running"`
+	Stopped   bool  `json:"stopped"`
+	Pouches   int64 `json:"pouches"`    // current-shift pouch count from array[Shift_Day]
+	RuntimeS  int64 `json:"runtime_s"`  // current-shift runtime seconds (PLC array/timer, ms→s)
 	DowntimeS int64 `json:"downtime_s"` // current-shift stopped seconds (PLC array/timer, ms→s)
 }
 
 // snapshot is the full decoded state of one plc.PCH01 message.
 type snapshot struct {
-	At         time.Time                  `json:"at"`
-	ShiftDay   int                        `json:"shift_day"`
-	DayShift   bool                       `json:"day_shift"` // Morning_Shift_Flag
-	Machines   map[string]machineSnapshot `json:"machines"`
+	At       time.Time                  `json:"at"`
+	ShiftDay int                        `json:"shift_day"`
+	DayShift bool                       `json:"day_shift"` // Morning_Shift_Flag
+	Machines map[string]machineSnapshot `json:"machines"`
 }
 
 func getBool(tags map[string]interface{}, key string) bool {
 	v, ok := tags[key]
 	if !ok {
 		return false
+	}
+	if wrapped, ok := v.(map[string]interface{}); ok {
+		v = wrapped["value"]
 	}
 	switch t := v.(type) {
 	case bool:
@@ -106,6 +112,9 @@ func getInt(tags map[string]interface{}, key string) int64 {
 	v, ok := tags[key]
 	if !ok {
 		return 0
+	}
+	if wrapped, ok := v.(map[string]interface{}); ok {
+		v = wrapped["value"]
 	}
 	switch t := v.(type) {
 	case float64:
@@ -137,10 +146,16 @@ func arrayTag(base string, index int) string {
 func decodeSnapshot(msg *NATSMessage, machines []string) *snapshot {
 	t := msg.Tags
 	shiftDay := int(getInt(t, "Shift_Day"))
-	dayShift := getBool(t, "Morning_Shift_Flag")
+	_, hasShiftFlag := t["Morning_Shift_Flag"]
+	dayShiftValue := false
+	if hasShiftFlag {
+		dayShiftValue = getBool(t, "Morning_Shift_Flag")
+	} else {
+		dayShiftValue = msg.Timestamp.Hour() >= 7 && msg.Timestamp.Hour() < 19
+	}
 
 	var prefix string
-	if dayShift {
+	if dayShiftValue {
 		prefix = "DS"
 	} else {
 		prefix = "NS"
@@ -149,7 +164,7 @@ func decodeSnapshot(msg *NATSMessage, machines []string) *snapshot {
 	out := &snapshot{
 		At:       msg.Timestamp,
 		ShiftDay: shiftDay,
-		DayShift: dayShift,
+		DayShift: dayShiftValue,
 		Machines: make(map[string]machineSnapshot, len(machines)),
 	}
 
@@ -157,14 +172,20 @@ func decodeSnapshot(msg *NATSMessage, machines []string) *snapshot {
 		ms := machineSnapshot{
 			Running: getBool(t, m+"_Running"),
 			Stopped: getBool(t, m+"_Stopped"),
-			Pouches: getInt(t, arrayTag(m+"_"+prefix+"_Total_Pouch_Count", shiftDay)),
+			Pouches: getInt(t, m+"_Production_Count"),
 		}
-		if m == "VP2" {
-			// VP2 uses timer .ACC tags for runtime/downtime (legacy behaviour).
+		if ms.Pouches == 0 {
+			ms.Pouches = getInt(t, arrayTag(m+"_"+prefix+"_Total_Pouch_Count", shiftDay))
+		}
+		ms.RuntimeS = getInt(t, m+"_"+prefix+"_Running_Timer") / 1000
+		ms.DowntimeS = getInt(t, m+"_"+prefix+"_Stopped_Timer") / 1000
+		if ms.RuntimeS == 0 {
 			ms.RuntimeS = getInt(t, m+"_"+prefix+"_Running_Timer.ACC") / 1000
+		}
+		if ms.DowntimeS == 0 {
 			ms.DowntimeS = getInt(t, m+"_"+prefix+"_Stopped_Timer.ACC") / 1000
-		} else {
-			// VP1 (and any other) uses day-indexed arrays for runtime/downtime.
+		}
+		if m == "VP1" && ms.RuntimeS == 0 {
 			ms.RuntimeS = getInt(t, arrayTag(m+"_"+prefix+"_Running_Time", shiftDay)) / 1000
 			ms.DowntimeS = getInt(t, arrayTag(m+"_"+prefix+"_Stopped_Time", shiftDay)) / 1000
 		}
@@ -247,10 +268,10 @@ type Monitor struct {
 	nightHour int
 	loc       *time.Location
 
-	mu          sync.RWMutex
-	latest      *snapshot
-	lastAt      time.Time
-	firstTick   bool
+	mu           sync.RWMutex
+	latest       *snapshot
+	lastAt       time.Time
+	firstTick    bool
 	lastShiftDay int
 
 	// Per-machine live shift state, keyed by machine name.
@@ -258,9 +279,9 @@ type Monitor struct {
 	// Per-machine open downtime (nil when that machine is running).
 	downtimes map[string]*openDowntime
 	// Current shift identity (shared across machines — same wall-clock shift).
-	shiftType   ShiftType
-	shiftStart  time.Time
-	shiftOpen   bool
+	shiftType  ShiftType
+	shiftStart time.Time
+	shiftOpen  bool
 }
 
 func newMonitor(cfg *Config, db *sql.DB, loc *time.Location) *Monitor {
@@ -308,6 +329,21 @@ func initDB(db *sql.DB) error {
 		duration_seconds INT,
 		created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 	);
+	`)
+	if err != nil {
+		return err
+	}
+
+	_, err = db.Exec(`
+		ALTER TABLE shift_summaries
+			ADD COLUMN IF NOT EXISTS pouches_start BIGINT,
+			ADD COLUMN IF NOT EXISTS pouches_end BIGINT,
+			ADD COLUMN IF NOT EXISTS pouches_produced BIGINT,
+			ADD COLUMN IF NOT EXISTS stoppage_count INT NOT NULL DEFAULT 0;
+		ALTER TABLE downtime_events
+			ADD COLUMN IF NOT EXISTS shift_id INT,
+			ADD COLUMN IF NOT EXISTS ended_at TIMESTAMPTZ,
+			ADD COLUMN IF NOT EXISTS reason VARCHAR(255);
 	`)
 	return err
 }
@@ -570,12 +606,30 @@ func (m *Monitor) run(ctx context.Context, nc *natsgo.Conn) error {
 		if err := json.Unmarshal(msg.Data, &nm); err != nil {
 			return
 		}
-		snap := decodeSnapshot(&nm, m.cfg.Machines)
+		machines := m.cfg.Machines
+		if nm.Machine != "" {
+			machineID := strings.ToUpper(nm.Machine)
+			machines = []string{machineID}
+			nm.Machine = machineID
+		}
+		snap := decodeSnapshot(&nm, machines)
 		if snap.At.IsZero() {
 			snap.At = time.Now()
 		}
 		m.mu.Lock()
-		m.latest = snap
+		if nm.Machine == "" || m.latest == nil {
+			m.latest = snap
+		} else {
+			if m.latest.Machines == nil {
+				m.latest.Machines = make(map[string]machineSnapshot, len(m.cfg.Machines))
+			}
+			m.latest.At = snap.At
+			m.latest.ShiftDay = snap.ShiftDay
+			m.latest.DayShift = snap.DayShift
+			for machine, state := range snap.Machines {
+				m.latest.Machines[machine] = state
+			}
+		}
 		m.mu.Unlock()
 	})
 	if err != nil {
@@ -632,8 +686,8 @@ func (m *Monitor) handleLive(w http.ResponseWriter, r *http.Request) {
 	}
 	out := struct {
 		At       time.Time              `json:"at"`
-		ShiftDay int                   `json:"shift_day"`
-		DayShift bool                  `json:"day_shift"`
+		ShiftDay int                    `json:"shift_day"`
+		DayShift bool                   `json:"day_shift"`
 		Machines map[string]liveMachine `json:"machines"`
 	}{
 		At:       m.latest.At,
@@ -657,14 +711,14 @@ func (m *Monitor) handleCurrentShift(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type shiftView struct {
-		Machine         string  `json:"machine"`
-		ShiftType       string  `json:"shift_type"`
+		Machine         string    `json:"machine"`
+		ShiftType       string    `json:"shift_type"`
 		StartedAt       time.Time `json:"started_at"`
-		PouchesProduced int64   `json:"pouches_produced"`
-		RunningSeconds  int64   `json:"running_seconds"`
-		StoppedSeconds  int64   `json:"stopped_seconds"`
-		StoppageCount   int64   `json:"stoppage_count"`
-		EfficiencyPct   float64 `json:"efficiency_pct"`
+		PouchesProduced int64     `json:"pouches_produced"`
+		RunningSeconds  int64     `json:"running_seconds"`
+		StoppedSeconds  int64     `json:"stopped_seconds"`
+		StoppageCount   int64     `json:"stoppage_count"`
+		EfficiencyPct   float64   `json:"efficiency_pct"`
 	}
 	views := []shiftView{}
 	for _, name := range m.cfg.Machines {

@@ -117,6 +117,23 @@ func getTagValue(tags map[string]interface{}, tagName string, defaultVal float64
 	return defaultVal
 }
 
+func applyDashboardPresentation(resp *DashboardResponse, machine *Machine) {
+	unit := strings.TrimSpace(machine.Unit)
+	if unit == "" && (machine.ID == "vp1" || machine.ID == "vp2") {
+		unit = "pouches/hr"
+	}
+
+	resp.RateUnit = unit
+	resp.CountUnit = unit
+	if slash := strings.Index(unit, "/"); slash > 0 {
+		resp.CountUnit = strings.TrimSpace(unit[:slash])
+	}
+	resp.TotalCounterAvailable = machine.ID != "vp1" && machine.ID != "vp2"
+	if !resp.TotalCounterAvailable {
+		resp.TotalCounter = 0
+	}
+}
+
 // extractMetricsFromNATS converts NATS message tags into dashboard metrics
 func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) *DashboardResponse {
 	natsData := a.getNATSMetrics(machineID)
@@ -151,7 +168,7 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 		resp.Status = "STOPPED"
 	}
 
-	// Production rate (cans/min or pouches/min)
+	// Production rate for standard machines (cans/min or cases/hour)
 	resp.Rate = getTagValue(tags, "CANS_PER_MIN", 0)
 
 	// Production counters
@@ -160,6 +177,31 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 
 	// Efficiency
 	resp.Efficiency = getTagValue(tags, "EFFICIENCY_PCT", 0)
+
+	// Extract F820 accumulator values (in milliseconds, need to convert to minutes)
+	// Try Day Shift accumulators first, then Night Shift if day shift is 0
+	runningMs := getTagValue(tags, "F820_DS_Running_Accum", -1)
+	stoppedMs := getTagValue(tags, "F820_DS_Stopped_Accum", -1)
+
+	// If Day Shift accumulators not found or zero, try Night Shift
+	if runningMs < 0 || runningMs == 0 {
+		runningMs = getTagValue(tags, "F820_NS_Running_Accum", 0)
+		stoppedMs = getTagValue(tags, "F820_NS_Stopped_Accum", 0)
+	}
+
+	// Convert milliseconds to minutes (1 minute = 60000 ms)
+	if runningMs > 0 {
+		resp.Runtime = int(runningMs / 60000)
+	}
+	if stoppedMs > 0 {
+		resp.Downtime = int(stoppedMs / 60000)
+	}
+
+	// Calculate efficiency if we have running time
+	if runningMs > 0 && stoppedMs > 0 {
+		totalMs := runningMs + stoppedMs
+		resp.Efficiency = (runningMs / totalMs) * 100.0
+	}
 
 	// Add timestamp from NATS message if available
 	if ts, ok := natsData["timestamp"].(string); ok {
@@ -189,25 +231,28 @@ func extractVPMetrics(machineID string, tags map[string]interface{}, resp *Dashb
 	// Production count (pouches)
 	productionCount := getTagValue(tags, prefix+"Production_Count", 0)
 	resp.ProducedShift = int64(productionCount)
-	resp.TotalCounter = int64(productionCount) // For VP, use same value for both
+	resp.TotalCounter = 0
 
-	// Rate calculation from timer accumulators (in seconds)
+	// Rate and duration calculations from timer accumulators (in milliseconds)
 	// Get current shift timers and calculate pouch rate
-	dsRunningSeconds := getTagValue(tags, prefix+"DS_Running_Timer", 0)
-	if dsRunningSeconds > 0 {
-		// Rough estimation: if we have production count and runtime, calculate pouches/min
-		minutesRunning := dsRunningSeconds / 60.0
+	dsRunningMilliseconds := getTagValue(tags, prefix+"DS_Running_Timer", 0)
+	dsStoppedMilliseconds := getTagValue(tags, prefix+"DS_Stopped_Timer", 0)
+	if dsRunningMilliseconds > 0 {
+		// Calculate pouches/hour from the running timer.
+		minutesRunning := dsRunningMilliseconds / 60000.0
 		if minutesRunning > 0 {
-			resp.Rate = productionCount / minutesRunning
+			resp.Rate = (productionCount / minutesRunning) * 60.0
 		}
+		resp.Runtime = int(dsRunningMilliseconds / 60000.0)
 	}
 
 	// Efficiency (calculated as proportion of running time vs total shift time)
-	dsRunningSeconds = getTagValue(tags, prefix+"DS_Running_Timer", 0)
-	dsStoppedSeconds := getTagValue(tags, prefix+"DS_Stopped_Timer", 0)
-	totalShiftSeconds := dsRunningSeconds + dsStoppedSeconds
-	if totalShiftSeconds > 0 {
-		resp.Efficiency = (dsRunningSeconds / totalShiftSeconds) * 100.0
+	if dsStoppedMilliseconds > 0 {
+		resp.Downtime = int(dsStoppedMilliseconds / 60000.0)
+	}
+	totalShiftMilliseconds := dsRunningMilliseconds + dsStoppedMilliseconds
+	if totalShiftMilliseconds > 0 {
+		resp.Efficiency = (dsRunningMilliseconds / totalShiftMilliseconds) * 100.0
 	}
 
 	// Add timestamp from NATS message if available
@@ -276,6 +321,7 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	// Try to get live data from NATS first
 	natsResp := a.extractMetricsFromNATS(machine.ID, machine)
 	if natsResp != nil {
+		applyDashboardPresentation(natsResp, machine)
 		log.Printf("Retrieved live data from NATS for %s", machine.ID)
 
 		// For standard machines, always enrich with calculated metrics from database
@@ -286,6 +332,13 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 			} else {
 				log.Printf("Warning: Could not connect to database for enrichment: %v", err)
 			}
+		} else {
+			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
+			if err == nil {
+				natsResp.Stoppages = a.getRecentVPStoppages(machine, conn)
+			} else {
+				log.Printf("Warning: Could not connect to database for %s stoppages: %v", machine.ID, err)
+			}
 		}
 
 		return natsResp, nil
@@ -294,7 +347,9 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 	if err != nil {
 		log.Printf("Database unavailable for %s, using mock data", machine.ID)
-		return a.getMockDashboard(machine), nil
+		resp := a.getMockDashboard(machine)
+		applyDashboardPresentation(resp, machine)
+		return resp, nil
 	}
 
 	resp := &DashboardResponse{
@@ -308,10 +363,11 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	if machine.Database.Name == "pch01_production" {
 		// VP1/VP2 use shift_summaries with different schema
 		query := fmt.Sprintf(`
-			SELECT machine, pouches_produced, pouches_end,
+			SELECT machine, produced_count,
 			       running_seconds, stopped_seconds, efficiency_pct
 			FROM %s
 			WHERE shift_date = CURRENT_DATE
+			AND machine = $1
 			ORDER BY created_at DESC
 			LIMIT 1
 		`, machine.Database.Tables["metrics"])
@@ -320,14 +376,16 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 		var runningSeconds, stoppedSeconds sql.NullInt64
 		var efficiencyPct sql.NullFloat64
 
-		row := conn.QueryRow(query)
-		if err := row.Scan(&machineID, &resp.ProducedShift, &resp.TotalCounter,
+		row := conn.QueryRow(query, machine.ID)
+		if err := row.Scan(&machineID, &resp.ProducedShift,
 			&runningSeconds, &stoppedSeconds, &efficiencyPct); err != nil {
 			if err == sql.ErrNoRows {
 				resp.Status = "OFFLINE"
 			} else {
 				log.Printf("Error querying %s metrics: %v", machine.ID, err)
-				return a.getMockDashboard(machine), nil
+				resp := a.getMockDashboard(machine)
+				applyDashboardPresentation(resp, machine)
+				return resp, nil
 			}
 		} else {
 			// Determine status based on running/stopped seconds
@@ -387,7 +445,64 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 		}
 	}
 
+	applyDashboardPresentation(resp, machine)
 	return resp, nil
+}
+
+func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
+	downtimeTable := machine.Database.Tables["downtime"]
+	if downtimeTable == "" {
+		downtimeTable = "downtime_events"
+	}
+
+	query := fmt.Sprintf(`
+		SELECT started_at, COALESCE(ended_at, resolved_at), duration_seconds, reason
+		FROM %s
+		WHERE LOWER(machine) = LOWER($1)
+		  AND started_at >= NOW() - INTERVAL '1 day'
+		ORDER BY started_at DESC
+		LIMIT 50
+	`, downtimeTable)
+
+	rows, err := conn.Query(query, machine.ID)
+	if err != nil {
+		log.Printf("Error querying %s dashboard stoppages: %v", machine.ID, err)
+		return []StoppageInfo{}
+	}
+	defer rows.Close()
+
+	stoppages := make([]StoppageInfo, 0)
+	for rows.Next() {
+		var stoppage StoppageInfo
+		var resolvedAt sql.NullTime
+		var durationSeconds sql.NullInt64
+		var reason sql.NullString
+
+		if err := rows.Scan(&stoppage.StartTime, &resolvedAt, &durationSeconds, &reason); err != nil {
+			log.Printf("Error scanning %s dashboard stoppage: %v", machine.ID, err)
+			continue
+		}
+
+		if resolvedAt.Valid {
+			stoppage.EndTime = resolvedAt.Time
+			stoppage.Status = "resolved"
+			stoppage.DurationMin = int(resolvedAt.Time.Sub(stoppage.StartTime).Minutes())
+		} else {
+			stoppage.Status = "active"
+			if durationSeconds.Valid {
+				stoppage.DurationMin = int(durationSeconds.Int64 / 60)
+			}
+		}
+		if reason.Valid {
+			stoppage.FaultDesc = reason.String
+		}
+		stoppages = append(stoppages, stoppage)
+	}
+
+	if err := rows.Err(); err != nil {
+		log.Printf("Error reading %s dashboard stoppages: %v", machine.ID, err)
+	}
+	return stoppages
 }
 
 // GetMachineReporting retrieves shift summary and downtime for a machine
@@ -436,7 +551,7 @@ func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*R
 	}
 
 	stoppageQuery := fmt.Sprintf(`
-		SELECT started_at, resolved_at, fault_code, fault_description
+		SELECT started_at, ended_at, COALESCE(seq_fault_code, em_fault_code) AS fault_code, fault_description
 		FROM %s
 		WHERE started_at >= NOW() - INTERVAL '1 day'
 		ORDER BY started_at DESC
@@ -450,24 +565,25 @@ func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*R
 		defer rows.Close()
 		for rows.Next() {
 			var stoppage StoppageInfo
-			var resolvedAt sql.NullTime
-			var faultCode, faultDesc sql.NullString
+			var endedAt sql.NullTime
+			var faultCode sql.NullInt32
+			var faultDesc sql.NullString
 
-			if err := rows.Scan(&stoppage.StartTime, &resolvedAt, &faultCode, &faultDesc); err != nil {
+			if err := rows.Scan(&stoppage.StartTime, &endedAt, &faultCode, &faultDesc); err != nil {
 				log.Printf("Error scanning stoppage: %v", err)
 				continue
 			}
 
-			if resolvedAt.Valid {
-				stoppage.EndTime = resolvedAt.Time
-				stoppage.DurationMin = int(resolvedAt.Time.Sub(stoppage.StartTime).Minutes())
+			if endedAt.Valid {
+				stoppage.EndTime = endedAt.Time
+				stoppage.DurationMin = int(endedAt.Time.Sub(stoppage.StartTime).Minutes())
 				stoppage.Status = "resolved"
 			} else {
 				stoppage.Status = "active"
 			}
 
 			if faultCode.Valid {
-				stoppage.FaultCode = faultCode.String
+				stoppage.FaultCode = fmt.Sprintf("%d", faultCode.Int32)
 			}
 			if faultDesc.Valid {
 				stoppage.FaultDesc = faultDesc.String
@@ -637,7 +753,7 @@ func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, err
 // Mock data functions for local development/testing
 func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
 	statuses := []string{"RUNNING", "STOPPED", "HELD", "OFFLINE", "RUNNING", "STOPPED"}
-	rates := []float64{120.5, 95.3, 110.2, 0, 35.2, 31.8}      // Cans/min for f820,frb,hmps; Pouches/min for vp1,vp2
+	rates := []float64{120.5, 95.3, 110.2, 0, 2112.0, 1908.0}  // Cans/min for f820,frb,hmps; Pouches/hr for vp1,vp2
 	runtimes := []int{465, 420, 480, 0, 450, 420}              // Minutes
 	downtimes := []int{45, 60, 30, 0, 50, 60}                  // Minutes
 	efficiencies := []float64{91.2, 87.5, 94.1, 0, 85.3, 80.1} // Percentage
@@ -901,6 +1017,18 @@ func (a *Aggregator) ConnectNATS(natsURL string, machines []*Machine) error {
 
 // handleNATSMessage processes an incoming NATS message and updates the cache
 func (a *Aggregator) handleNATSMessage(machineID string, data []byte) {
+	var envelope struct {
+		Machine string `json:"machine"`
+	}
+	if err := json.Unmarshal(data, &envelope); err != nil {
+		log.Printf("Ignoring invalid NATS message for %s: %v", machineID, err)
+		return
+	}
+	if envelope.Machine != machineID {
+		log.Printf("Ignoring NATS message for %s carrying machine %q", machineID, envelope.Machine)
+		return
+	}
+
 	var msg json.RawMessage
 	msg = json.RawMessage(data)
 

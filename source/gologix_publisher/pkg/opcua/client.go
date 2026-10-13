@@ -65,8 +65,7 @@ func (c *Client) BuildNATSMessage(topic string, machine string, tagDefs []types.
 	// Read all tags at once using ReadMulti
 	err := c.client.ReadMulti(readMap)
 	if err != nil {
-		// Log error but don't fail - return partial results
-		fmt.Printf("PLC read error (partial results may follow): %v\n", err)
+		return nil, fmt.Errorf("PLC read failed: %w", err)
 	}
 
 	// Map results back to tag definitions

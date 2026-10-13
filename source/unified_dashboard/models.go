@@ -80,16 +80,20 @@ type MachineStatus struct {
 
 // DashboardResponse represents real-time dashboard data for a machine
 type DashboardResponse struct {
-	MachineID     string    `json:"machine_id"`
-	MachineName   string    `json:"machine_name"`
-	Status        string    `json:"status"`
-	Rate          float64   `json:"rate"`
-	ProducedShift int64     `json:"produced_shift"`
-	TotalCounter  int64     `json:"total_counter"`
-	Runtime       int       `json:"runtime_minutes"`    // Minutes since shift start
-	Downtime      int       `json:"downtime_minutes"`   // Total downtime this shift
-	Efficiency    float64   `json:"efficiency_percent"` // Uptime percentage
-	LastUpdated   time.Time `json:"last_updated"`
+	MachineID             string         `json:"machine_id"`
+	MachineName           string         `json:"machine_name"`
+	Status                string         `json:"status"`
+	Rate                  float64        `json:"rate"`
+	RateUnit              string         `json:"rate_unit"`
+	CountUnit             string         `json:"count_unit"`
+	ProducedShift         int64          `json:"produced_shift"`
+	TotalCounter          int64          `json:"total_counter,omitempty"`
+	TotalCounterAvailable bool           `json:"total_counter_available"`
+	Runtime               int            `json:"runtime_minutes"`    // Minutes since shift start
+	Downtime              int            `json:"downtime_minutes"`   // Total downtime this shift
+	Efficiency            float64        `json:"efficiency_percent"` // Uptime percentage
+	LastUpdated           time.Time      `json:"last_updated"`
+	Stoppages             []StoppageInfo `json:"stoppages"`
 }
 
 // ReportingResponse represents shift summary and downtime reports

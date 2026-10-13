@@ -13,6 +13,9 @@
 
 ## 🚀 **Quick Links by Task**
 
+### ⚡ **SESSION STARTUP — READ FIRST**
+**[REVISIONS.md](REVISIONS.md)** — Latest code changes, what was fixed, system status, and next steps (Last verified: 2026-10-06 14:53 SAST — **Auto-reads at session start**)
+
 ### ⭐ LOCAL DEVELOPMENT STARTUP (2026-09-30 — Modern System)
 1. **START HERE (4 steps):** [CHEATSHEET.md → "⭐ NEW: Local Development Startup"](CHEATSHEET.md#-new-local-development-startup-2026-09-30) — Docker Compose + gologix_publisher + unified_dashboard (Last verified: 2026-09-30 14:10 SAST)
 
@@ -41,6 +44,10 @@
 ### Off-Site / Remote Dashboard (Future Workstream)
 1. **Active workstream plan:** [docs/OFFSITE_DASHBOARD_PLAN.md](docs/OFFSITE_DASHBOARD_PLAN.md) — PHP shared hosting + Go relay server (in planning phase)
 
+### Context Preservation & Session Continuity
+1. **Capability assessment:** [docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md](docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md) (Created: 2026-10-12 08:09 SAST — evaluates the proposed context-preservation system against the current workspace)
+2. **Latest local monitoring closeout:** [sessions/2026-10-12-02_local-vp-monitoring.md](sessions/2026-10-12-02_local-vp-monitoring.md) (Created: 2026-10-12 14:57 SAST — VP1/VP2 dashboard and monitor corrections verified locally)
+
 ### Recovery & Historical Context
 1. **Project recovery summary:** [PROJECT_RECOVERY.md](PROJECT_RECOVERY.md)
 2. **Archived legacy details:** [docs/README.md](docs/README.md)
@@ -48,6 +55,12 @@
 ---
 
 ## 📋 **All Date-Stamped Documents (by Freshness)**
+
+### Most Recently Verified (2026-10-06 14:53 SAST)
+| Document | Last Verified | Key Updates |
+|----------|---------------|-------------|
+| [REVISIONS.md](REVISIONS.md) | 2026-10-06 14:53 SAST | ✅ **REVISION TRACKING SYSTEM LIVE** — Auto-reads at session start; tracks code changes with timestamps, impact analysis, and cross-references to checkpoint docs |
+| [.instructions.md](.instructions.md) | 2026-10-06 14:53 SAST | ✅ **UPDATED SESSION CONTEXT** — REVISIONS.md now first in load order; prominent banner link added |
 
 ### Most Recently Verified (2026-09-30 10:15 SAST)
 | Document | Last Verified | Key Updates |

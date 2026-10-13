@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"testing"
 )
 
@@ -49,12 +50,15 @@ func TestMachineStatus(t *testing.T) {
 // TestDashboardResponse tests dashboard response structure
 func TestDashboardResponse(t *testing.T) {
 	resp := &DashboardResponse{
-		MachineID:     "filler820",
-		MachineName:   "Filler 820",
-		Status:        "RUNNING",
-		Rate:          184.5,
-		ProducedShift: 1240,
-		TotalCounter:  156789,
+		MachineID:             "filler820",
+		MachineName:           "Filler 820",
+		Status:                "RUNNING",
+		Rate:                  184.5,
+		ProducedShift:         1240,
+		TotalCounter:          156789,
+		RateUnit:              "cans/min",
+		CountUnit:             "cans",
+		TotalCounterAvailable: true,
 	}
 
 	if resp.MachineID != "filler820" {
@@ -67,6 +71,99 @@ func TestDashboardResponse(t *testing.T) {
 
 	if resp.ProducedShift != 1240 {
 		t.Fatalf("Expected produced 1240, got %d", resp.ProducedShift)
+	}
+
+	if !resp.TotalCounterAvailable {
+		t.Fatal("Expected total counter to be available")
+	}
+}
+
+func TestExtractVPMetrics(t *testing.T) {
+	tags := map[string]interface{}{
+		"VP1_Running":          map[string]interface{}{"value": true},
+		"VP1_Production_Count": map[string]interface{}{"value": float64(600)},
+		"VP1_DS_Running_Timer": map[string]interface{}{"value": float64(1200000)},
+		"VP1_DS_Stopped_Timer": map[string]interface{}{"value": float64(400000)},
+	}
+
+	resp := extractVPMetrics("vp1", tags, &DashboardResponse{}, map[string]interface{}{})
+	if resp.Status != "RUNNING" {
+		t.Fatalf("Expected VP1 status RUNNING, got %s", resp.Status)
+	}
+	if resp.ProducedShift != 600 {
+		t.Fatalf("Expected VP1 produced shift 600, got %d", resp.ProducedShift)
+	}
+	if resp.Rate != 1800 {
+		t.Fatalf("Expected VP1 rate 1800 pouches/hour, got %f", resp.Rate)
+	}
+	if resp.Efficiency != 75 {
+		t.Fatalf("Expected VP1 efficiency 75, got %f", resp.Efficiency)
+	}
+	if resp.Runtime != 20 {
+		t.Fatalf("Expected VP1 runtime 20 minutes, got %d", resp.Runtime)
+	}
+	if resp.Downtime != 6 {
+		t.Fatalf("Expected VP1 downtime 6 minutes, got %d", resp.Downtime)
+	}
+	if resp.TotalCounter != 0 {
+		t.Fatalf("Expected no VP1 total counter from current tags, got %d", resp.TotalCounter)
+	}
+}
+
+func TestExtractVP2Metrics(t *testing.T) {
+	tags := map[string]interface{}{
+		"VP2_Stopped":          map[string]interface{}{"value": true},
+		"VP2_Production_Count": map[string]interface{}{"value": float64(600)},
+		"VP2_DS_Running_Timer": map[string]interface{}{"value": float64(1200000)},
+		"VP2_DS_Stopped_Timer": map[string]interface{}{"value": float64(400000)},
+	}
+
+	resp := extractVPMetrics("vp2", tags, &DashboardResponse{}, map[string]interface{}{})
+	if resp.Status != "STOPPED" {
+		t.Fatalf("Expected VP2 status STOPPED, got %s", resp.Status)
+	}
+	if resp.Rate != 1800 {
+		t.Fatalf("Expected VP2 rate 1800 pouches/hour, got %f", resp.Rate)
+	}
+	if resp.Runtime != 20 || resp.Downtime != 6 {
+		t.Fatalf("Expected VP2 duration 20/6 minutes, got %d/%d", resp.Runtime, resp.Downtime)
+	}
+	if resp.TotalCounter != 0 {
+		t.Fatalf("Expected no VP2 total counter from current tags, got %d", resp.TotalCounter)
+	}
+}
+
+func TestApplyDashboardPresentationForVP1(t *testing.T) {
+	resp := &DashboardResponse{TotalCounter: 1695}
+	applyDashboardPresentation(resp, &Machine{ID: "vp1", Unit: "pouches/hr"})
+
+	if resp.RateUnit != "pouches/hr" {
+		t.Fatalf("Expected VP1 rate unit pouches/hr, got %s", resp.RateUnit)
+	}
+	if resp.CountUnit != "pouches" {
+		t.Fatalf("Expected VP1 count unit pouches, got %s", resp.CountUnit)
+	}
+	if resp.TotalCounterAvailable {
+		t.Fatal("Expected VP1 total counter to be unavailable")
+	}
+	if resp.TotalCounter != 0 {
+		t.Fatalf("Expected unavailable VP1 total counter to be cleared, got %d", resp.TotalCounter)
+	}
+}
+
+func TestHandleNATSMessageRejectsCrossMachinePayload(t *testing.T) {
+	aggregator := NewAggregator("")
+	vp2Payload, err := json.Marshal(map[string]interface{}{
+		"machine": "vp2",
+		"tags":    map[string]interface{}{},
+	})
+	if err != nil {
+		t.Fatalf("Failed to marshal test payload: %v", err)
+	}
+
+	aggregator.handleNATSMessage("vp1", vp2Payload)
+	if aggregator.getNATSMetrics("vp1") != nil {
+		t.Fatal("Expected cross-machine NATS payload to be rejected")
 	}
 }
 

@@ -31,6 +31,11 @@ CAN_STOP,CAN_STOP,Boolean,true,Machine stopped signal - candidate downtime trigg
 BUILD_BACK_EN,BUILD_BACK.EN,Boolean,true,Build-back timer enabled - machine paused for downstream accumulation
 BUILD_BACK_ACC,BUILD_BACK.ACC,Long,true,Build-back accumulated time in ms
 BUILD_BACK_DN,BUILD_BACK.DN,Boolean,true,Build-back timer done (reached preset)
+# ─── F820 Runtime Tracking Accumulators (Retentive) ─────────────────────────
+F820_DS_Running_Accum,F820_DS_Running_Accum,Long,true,Day shift total running time in milliseconds (persistent)
+F820_DS_Stopped_Accum,F820_DS_Stopped_Accum,Long,true,Day shift total stopped time in milliseconds (persistent)
+F820_NS_Running_Accum,F820_NS_Running_Accum,Long,true,Night shift total running time in milliseconds (persistent)
+F820_NS_Stopped_Accum,F820_NS_Stopped_Accum,Long,true,Night shift total stopped time in milliseconds (persistent)
 # ─── Can counters ─────────────────────────────────────────────────────────────
 CAN_PRODUCTION_COUNT,Empty_Can_Production_Counter,Long,true,Production can counter (may reset on shift or daily)
 CAN_TOTAL_COUNT,Empty_Can_Total_Counter,Long,true,Accumulated total can counter (lifetime)

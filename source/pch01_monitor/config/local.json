@@ -1,0 +1,10 @@
+{
+    "nats_url": "nats://localhost:4222",
+    "nats_topic": "plc.PCH01",
+    "postgres_dsn": "host=localhost port=5432 user=pch01_user password=pch01_password dbname=pch01_production sslmode=disable",
+    "api_port": ":8088",
+    "day_shift_start": "07:00",
+    "night_shift_start": "19:00",
+    "timezone": "Africa/Johannesburg",
+    "machines": ["VP1", "VP2"]
+}
