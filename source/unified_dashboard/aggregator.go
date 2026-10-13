@@ -528,20 +528,38 @@ func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*R
 	}
 
 	query := fmt.Sprintf(`
-		SELECT shift_type, shift_start, produced_count, target_count, 
-		       uptime_percent, downtime_minutes, stoppage_count
+		SELECT shift_type, started_at, produced_count, target_count, 
+		       running_seconds, stopped_seconds, downtime_minutes
 		FROM %s
-		WHERE shift_start >= NOW() - INTERVAL '1 day'
-		ORDER BY shift_start DESC
+		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
+		ORDER BY started_at DESC
 		LIMIT 1
 	`, shiftTable)
 
-	row := conn.QueryRow(query)
+	var runningSeconds, stoppedSeconds int
+	row := conn.QueryRow(query, machine.ID)
 	if err := row.Scan(&resp.ShiftType, &resp.ShiftStart, &resp.ProducedCount, &resp.TargetCount,
-		&resp.Uptime, &resp.DowntimeMinutes, &resp.StoppageCount); err != nil {
+		&runningSeconds, &stoppedSeconds, &resp.DowntimeMinutes); err != nil {
 		if err != sql.ErrNoRows {
 			log.Printf("Error querying %s reporting: %v", machine.ID, err)
 		}
+	}
+	
+	// Calculate uptime percentage from running vs stopped time
+	totalSeconds := runningSeconds + stoppedSeconds
+	if totalSeconds > 0 {
+		resp.Uptime = float64(runningSeconds) / float64(totalSeconds) * 100.0
+	}
+
+	// Query downtime_events to count stoppages for this machine today
+	downtimeCountQuery := fmt.Sprintf(`
+		SELECT COUNT(*)
+		FROM downtime_events
+		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
+	`)
+	countRow := conn.QueryRow(downtimeCountQuery, machine.ID)
+	if err := countRow.Scan(&resp.StoppageCount); err != nil {
+		log.Printf("Error counting stoppages for %s: %v", machine.ID, err)
 	}
 
 	// Query downtime_events for recent stoppages
@@ -551,42 +569,38 @@ func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*R
 	}
 
 	stoppageQuery := fmt.Sprintf(`
-		SELECT started_at, ended_at, COALESCE(seq_fault_code, em_fault_code) AS fault_code, fault_description
+		SELECT started_at, resolved_at, reason
 		FROM %s
-		WHERE started_at >= NOW() - INTERVAL '1 day'
+		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
 		ORDER BY started_at DESC
 		LIMIT 50
 	`, downtimeTable)
 
-	rows, err := conn.Query(stoppageQuery)
+	rows, err := conn.Query(stoppageQuery, machine.ID)
 	if err != nil {
 		log.Printf("Error querying %s stoppages: %v", machine.ID, err)
 	} else {
 		defer rows.Close()
 		for rows.Next() {
 			var stoppage StoppageInfo
-			var endedAt sql.NullTime
-			var faultCode sql.NullInt32
-			var faultDesc sql.NullString
+			var resolvedAt sql.NullTime
+			var reason sql.NullString
 
-			if err := rows.Scan(&stoppage.StartTime, &endedAt, &faultCode, &faultDesc); err != nil {
+			if err := rows.Scan(&stoppage.StartTime, &resolvedAt, &reason); err != nil {
 				log.Printf("Error scanning stoppage: %v", err)
 				continue
 			}
 
-			if endedAt.Valid {
-				stoppage.EndTime = endedAt.Time
-				stoppage.DurationMin = int(endedAt.Time.Sub(stoppage.StartTime).Minutes())
+			if resolvedAt.Valid {
+				stoppage.EndTime = resolvedAt.Time
+				stoppage.DurationMin = int(resolvedAt.Time.Sub(stoppage.StartTime).Minutes())
 				stoppage.Status = "resolved"
 			} else {
 				stoppage.Status = "active"
 			}
 
-			if faultCode.Valid {
-				stoppage.FaultCode = fmt.Sprintf("%d", faultCode.Int32)
-			}
-			if faultDesc.Valid {
-				stoppage.FaultDesc = faultDesc.String
+			if reason.Valid {
+				stoppage.FaultDesc = reason.String
 			}
 
 			resp.Stoppages = append(resp.Stoppages, stoppage)
