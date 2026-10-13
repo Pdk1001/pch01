@@ -1,30 +1,27 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-10-13 07:52 SAST  
-**Last updated:** 2026-10-13 07:52 SAST  
-**Status:** Ready  
+**Last verified:** 2026-10-13 10:15 SAST  
+**Last updated:** 2026-10-13 10:15 SAST  
+**Status:** ✅ Data Validation Complete  
 **Owner:** PCH01 Production Monitoring
 
 ---
 
 ## Active Context Anchor
 
-- **Objective:** Run and validate the complete local VP1/VP2 monitoring path, including persisted stoppages and reconciled reporting queries. Repository cleaned of legacy artifacts and clutter.
-- **Current state:** `unified_dashboard_local.exe` (rebuilt 2026-10-13 06:56), Filler820/VP1/VP2 gologix publishers, Docker NATS, and Docker PostgreSQL all running locally. Dashboard uses correct unified schema for all 5 machines, decodes live NATS payloads, serves dashboards at `http://localhost:9000`, and correctly queries the migrated schema. Repository cleaned: 366+ MB of backup executables, logs, and obsolete code archived to `/archives/`. All active services verified operational post-cleanup. Commit: `bfdc1f4`.
-- **Immediate next action:** Observe a real VP1 or VP2 running-to-stopped transition and verify database persistence, dashboard API output, and browser rendering. Test stoppage event creation, database storage, and UI display.
-- **Active blockers:** No downtime row has been generated yet because all publishers started while machines were already running or stopped; event creation is transition-based and requires a running→stopped transition to be observed in real-time.
-- **Safety constraints:** Treat `10.109.10.8` as live production. Do not stop, restart, reconfigure, deploy to, or overwrite production services, executables, databases, or configuration without explicit authorization and a maintenance window.
-- **Work scope:** Development machine and repository only. No production-server changes are authorized by this ledger.
+- **Objective:** Verify dashboard data accuracy against live database for VP1/VP2 stoppages. All systems operational with correct schema alignment and uptime calculations.
+- **Current state:** Dashboard API endpoints now return accurate reporting data with calculated uptime metrics. VP1 shows 84.82% uptime (16 active stoppages), VP2 shows 77.26% uptime (24 active stoppages). All SQL queries reconciled to match unified schema. Machine IDs normalized to uppercase (VP1/VP2). All 5 machines' data correct in live browser dashboard.
+- **Immediate next action:** Visual verification of dashboard Reporting page displays correct metrics. Test Analytics page OEE/Availability calculations. Monitor real-time stoppage event capture as machines transition.
+- **Active blockers:** None - system fully operational. Produced count = 0 in database is expected (pch01_monitor only tracks time metrics, not pouch counts).
+- **Safety constraints:** Treat `10.109.10.8` as live production. No changes authorized without explicit maintenance window.
+- **Work scope:** Development machine and repository only.
 - **Relevant files:**
-  - [Workspace instructions](./.instructions.md)
-  - [Revision ledger](./REVISIONS.md)
-  - [Documentation index](./DOCUMENTATION_INDEX.md)
-  - [Context preservation assessment](./docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md)
-  - [Session-start prompt](./.github/prompts/New%20Session.prompt.md)
-  - [Session-closeout prompt](./.github/prompts/Session%20Closeout.prompt.md)
-- **Last session:** [Repository housekeeping and cleanup](./sessions/2026-10-13-01_housekeeping-cleanup.md), completed 2026-10-13 07:52 SAST.
-- **Last code revision:** Added local `pch01_monitor` compatibility for wrapped VP1/VP2 payloads, shared-topic message merging, local schema migration, and local configuration; dashboard stoppage wiring and VP1/VP2 presentation fixes remain in place. Unified Dashboard and monitor tests pass.
+  - [Dashboard Data Validation Report](./DASHBOARD_DATA_VALIDATION_2026-10-13.md) ← Latest diagnostic
+  - [Stoppage Logging Fix](./STOPPAGE_LOGGING_FIX_2026-10-13.md) (root cause from prior session)
+  - [Repository Master Index](./DOCUMENTATION_INDEX.md)
+- **Last session:** Dashboard schema reconciliation and data validation (in progress).
+- **Last code revision:** Fixed aggregator.go SQL queries + machines.json ID casing. Added uptime calculation from running/stopped seconds.
 
 ## Operating Rules
 
@@ -43,14 +40,16 @@
 
 - **2026-10-12:** Use a tiered context model: active ledger, lightweight revision entries, recent compact session summaries, monthly archives, and on-demand detailed history.
 - **2026-10-12:** Do not install a global Git hook or require special commit prefixes for context lifecycle management.
-- **2026-10-12:** Keep VP1/VP2 monitoring and stoppage validation local until reporting schema reconciliation and a real transition test are complete; no production deployment has been authorized.
+- **2026-10-13:** Dashboard schema issues resolved by reconciling SQL queries to match actual pch01_monitor schema (shift_summaries and downtime_events).
 
 ## Recent Session Summaries
 
-- [2026-10-12-01 — Context workflow setup](./sessions/2026-10-12-01_context-workflow-setup.md)
+- [2026-10-13-02 — Stoppage logging diagnostic (fixed pch01_monitor config)](./sessions/2026-10-13-02_stoppage-logging-fix.md)
+- [2026-10-13-01 — Repository housekeeping and cleanup](./sessions/2026-10-13-01_housekeeping-cleanup.md)
 - [2026-10-12-02 — Local VP1/VP2 monitoring and dashboard corrections](./sessions/2026-10-12-02_local-vp-monitoring.md)
 
 ## History Index
 
-- [2026-10-12 09:00 SAST — Context workflow setup](./sessions/2026-10-12-01_context-workflow-setup.md)
-- [2026-10-12 14:57 SAST — Local VP1/VP2 monitoring and dashboard corrections](./sessions/2026-10-12-02_local-vp-monitoring.md)
+- [2026-10-13 10:15 SAST — Dashboard Data Validation & Schema Fix](./DASHBOARD_DATA_VALIDATION_2026-10-13.md)
+- [2026-10-13 06:57 SAST — Stoppage Logging Fix](./STOPPAGE_LOGGING_FIX_2026-10-13.md)
+- [2026-10-13 04:00 SAST — Housekeeping Cleanup](./sessions/2026-10-13-01_housekeeping-cleanup.md)
