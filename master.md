@@ -1,8 +1,8 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-10-12 14:57 SAST  
-**Last updated:** 2026-10-12 14:57 SAST  
+**Last verified:** 2026-10-13 07:52 SAST  
+**Last updated:** 2026-10-13 07:52 SAST  
 **Status:** Ready  
 **Owner:** PCH01 Production Monitoring
 
@@ -10,8 +10,8 @@
 
 ## Active Context Anchor
 
-- **Objective:** Run and validate the complete local VP1/VP2 monitoring path, including persisted stoppages and reconciled reporting queries.
-- **Current state:** `unified_dashboard_local.exe` (rebuilt 2026-10-13 06:56), Filler820/VP1/VP2 gologix publishers, Docker NATS, and Docker PostgreSQL all running locally. Dashboard uses correct unified schema for all 5 machines, decodes live NATS payloads, serves dashboards at `http://localhost:9000`, and correctly queries the migrated schema. VP1/VP2 dashboards verified: RUNNING, 3,126+ pouches/hr, runtime/downtime/efficiency properly calculated. All machines receiving live data with <5 second latency.
+- **Objective:** Run and validate the complete local VP1/VP2 monitoring path, including persisted stoppages and reconciled reporting queries. Repository cleaned of legacy artifacts and clutter.
+- **Current state:** `unified_dashboard_local.exe` (rebuilt 2026-10-13 06:56), Filler820/VP1/VP2 gologix publishers, Docker NATS, and Docker PostgreSQL all running locally. Dashboard uses correct unified schema for all 5 machines, decodes live NATS payloads, serves dashboards at `http://localhost:9000`, and correctly queries the migrated schema. Repository cleaned: 366+ MB of backup executables, logs, and obsolete code archived to `/archives/`. All active services verified operational post-cleanup. Commit: `bfdc1f4`.
 - **Immediate next action:** Observe a real VP1 or VP2 running-to-stopped transition and verify database persistence, dashboard API output, and browser rendering. Test stoppage event creation, database storage, and UI display.
 - **Active blockers:** No downtime row has been generated yet because all publishers started while machines were already running or stopped; event creation is transition-based and requires a running→stopped transition to be observed in real-time.
 - **Safety constraints:** Treat `10.109.10.8` as live production. Do not stop, restart, reconfigure, deploy to, or overwrite production services, executables, databases, or configuration without explicit authorization and a maintenance window.
@@ -23,7 +23,7 @@
   - [Context preservation assessment](./docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md)
   - [Session-start prompt](./.github/prompts/New%20Session.prompt.md)
   - [Session-closeout prompt](./.github/prompts/Session%20Closeout.prompt.md)
-- **Last session:** [Local VP1/VP2 monitoring and dashboard corrections](./sessions/2026-10-12-02_local-vp-monitoring.md), completed 2026-10-12 14:57 SAST.
+- **Last session:** [Repository housekeeping and cleanup](./sessions/2026-10-13-01_housekeeping-cleanup.md), completed 2026-10-13 07:52 SAST.
 - **Last code revision:** Added local `pch01_monitor` compatibility for wrapped VP1/VP2 payloads, shared-topic message merging, local schema migration, and local configuration; dashboard stoppage wiring and VP1/VP2 presentation fixes remain in place. Unified Dashboard and monitor tests pass.
 
 ## Operating Rules
