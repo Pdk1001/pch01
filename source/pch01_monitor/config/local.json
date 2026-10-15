@@ -1,4 +1,4 @@
-{
+﻿{
     "nats_url": "nats://localhost:4222",
     "nats_topic": "plc.PCH01",
     "postgres_dsn": "host=localhost port=5432 user=pch01_user password=pch01_password dbname=pch01_production sslmode=disable",

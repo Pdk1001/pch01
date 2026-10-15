@@ -128,7 +128,8 @@ func applyDashboardPresentation(resp *DashboardResponse, machine *Machine) {
 	if slash := strings.Index(unit, "/"); slash > 0 {
 		resp.CountUnit = strings.TrimSpace(unit[:slash])
 	}
-	resp.TotalCounterAvailable = machine.ID != "vp1" && machine.ID != "vp2"
+	lowerID := strings.ToLower(machine.ID)
+	resp.TotalCounterAvailable = lowerID != "vp1" && lowerID != "vp2"
 	if !resp.TotalCounterAvailable {
 		resp.TotalCounter = 0
 	}
@@ -154,8 +155,9 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 	}
 
 	// Handle VP1/VP2 (VOLPAK) machines differently from Filler machines
-	if machineID == "vp1" || machineID == "vp2" {
-		return extractVPMetrics(machineID, tags, resp, natsData)
+	lowerID := strings.ToLower(machineID)
+	if lowerID == "vp1" || lowerID == "vp2" {
+		return extractVPMetrics(lowerID, tags, resp, natsData)
 	}
 
 	// Extract metrics for Filler machines (Filler820, FillerRebuilt, HMPS)
