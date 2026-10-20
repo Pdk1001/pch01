@@ -44,6 +44,17 @@
 ### Off-Site / Remote Dashboard (Future Workstream)
 1. **Active workstream plan:** [docs/OFFSITE_DASHBOARD_PLAN.md](docs/OFFSITE_DASHBOARD_PLAN.md) — PHP shared hosting + Go relay server (in planning phase)
 
+### Utilities & Resource Monitoring (Water/Steam/Gas Tracking) — NEW
+**Folder:** [docs/utilities/](docs/utilities/) — **Complete utilities documentation package**
+1. **Folder overview & navigation:** [docs/utilities/README.md](docs/utilities/README.md) (Created: 2026-10-20 08:10 SAST — Quick-start guide for engineers, operations, technicians, and management)
+2. **Project overview & executive summary:** [docs/utilities/UTILITIES_WATER_PROJECT_SUMMARY.md](docs/utilities/UTILITIES_WATER_PROJECT_SUMMARY.md) (Created: 2026-10-20 07:53 SAST — Complete analysis of water usage tracking system for MN02, ready for Phase 1 implementation)
+3. **Technical deep-dive & design:** [docs/utilities/WATER_USAGE_ANALYSIS.md](docs/utilities/WATER_USAGE_ANALYSIS.md) (Created: 2026-10-20 07:53 SAST — Current water dosing patterns in MN02_High_Speed_Tasks.L5X, proposed STL architecture, edge cases, testing procedures)
+4. **Implementation guide with STL code:** [docs/utilities/UTILITIES_STL_IMPLEMENTATION_GUIDE.md](docs/utilities/UTILITIES_STL_IMPLEMENTATION_GUIDE.md) (Created: 2026-10-20 07:53 SAST — Step-by-step RSLogix 5000 instructions, copy-paste ready STL routines, meter calibration walkthrough, HMI integration examples)
+5. **System architecture & diagrams:** [docs/utilities/UTILITIES_SYSTEM_DIAGRAM.md](docs/utilities/UTILITIES_SYSTEM_DIAGRAM.md) (Created: 2026-10-20 07:53 SAST — Data flow diagrams, tag hierarchy, routine execution order, state machine examples, error scenarios with recovery)
+6. **Quick reference card:** [docs/utilities/UTILITIES_QUICK_REFERENCE.md](docs/utilities/UTILITIES_QUICK_REFERENCE.md) (Created: 2026-10-20 07:53 SAST — Operators guide, calibration procedure, testing checklist, troubleshooting table, common scale factors)
+7. **Implementation checklist:** [docs/utilities/UTILITIES_WATER_IMPLEMENTATION_CHECKLIST.md](docs/utilities/UTILITIES_WATER_IMPLEMENTATION_CHECKLIST.md) (Created: 2026-10-20 07:53 SAST — Phase-by-phase checklist with sign-offs, task tracking, success criteria, post-deployment monitoring)
+8. **Flowmeter Publisher Phase 1-2 Testing Checkpoint:** [docs/utilities/CHECKPOINT_FLOWMETER_PHASE1_2.md](docs/utilities/CHECKPOINT_FLOWMETER_PHASE1_2.md) (Created: 2025-01-30 14:30 SAST — ✅ Phase 1 & 2 PASSED; Go service built and tested with console logging and NATS integration; Phase 3 ready for real PLC connection)
+
 ### Context Preservation & Session Continuity
 1. **Capability assessment:** [docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md](docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md) (Created: 2026-10-12 08:09 SAST — evaluates the proposed context-preservation system against the current workspace)
 2. **Latest local monitoring closeout:** [sessions/2026-10-12-02_local-vp-monitoring.md](sessions/2026-10-12-02_local-vp-monitoring.md) (Created: 2026-10-12 14:57 SAST — VP1/VP2 dashboard and monitor corrections verified locally)
