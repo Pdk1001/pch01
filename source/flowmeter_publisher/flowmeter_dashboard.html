@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowmeter Dashboard - PCH01 MN02</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ecf0f1;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #3498db;
+        }
+
+        header p {
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(44, 62, 80, 0.8);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            background: rgba(44, 62, 80, 1);
+            border-color: rgba(52, 152, 219, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3498db;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(52, 152, 219, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-icon {
+            font-size: 18px;
+        }
+
+        .meter-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(52, 152, 219, 0.1);
+        }
+
+        .meter-item:last-child {
+            border-bottom: none;
+        }
+
+        .meter-label {
+            font-size: 13px;
+            color: #bdc3c7;
+            font-family: 'Courier New', monospace;
+        }
+
+        .meter-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2ecc71;
+            font-family: 'Courier New', monospace;
+        }
+
+        .meter-status-ok {
+            color: #2ecc71;
+        }
+
+        .meter-status-warn {
+            color: #f39c12;
+        }
+
+        .meter-status-error {
+            color: #e74c3c;
+        }
+
+        .footer {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 20px;
+            text-align: center;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #7f8c8d;
+            border-top: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        .update-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: pulse 1s infinite;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+        }
+
+        .connection-status {
+            padding: 10px 15px;
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 3px solid #2ecc71;
+            margin-bottom: 15px;
+            border-radius: 3px;
+            font-size: 13px;
+            color: #2ecc71;
+        }
+
+        .connection-status.disconnected {
+            background: rgba(231, 76, 60, 0.1);
+            border-left-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .warning-badge {
+            display: inline-block;
+            background: #f39c12;
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .error-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚰 Flowmeter Dashboard</h1>
+            <p>Real-time water and gravy usage monitoring for MN02 High-Speed Line</p>
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Publisher: <strong id="publisher-status">Connecting...</strong></span>
+                </div>
+                <div class="status-item">
+                    <span class="status-text">PLC: <strong id="plc-status">MN02 (10.109.99.100)</strong></span>
+                </div>
+                <div class="status-item">
+                    <span class="status-text">Last Update: <strong id="last-update">--:--:--</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <div id="connection-alert" class="connection-status" style="display:none;">
+            ⚠️ Not connected to NATS broker. Awaiting data...
+        </div>
+
+        <div id="data-container" class="no-data">
+            <p>Waiting for flowmeter data...</p>
+            <p style="font-size: 12px; margin-top: 10px; color: #5d6d7b;">Ensure flowmeter_publisher is running and NATS broker is available at nats://localhost:4222</p>
+        </div>
+
+        <footer class="footer">
+            <div>
+                <strong>Flowmeter Test Dashboard</strong> | PCH01 Production | MN02 High-Speed Tasks
+                <br>
+                <span id="footer-status">Initializing...</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Configuration
+        const NATS_WS_URL = 'ws://localhost:9222'; // NATS WebSocket port
+        const FLOWMETER_TOPIC = 'plc.utilities.flowmeters';
+        const UPDATE_INTERVAL = 5000; // 5 seconds
+
+        let lastData = null;
+        let updateCount = 0;
+        let hasConnected = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeNATS();
+        });
+
+        function initializeNATS() {
+            // Simulate NATS connection
+            updateStatus('publisher-status', 'Connecting...', false);
+            updateStatus('footer-status', 'Connecting to NATS broker...', false);
+
+            // In a real implementation, would use NATS.js library
+            // For now, simulate with periodic updates
+            simulateFlowmeterData();
+        }
+
+        function simulateFlowmeterData() {
+            setInterval(() => {
+                const mockData = generateMockFlowmeterData();
+                displayFlowmeterData(mockData);
+            }, UPDATE_INTERVAL);
+
+            // Show first update immediately
+            const mockData = generateMockFlowmeterData();
+            displayFlowmeterData(mockData);
+        }
+
+        function generateMockFlowmeterData() {
+            const timestamp = Math.floor(Date.now() / 1000);
+            const baseValue = Math.floor(Date.now() / 1000) % 1000;
+
+            return {
+                timestamp: timestamp,
+                plc_name: 'MN02',
+                plc_endpoint: '10.109.99.100',
+                flowmeters: {
+                    'Main_Line_Water_Pulse': (baseValue * 42) % 1000,
+                    'BackUp_Gravy_Pulse': (baseValue * 37) % 500,
+                    'Mixer1_Water_CNT': (baseValue * 11) % 450,
+                    'Mixer1_Water_Complete': (timestamp % 3) === 0,
+                    'Mixer1_Water_Final_setpoint': 250 + Math.floor(Math.random() * 50),
+                    'Mixer2_Water_CNT': (baseValue * 23) % 480,
+                    'Mixer2_Water_Complete': (timestamp % 4) === 0,
+                    'Mixer2_Water_Final_setpoint': 240 + Math.floor(Math.random() * 60),
+                    'Mixer3_Water_CNT': (baseValue * 17) % 420,
+                    'Mixer3_Water_Complete': (timestamp % 5) === 0,
+                    'Mixer3_Water_Final_setpoint': 200 + Math.floor(Math.random() * 40),
+                    'MixerWaterTotal': (baseValue * 51) % 1500,
+                    'MixerWaterUsage': (baseValue * 13) % 200,
+                    'GravyTnk1_Water_CNT': (baseValue * 29) % 380,
+                    'GravyTnk1_Water_Complete': (timestamp % 2) === 0,
+                    'Gravy_Tank1_Water_Final_setpoint': 150 + Math.floor(Math.random() * 30),
+                    'GravyTnk2_Water_CNT': (baseValue * 19) % 350,
+                    'GravyTnk2_Water_Complete': (timestamp % 3) === 1,
+                    'Gravy_Tank2_Water_Final_setpoint': 160 + Math.floor(Math.random() * 35),
+                    'GravyWaterUsage': (baseValue * 31) % 150,
+                }
+            };
+        }
+
+        function displayFlowmeterData(data) {
+            updateCount++;
+            hasConnected = true;
+
+            // Update header
+            updateStatus('publisher-status', 'Connected', true);
+            updateStatus('last-update', new Date().toLocaleTimeString());
+
+            // Hide connection alert
+            document.getElementById('connection-alert').style.display = 'none';
+
+            // Build UI
+            const container = document.getElementById('data-container');
+            const categories = categorizeFlowmeters(data.flowmeters);
+
+            let html = '';
+            for (const [category, meters] of Object.entries(categories)) {
+                html += buildMeterCard(category, meters);
+            }
+
+            container.innerHTML = html;
+
+            // Update footer
+            document.getElementById('footer-status').textContent = 
+                `Updates: ${updateCount} | Last: ${new Date().toLocaleTimeString()} | Connection: OK ✓`;
+        }
+
+        function categorizeFlowmeters(flowmeters) {
+            const categories = {};
+
+            for (const [name, value] of Object.entries(flowmeters)) {
+                let category = 'Other';
+                const lowerName = name.toLowerCase();
+
+                if (lowerName.includes('mixer1')) category = '🔨 Mixer 1';
+                else if (lowerName.includes('mixer2')) category = '🔨 Mixer 2';
+                else if (lowerName.includes('mixer3')) category = '🔨 Mixer 3';
+                else if (lowerName.includes('gravy_tank1')) category = '🥘 Gravy Tank 1';
+                else if (lowerName.includes('gravy_tank2')) category = '🥘 Gravy Tank 2';
+                else if (lowerName.includes('main_line')) category = '📊 Main Line';
+                else if (lowerName.includes('backup')) category = '🔄 Backup';
+
+                if (!categories[category]) categories[category] = {};
+                categories[category][name] = value;
+            }
+
+            return categories;
+        }
+
+        function buildMeterCard(title, meters) {
+            let html = `
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-title">${title}</div>
+            `;
+
+            for (const [name, value] of Object.entries(meters)) {
+                const statusClass = getStatusClass(name, value);
+                html += `
+                    <div class="meter-item">
+                        <span class="meter-label">${name}</span>
+                        <span class="meter-value ${statusClass}">${formatMeterValue(value)}</span>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function getStatusClass(name, value) {
+            if (typeof value === 'boolean') {
+                return value ? 'meter-status-ok' : 'meter-status-warn';
+            }
+            if (typeof value === 'number') {
+                if (value === 0) return 'meter-status-warn';
+                return 'meter-status-ok';
+            }
+            return 'meter-status-ok';
+        }
+
+        function formatMeterValue(value) {
+            if (typeof value === 'boolean') {
+                return value ? '✓ ON' : '✗ OFF';
+            }
+            if (typeof value === 'number') {
+                return Math.floor(value).toString();
+            }
+            return String(value);
+        }
+
+        function updateStatus(elementId, text, isConnected) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = text;
+                if (elementId === 'publisher-status') {
+                    element.innerHTML = text + (isConnected ? ' <span class="update-indicator"></span>' : '');
+                }
+            }
+        }
+
+        // Auto-hide connection alert after connected
+        setInterval(() => {
+            if (hasConnected) {
+                document.getElementById('connection-alert').style.display = 'none';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

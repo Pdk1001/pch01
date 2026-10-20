@@ -1,0 +1,28 @@
+tag_name,data_type,enabled,description
+Main_Line_Water_Pulse,BOOL,true,Main water line pulse input from flowmeter
+BackUp_Gravy_Pulse,BOOL,true,Backup gravy pulse input
+Mixer1_Water_CNT,DINT,true,Mixer 1 water pulse counter
+Mixer1_Water_Complete,BOOL,true,Mixer 1 water dosing complete flag
+Mixer1_Water_Final_setpoint,DINT,true,Mixer 1 water final setpoint
+Mixer2_Water_CNT,DINT,true,Mixer 2 water pulse counter
+Mixer2_Water_Complete,BOOL,true,Mixer 2 water dosing complete flag
+Mixer2_Water_Final_setpoint,DINT,true,Mixer 2 water final setpoint
+Mixer3_Water_CNT,DINT,true,Mixer 3 water pulse counter
+Mixer3_Water_Complete,BOOL,true,Mixer 3 water dosing complete flag
+Mixer3_Water_Final_setpoint,DINT,true,Mixer 3 water final setpoint
+MixerWaterTotal,DINT,true,Total mixer water usage accumulator
+MixerWaterUsage,DINT,true,Current mixer water usage
+GravyTnk1_Water_CNT,DINT,true,Gravy Tank 1 water pulse counter
+GravyTnk1_Water_Complete,BOOL,true,Gravy Tank 1 water dosing complete flag
+Gravy_Tank1_Water_Final_setpoint,DINT,true,Gravy Tank 1 water final setpoint
+GravyTnk2_Water_CNT,DINT,true,Gravy Tank 2 water pulse counter
+GravyTnk2_Water_Complete,BOOL,true,Gravy Tank 2 water dosing complete flag
+Gravy_Tank2_Water_Final_setpoint,DINT,true,Gravy Tank 2 water final setpoint
+GravyWaterTotal,DINT,false,Total gravy water usage (pending implementation)
+GravyWaterUsage,DINT,true,Current gravy water usage
+Main_Line_Steam_Pulse,BOOL,false,Main steam line pulse (for future use)
+Mixer1_Man_Water_Disable,BOOL,true,Manual disable flag for Mixer 1 water
+Mixer2_Man_Water_Disable,BOOL,true,Manual disable flag for Mixer 2 water
+Mixer3_Man_Water_Disable,BOOL,true,Manual disable flag for Mixer 3 water
+Gravy_Tank1_Man_Disable,BOOL,true,Manual disable flag for Gravy Tank 1
+Gravy_Tank2_Man_Disable,BOOL,true,Manual disable flag for Gravy Tank 2
