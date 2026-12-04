@@ -1,0 +1,170 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--Current DateTime-->
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="20.05" TargetName="AOI_DateTimeNow" TargetType="AddOnInstructionDefinition" TargetRevision="1.0 " TargetLastEdited="2013-10-16T06:53:03.757Z" CurrentLanguage="en-ZA" ContainsContext="true" Owner="Automation, Amantrini Automação" ExportDate="Tue Oct 20 11:32:45 2026" ExportOptions="DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans"
+>
+<Controller Use="Context" Name="MN02">
+<AddOnInstructionDefinitions Use="Context">
+<AddOnInstructionDefinition Use="Target" Name="AOI_DateTimeNow" Revision="1.0" Vendor="Rockwell Automation" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2008-04-04T14:39:38.945Z" CreatedBy="NA\dereed" EditedDate="2013-10-16T06:53:03.757Z" EditedBy="KN_VM_ROCKWELL\Administrator"
+ SoftwareRevision="v19.01">
+<Description>
+<![CDATA[Current DateTime]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Current DateTime]]>
+</LocalizedDescription>
+</Description>
+<RevisionNote>
+<![CDATA[Example]]>
+<LocalizedRevisionNote Lang="en-ZA">
+<![CDATA[Example]]>
+</LocalizedRevisionNote>
+</RevisionNote>
+<AdditionalHelpText>
+<![CDATA[Returns the current local Date and Time from the controller clock as a DateTime In/Out Parameter
+
+This instuction depends on the (external) DateTime data type:
+   Yr : DINT    year
+   Mo : DINT    month
+   Da : DINT    day
+   Hr : DINT    hour
+   Min : DINT    minute
+   Sec : DINT    second
+   uSec : DINT    microsecond]]>
+<LocalizedAdditionalHelpText Lang="en-ZA">
+<![CDATA[Returns the current local Date and Time from the controller clock as a DateTime In/Out Parameter
+
+This instuction depends on the (external) DateTime data type:
+   Yr : DINT    year
+   Mo : DINT    month
+   Da : DINT    day
+   Hr : DINT    hour
+   Min : DINT    minute
+   Sec : DINT    second
+   uSec : DINT    microsecond]]>
+</LocalizedAdditionalHelpText>
+</AdditionalHelpText>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Enable Input - System Defined Parameter]]>
+</LocalizedDescription>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Enable Output - System Defined Parameter]]>
+</LocalizedDescription>
+</Description>
+</Parameter>
+<Parameter Name="EnableIn1" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Enable Input - System Defined Parameter]]>
+</LocalizedDescription>
+</Description>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="EnableOut1" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Enable Output - System Defined Parameter]]>
+</LocalizedDescription>
+</Description>
+<DefaultData Format="Decorated">
+<DataValue DataType="BOOL" Radix="Decimal" Value="0"/>
+</DefaultData>
+</Parameter>
+<Parameter Name="Ref_Out" TagType="Base" DataType="Date_Time_Structure" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Returned current date/time from controller clock]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Returned current date/time from controller clock]]>
+</LocalizedDescription>
+</Description>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="Wrk_DT" DataType="DINT" Dimensions="7" Radix="Decimal" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Date / Time from GSV instruction (requires array)]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Date / Time from GSV instruction (requires array)]]>
+</LocalizedDescription>
+</Description>
+<DefaultData Format="Decorated">
+<Array DataType="DINT" Dimensions="7" Radix="Decimal">
+<Element Index="[0]" Value="0"/>
+<Element Index="[1]" Value="0"/>
+<Element Index="[2]" Value="0"/>
+<Element Index="[3]" Value="0"/>
+<Element Index="[4]" Value="0"/>
+<Element Index="[5]" Value="0"/>
+<Element Index="[6]" Value="0"/>
+</Array>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<Description>
+<![CDATA[Returns current Local Date and Time to a Date/Time in/out parameter]]>
+<LocalizedDescription Lang="en-ZA">
+<![CDATA[Returns current Local Date and Time to a Date/Time in/out parameter]]>
+</LocalizedDescription>
+</Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[============================================================
+AOI_DateTimeNow:  TIME -- RETURN CURRENT DATE / TIME
+============================================================
+Based on Rockwell Supplied Sample
+Revision 1.0-Example:  2008-Jul-02, DER
+R]]>
+<LocalizedComment Lang="en-ZA">
+<![CDATA[============================================================
+AOI_DateTimeNow:  TIME -- RETURN CURRENT DATE / TIME
+============================================================
+Based on Rockwell Supplied Sample
+Revision 1.0-Example:  2008-Jul-02, DER
+R]]>
+</LocalizedComment>
+</Comment>
+<Text>
+<![CDATA[GSV(WallClockTime,,LocalDateTime,Wrk_DT[0]);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Return the date and time values in the In/Out (reference) DateTime Tag.
+
+(NOTE: You can type <ALT>- 0 (zero) or click the  icon on the toolbar
+to close the Controller Organizer tree if you would like a wider view of this rung.)]]>
+<LocalizedComment Lang="en-ZA">
+<![CDATA[Return the date and time values in the In/Out (reference) DateTime Tag.
+
+(NOTE: You can type <ALT>- 0 (zero) or click the  icon on the toolbar
+to close the Controller Organizer tree if you would like a wider view of this rung.)]]>
+</LocalizedComment>
+</Comment>
+<Text>
+<![CDATA[MOV(Wrk_DT[0],Ref_Out.Year)MOV(Wrk_DT[1],Ref_Out.Month)MOV(Wrk_DT[2],Ref_Out.Day)MOV(Wrk_DT[3],Ref_Out.Hour)MOV(Wrk_DT[4],Ref_Out.Minute)MOV(Wrk_DT[5],Ref_Out.Second)MOV(Wrk_DT[6],Ref_Out.MicroSecond);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+<Dependencies>
+<Dependency Type="DataType" Name="Date_Time_Structure"/>
+</Dependencies>
+</AddOnInstructionDefinition>
+</AddOnInstructionDefinitions>
+</Controller>
+</RSLogix5000Content>

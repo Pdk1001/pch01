@@ -1,0 +1,34 @@
+{
+  "service_name": "water_utilities_monitor",
+  "port": 8088,
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "username": "pch01_user",
+    "password": "pch01_password",
+    "database": "water_utilities_production"
+  },
+  "plc": {
+    "ip": "10.109.99.100",
+    "slot": 0,
+    "tags": [
+      "Water_Daily_Liters",
+      "Water_Weekly_Liters",
+      "Water_Monthly_Liters",
+      "Water_Last_Daily_Liters",
+      "Water_Last_Weekly_Liters",
+      "Water_Last_Monthly_Liters",
+      "Water_Current_Rate_LPH",
+      "Water_Raw_Pulse_Count"
+    ]
+  },
+  "nats": {
+    "enabled": false,
+    "broker": "localhost:4222",
+    "subject_prefix": "pch01.water.meter"
+  },
+  "polling": {
+    "interval_seconds": 5,
+    "aggregation_interval": 300
+  }
+}

@@ -169,6 +169,127 @@ html, body {
     background-color: rgba(255,255,255,0.05);
 }
 
+.plant-nav {
+    width: 100%;
+    text-align: left;
+    background-color: var(--color-bg-darker);
+    color: var(--color-text-primary);
+    border: 0;
+    border-left: 4px solid transparent;
+    border-radius: var(--border-radius);
+    padding: var(--spacing-md);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.plant-nav.active,
+.plant-nav:hover {
+    background-color: rgba(0, 188, 212, 0.12);
+    border-left-color: var(--color-info);
+}
+
+.water-warnings p {
+    background-color: rgba(255, 152, 0, 0.15);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--border-radius);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+}
+
+.utilities-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+.utilities-header p {
+    color: var(--color-text-secondary);
+}
+
+.water-tabs {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+}
+
+.water-tab {
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--border-radius);
+    padding: 6px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.water-tab.active {
+    color: var(--color-text-primary);
+    border-color: var(--color-info);
+    background-color: rgba(0, 188, 212, 0.12);
+}
+
+.water-line {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-md) var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+    background-color: var(--color-bg-light);
+}
+
+.water-line-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    align-items: baseline;
+    margin-bottom: var(--spacing-sm);
+}
+
+.water-line-head h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.water-line-total {
+    font-family: 'Monaco', 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.water-line-note,
+.water-status {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.water-alert {
+    color: var(--color-warning);
+    font-size: 13px;
+    margin: 0 0 var(--spacing-sm);
+}
+
+.water-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.water-table th,
+.water-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.water-table th {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.water-row-alert td {
+    background-color: rgba(255, 152, 0, 0.08);
+}
+
 .machine-icon {
     font-size: 20px;
     margin-right: var(--spacing-sm);

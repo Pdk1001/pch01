@@ -179,6 +179,15 @@ func (h *Handlers) getConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(Config)
 }
 
+// getWaterUtilities returns a read-only snapshot of the MN02 water tags.
+func (h *Handlers) getWaterUtilities(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	reading := waterTags.snapshot()
+	reading.Lines = mixingLines()
+	json.NewEncoder(w).Encode(reading)
+}
+
 // RegisterHandlers registers all HTTP handlers
 func (h *Handlers) RegisterHandlers() *http.ServeMux {
 	mux := http.NewServeMux()
@@ -191,6 +200,7 @@ func (h *Handlers) RegisterHandlers() *http.ServeMux {
 	mux.HandleFunc("GET /api/machines/{id}/analytics", h.getMachineAnalytics)
 	mux.HandleFunc("GET /api/machines/{id}/maintenance", h.getMachineMaintenance)
 	mux.HandleFunc("GET /api/config", h.getConfig)
+	mux.HandleFunc("GET /api/utilities/water", h.getWaterUtilities)
 
 	// Static files (web UI)
 	fs := http.FileServer(http.Dir("web"))

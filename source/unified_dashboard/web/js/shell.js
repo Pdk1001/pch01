@@ -7,6 +7,10 @@ class Shell {
         this.currentMachine = null;
         this.currentSubItem = null;
         this.machines = [];
+        this.waterPages = [
+            { id: 'monitor', name: 'Monitor', icon: '📊' },
+            { id: 'technical', name: 'Technical', icon: '🔧' }
+        ];
         this.init();
     }
 
@@ -14,6 +18,7 @@ class Shell {
         this.updateTime();
         setInterval(() => this.updateTime(), 1000);
         
+        this.renderPlantList();
         await this.loadMachines();
         this.setupEventListeners();
     }
@@ -113,6 +118,9 @@ class Shell {
     selectMachine(machineId, subItemId = 'dashboard') {
         this.currentMachine = machineId;
         this.currentSubItem = subItemId;
+
+        UtilitiesPage.stop();
+        document.getElementById('nav-utilities')?.classList.remove('active');
 
         // Update active states in sidebar
         document.querySelectorAll('.machine-item').forEach(item => {
@@ -233,6 +241,69 @@ class Shell {
         document.getElementById('exportCSV')?.addEventListener('click', () => {
             alert('CSV export coming soon');
         });
+
+    }
+
+    renderPlantList() {
+        const plantList = document.getElementById('plantList');
+        if (!plantList) return;
+        plantList.replaceChildren();
+
+        const li = document.createElement('li');
+        li.className = 'machine-item';
+        li.id = 'nav-utilities';
+        li.dataset.plantId = 'water';
+
+        const header = document.createElement('div');
+        header.className = 'machine-header';
+        const name = document.createElement('span');
+        name.textContent = '💧 Water';
+        header.appendChild(name);
+        header.addEventListener('click', () => {
+            li.classList.toggle('expanded');
+        });
+        li.appendChild(header);
+
+        const subList = document.createElement('ul');
+        subList.className = 'subitems-list';
+        for (const page of this.waterPages) {
+            const subLi = document.createElement('li');
+            subLi.className = 'subitem';
+            subLi.dataset.subItemId = `water-${page.id}`;
+            subLi.textContent = `${page.icon} ${page.name}`;
+            subLi.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.showUtilities(page.id);
+            });
+            subList.appendChild(subLi);
+        }
+        li.appendChild(subList);
+        plantList.appendChild(li);
+    }
+
+    showUtilities(pageId = 'monitor') {
+        const page = this.waterPages.find(item => item.id === pageId) || this.waterPages[0];
+        this.currentMachine = null;
+        this.currentSubItem = `water-${page.id}`;
+
+        document.querySelectorAll('.machine-item').forEach(item => {
+            item.classList.toggle('active', item.id === 'nav-utilities');
+        });
+        document.getElementById('nav-utilities')?.classList.add('expanded');
+        document.querySelectorAll('.subitem').forEach(item => {
+            item.classList.toggle('active', item.dataset.subItemId === this.currentSubItem);
+        });
+
+        document.getElementById('breadcrumb').textContent = `💧 Water / ${page.name}`;
+        document.querySelectorAll('.view-content').forEach(view => {
+            view.style.display = 'none';
+        });
+        const view = document.getElementById('view-utilities');
+        if (view) {
+            view.style.display = 'block';
+        }
+        UtilitiesPage.start();
+        UtilitiesPage.show(page.id);
     }
 }
 

@@ -26,6 +26,10 @@
             <aside class="app-sidebar">
                 <nav class="sidebar-nav">
                     <div class="nav-section">
+                        <h2 class="nav-title">Plant</h2>
+                        <ul class="machine-list" id="plantList"></ul>
+                    </div>
+                    <div class="nav-section">
                         <h2 class="nav-title">Machines</h2>
                         <ul class="machine-list" id="machineList">
                             <!-- Populated by shell.js -->
@@ -109,6 +113,36 @@
                     </div>
                 </section>
 
+                <!-- Water Utilities View -->
+                <section id="view-utilities" class="view-content" style="display:none;">
+                    <div class="utilities-container">
+                        <div class="utilities-header">
+                            <h2>Water</h2>
+                            <p id="waterMeta">Reading mixing tanks…</p>
+                        </div>
+                        <div id="water-panel-monitor">
+                            <div id="waterLines"></div>
+                        </div>
+                        <div id="water-panel-technical" style="display:none;">
+                            <h3>Utility meter</h3>
+                            <table class="water-table">
+                                <tbody id="waterMeterBody"></tbody>
+                            </table>
+                            <h3>Controller tags</h3>
+                            <table class="water-table">
+                                <thead>
+                                    <tr>
+                                        <th>Group</th>
+                                        <th>Tag</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="waterTagBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Settings View -->
                 <section id="view-settings" class="view-content" style="display:none;">
                     <div class="settings-container">
@@ -133,10 +167,11 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/shell.js"></script>
+    <script src="js/shell.js?v=2"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/reporting.js"></script>
     <script src="js/analytics.js"></script>
     <script src="js/maintenance.js"></script>
+    <script src="js/utilities.js?v=6"></script>
 </body>
 </html>
