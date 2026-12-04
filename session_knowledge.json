@@ -1,0 +1,278 @@
+{
+    "findings":  [
+                     {
+                         "id":  "eec00f2e-f954-451c-a67c-f1a51aa5d11e",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 07:26:43",
+                         "created_at":  "2026-11-02 07:26:43",
+                         "description":  "",
+                         "title":  "Test finding logged",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "d03ed556-c07f-468f-9e4b-45dd8c79a2e8",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "-session_id",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 07:37:19",
+                         "created_at":  "2026-11-02 07:37:19",
+                         "description":  "",
+                         "title":  "Water Meter Readings Documentation Bookmarked [2026-11-02 07:36 SAST]. PRIMARY: WATER_METER_READINGS_STATUS.md (2026-11-02 07:35). All timestamps verified. Dashboard integrated (18/18 checks). STL program ready. BLOCKERS: (1) PLC maintenance window (critical), (2) Service real PLC connection (critical, depends on #1). Phase 1-4 deployment guide available.",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "7ca2eaa9-2ce2-4960-a3c4-861fdfacc29d",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 15:26:16",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "description":  "Do not load source/utilities_stl_program.st. Current_Week_of_Year is older-draft only.",
+                         "title":  "Use utilities_program.st only",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "0853475a-c39e-48dc-a03b-2252063dad1e",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 15:26:16",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "description":  "AOI_DateTimeNow(Water_DateTimeNow, Water_Current_DateTime). Water_Current_DateTime is Date_Time_Structure. Members are .Year .Month .Day .Hour .Minute .Second .MicroSecond. No INT_TO_REAL inside expressions.",
+                         "title":  "Positional AOI_DateTimeNow call",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "31ee102c-7c97-4ee6-8580-e0a5d05a079a",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 15:26:16",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "description":  "Read-only EtherNet/IP on 2026-11-02 returned an advancing clock and increasing raw pulses. 10.109.93.100 was not reachable from this PC. 10.109.10.8 was not touched.",
+                         "title":  "MN02 readable at 10.109.99.100",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "753326bc-14de-4a6f-827c-501aae800012",
+                         "category":  "success",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-02 15:26:16",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "description":  "GET /api/utilities/water and Plant to Water page. Default PLC 10.109.99.100. Not deployed. History storage still pending.",
+                         "title":  "Local Water page returns live tags",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "4c239d0f-4753-42fa-b09c-c4368e869569",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-03-03",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-03 14:50:29",
+                         "created_at":  "2026-11-03 14:50:29",
+                         "description":  "Lifetime tag MixerWaterTotal. Valves V51002, V52002, and V53002.",
+                         "title":  "Main Line is 10.109.99.100 and has three mixers",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "06d30189-3c72-4f5a-b576-f08954ed44e8",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-03-03",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-03 14:50:29",
+                         "created_at":  "2026-11-03 14:50:29",
+                         "description":  "Lifetime tag ks_water. Valves VY21007 and VY21012. Pump PUMP21019.",
+                         "title":  "KS Line is 10.109.99.124 and has two mixers",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "30d4b847-84b8-40e5-bd63-d268f81fe34c",
+                         "category":  "success",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-03-03",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-11-03 14:50:29",
+                         "created_at":  "2026-11-03 14:50:29",
+                         "description":  "Monitor is the compact table. Technical holds the utility meter and raw tags. Sidebar expands like Filler 820.",
+                         "title":  "Local Water page shows mixer totals",
+                         "context":  "",
+                         "is_resolved":  false
+                     }
+                 ],
+    "version":  "1.0.0",
+    "sessions":  [
+                     {
+                         "summary":  "Test session completed",
+                         "id":  "628343a8-3c1d-4ad7-a253-b6a0c74158a3",
+                         "started_at":  "2026-11-02 07:26:43",
+                         "pivot_name":  "Core Monitoring",
+                         "session_id":  "2026-11-02-01",
+                         "objective":  "Workflow test",
+                         "created_at":  "2026-11-02 07:26:43",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "completed",
+                         "ended_at":  "2026-11-02 07:26:43"
+                     },
+                     {
+                         "summary":  "completed",
+                         "id":  "45792b5e-3c97-40bf-889f-799dec6b6991",
+                         "started_at":  "2026-11-02 07:36:43",
+                         "pivot_name":  "-objective",
+                         "session_id":  "-session_id",
+                         "objective":  "2026-11-02-water-meter-bookmark",
+                         "created_at":  "2026-11-02 07:36:43",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "-status",
+                         "ended_at":  "2026-11-02 07:37:24"
+                     },
+                     {
+                         "summary":  "Recorded at closeout. Markdown record is sessions/2026-11-02-01 because JSON id 2026-11-02-01 was already the workflow test. Clock change from 1999-05-27 to 2026-11-02 disturbed week and month buckets. Next: refresh the Water page. Do not download or write PLC tags.",
+                         "id":  "016574a7-74ca-4a6d-9599-b0900e43dbea",
+                         "started_at":  "2026-11-02 15:26:15",
+                         "pivot_name":  "Utilities Tracking",
+                         "session_id":  "2026-11-02-02",
+                         "objective":  "Correct MN02 water STL and show live tags on the local dashboard",
+                         "created_at":  "2026-11-02 15:26:15",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "interrupted",
+                         "ended_at":  "2026-11-02 15:26:17"
+                     },
+                     {
+                         "summary":  "Local mixing-tank monitor is live. Not committed and not deployed. Next step is to watch a live fill.",
+                         "id":  "7a9bc3f5-0080-40b2-93d1-c9a8e2f5938a",
+                         "started_at":  "2026-11-03 14:50:28",
+                         "pivot_name":  "Utilities Tracking",
+                         "session_id":  "2026-11-03-03",
+                         "objective":  "Monitor mixing-tank water counters on the local dashboard",
+                         "created_at":  "2026-11-03 14:50:28",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "partial",
+                         "ended_at":  "2026-11-03 14:50:29"
+                     }
+                 ],
+    "blockers":  [
+                     {
+                         "id":  "c04f2b06-2c13-4cea-9918-d2a6dce685c6",
+                         "resolution":  null,
+                         "severity":  "high",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-01",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "",
+                         "created_at":  "2026-11-02 07:26:43",
+                         "title":  "Test blocker logged"
+                     },
+                     {
+                         "id":  "127bba69-9754-452d-b512-2bd448b443ff",
+                         "resolution":  null,
+                         "severity":  "high",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "Corrected STL must be re-pasted and verified in RSLogix. Do not download while MN02 is in Run without an explicit maintenance window.",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "title":  "STL not downloaded"
+                     },
+                     {
+                         "id":  "085dd6b2-7498-445d-9c0c-495ea84e518f",
+                         "resolution":  null,
+                         "severity":  "medium",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "Elapsed_Hours_Today is not calculated by the STL and was 0. Pulse input was held on, so the next count needs an off-to-on edge.",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "title":  "Rate stays zero"
+                     },
+                     {
+                         "id":  "b867908c-3b22-4b88-9ddd-791db361250c",
+                         "resolution":  null,
+                         "severity":  "low",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-02-02",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "Refresh http://localhost:9000/ Plant to Water. Liters should be the large value and the pulse count the subtitle.",
+                         "created_at":  "2026-11-02 15:26:16",
+                         "title":  "Card layout not visually rechecked"
+                     },
+                     {
+                         "id":  "dd908575-204d-4211-bdd3-574bf8710912",
+                         "resolution":  null,
+                         "severity":  "high",
+                         "pivot_name":  "",
+                         "session_id":  "2026-11-03-03",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "KS Mixer 1 pulse stayed on. Main Line shared pulse also stayed on, but MixerWaterTotal still moved. Do not use these totals for cost history until a live fill is seen.",
+                         "created_at":  "2026-11-03 14:50:29",
+                         "title":  "Held pulse inputs"
+                     }
+                 ],
+    "pivots":  [
+                   {
+                       "id":  "e8243721-4296-49ae-bffe-76d93fe171e8",
+                       "name":  "Off-site Dashboard",
+                       "description":  "PHP shared hosting with Go relay",
+                       "ended_at":  null,
+                       "created_at":  "2026-11-02 07:19:25",
+                       "status":  "active",
+                       "started_at":  "2026-11-02 07:19:25"
+                   },
+                   {
+                       "id":  "ce5e7f96-20ac-49e8-b694-815776ad7871",
+                       "name":  "Core Monitoring",
+                       "description":  "Stoppage and uptime metrics for 5 machines",
+                       "ended_at":  null,
+                       "created_at":  "2026-11-02 07:19:25",
+                       "status":  "active",
+                       "started_at":  "2026-11-02 07:19:25"
+                   },
+                   {
+                       "id":  "429c9c2e-9bef-41a0-8ec2-8b9f48b36e11",
+                       "name":  "Utilities Tracking",
+                       "description":  "Water, steam, gas consumption",
+                       "ended_at":  null,
+                       "created_at":  "2026-11-02 07:19:25",
+                       "status":  "active",
+                       "started_at":  "2026-11-02 07:19:25"
+                   },
+                   {
+                       "id":  "82cd1886-4b3e-40bb-8104-93734309844d",
+                       "name":  "-objective",
+                       "description":  "",
+                       "ended_at":  null,
+                       "created_at":  "2026-11-02 07:36:43",
+                       "status":  "active",
+                       "started_at":  "2026-11-02 07:36:43"
+                   }
+               ],
+    "created":  "2026-11-02 07:19:20"
+}
