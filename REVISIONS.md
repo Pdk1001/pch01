@@ -5,12 +5,116 @@
 ---
 
 ## ⚡ Current Status
-- **All services running** ✓ (gologix publishers, unified_dashboard, Docker NATS/PostgreSQL)
-- **Dashboard operational** ✓ (All 5 machines live data streaming)
-- **Schema reconciled** ✓ (Removed legacy field references, unified schema verified)
-- **Database schema stable** ✓ (downtime_events table correct, unified schema in use)
-- **Revision tracking active** ✓ (REVISIONS.md auto-read at session start)
-- **Ready for stoppage event testing** ✓
+- **Latest verification:** Local mixing-tank monitor (2026-11-03 14:50 SAST)
+- **Local changes:** Water page reads Main Line and KS Line mixer counters. Not committed. Not deployed.
+- **Main Line:** MN02 at `10.109.99.100`. Three mixers, lifetime tag `MixerWaterTotal`.
+- **KS Line:** `10.109.99.124`. Two mixers, lifetime tag `ks_water`.
+- **Water history service:** Still collecting the utility meter only. Mixer totals are not in PostgreSQL yet.
+
+---
+
+## 📅 2026-11-03 14:50 | Mixing-tank monitor
+
+**Timestamp:** `[2026-11-03 14:50 SAST]`
+
+### ⚡ Context
+The utility meter may not be the physical mixing-tank water. The HMI screens and a read-only tag browse identified the real counters, and the local Water page now displays them.
+
+### ✅ What changed
+
+- Main Line lifetime total and mixers 1–3 are read from MN02.
+- KS Line lifetime total, pump, and mixers 1–2 are read from 10.109.99.124.
+- Monitor is a compact table. Utility-meter details and raw tags moved to Technical.
+- Water in the sidebar expands like Filler 820, with Monitor and Technical as sub-pages.
+
+### ⚠️ Remaining
+
+- Confirm a live fill before using these totals for cost history.
+- KS Mixer 1 pulse was held on. Main Line shared pulse was also on, but its lifetime total still moved.
+- Do not download STL or deploy to 10.109.10.8 without a maintenance window.
+
+### 📁 Session Record
+
+- [2026-11-03-03 Mixer water monitor](sessions/2026-11-03-03_mixer-water-monitor.md)
+- **Prior machine-dashboard revision:** Remains the 2026-10-13 schema reconciliation below. It was not re-verified in this session.
+
+---
+
+## 📅 2026-11-03 07:02 | Water Dashboard Live Verification
+
+**Timestamp:** `[2026-11-03 07:02 SAST]`
+
+### ⚡ Context
+Verified that the local Water page reads live MN02 data correctly, displays it in a clean card layout, and refreshes properly.
+
+### ✅ What Was Verified
+
+| Aspect | Result |
+|--------|--------|
+| Dashboard startup | ✅ Listening on `http://localhost:9000/` |
+| Navigation | ✅ Plant → Water button active and accessible |
+| Live connectivity | ✅ EtherNet/IP to MN02 at `10.109.99.100` successful |
+| Card layout | ✅ Liters as main value (28px monospace), pulse count as subtitle |
+| Data refresh | ✅ Updates every 5 seconds; timestamps advancing |
+| No wrapping | ✅ CSS `word-break: keep-all` on values working |
+| Controller tags | ✅ Full 25-tag table displaying correctly |
+
+### ✅ Live Values at Verification (2026-11-03 07:02)
+
+- **PLC Clock:** 2026-11-03 07:05:29 (advancing ✓)
+- **Raw Pulses:** 363 counts
+- **Pulse Input:** ON (held, not incrementing)
+- **Today:** 0.000 L / 0 pulses
+- **This Week:** 318.000 L / 318 pulses
+- **This Month:** 45.000 L / 45 pulses
+- **Rate:** 0.000 L/h (blocked because `Elapsed_Hours_Today` = 0)
+- **Scale:** 1.000 L/pulse
+
+### ⚠️ Remaining
+
+- Commit the water dashboard work
+- Build PostgreSQL history service
+- Re-paste and verify the STL in RSLogix during an explicit maintenance window (has not been done)
+- Calculate `Elapsed_Hours_Today` to unblock rate computation
+
+### 📁 Session Record
+
+- [2026-11-03-01 Water Dashboard Verification](sessions/2026-11-03-01_water-dashboard-verification.md)
+
+---
+
+## 📅 2026-11-02 15:20 | Water Utilities STL and Local Water Page
+
+**Timestamp:** `[2026-11-02 15:20 SAST]`
+
+### ⚡ Context
+MN02 water tracking needed an STL program that verifies in RSLogix 5000 v20, a matching taglist, and a local dashboard view of the live tags.
+
+### ✅ What Changed
+
+| Change | Location | Result |
+|--------|----------|--------|
+| Positional AOI call | `source/water_utilities_stl/utilities_program.st` | `AOI_DateTimeNow(Water_DateTimeNow, Water_Current_DateTime);` |
+| Date members | same STL | `.Day` and `.Month`, not `.Da` or `.Mo` |
+| Unit conversion | same STL | `DINT * REAL`; `INT_TO_REAL` removed from expressions |
+| Live reader | `source/unified_dashboard/water.go` | Read-only gologix snapshot, 2-second cache, default `10.109.99.100` |
+| API and page | handlers, `web/index.html`, `shell.js`, `utilities.js` | `GET /api/utilities/water`, sidebar Plant → Water |
+
+### ✅ Verification
+
+- **2026-11-02:** Read-only EtherNet/IP reads from this PC to `10.109.99.100` returned an advancing clock and increasing raw pulses. Scale was later 1. Pulse input was held on. Rate stayed 0 because `Elapsed_Hours_Today` was 0.
+- Local dashboard was listening on port 9000 at closeout. Static card-layout edit was not visually rechecked.
+- No production deployment. Controller was not downloaded to. `10.109.10.8` was not changed.
+
+### ⚠️ Remaining
+
+- Refresh Plant → Water and confirm the card layout.
+- Re-paste and verify the STL in RSLogix only during an explicit maintenance window.
+- Build history storage later. Do not treat the current week and month buckets as a clean baseline after the clock change from 1999-05-27 to 2026-11-02.
+
+### 📁 Session Record
+
+- [2026-11-02-01 Water Utilities STL and live dashboard page](sessions/2026-11-02-01_water-utilities-dashboard.md)
 
 ---
 

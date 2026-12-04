@@ -54,10 +54,12 @@
 6. **Quick reference card:** [docs/utilities/UTILITIES_QUICK_REFERENCE.md](docs/utilities/UTILITIES_QUICK_REFERENCE.md) (Created: 2026-10-20 07:53 SAST — Operators guide, calibration procedure, testing checklist, troubleshooting table, common scale factors)
 7. **Implementation checklist:** [docs/utilities/UTILITIES_WATER_IMPLEMENTATION_CHECKLIST.md](docs/utilities/UTILITIES_WATER_IMPLEMENTATION_CHECKLIST.md) (Created: 2026-10-20 07:53 SAST — Phase-by-phase checklist with sign-offs, task tracking, success criteria, post-deployment monitoring)
 8. **Flowmeter Publisher Phase 1-2 Testing Checkpoint:** [docs/utilities/CHECKPOINT_FLOWMETER_PHASE1_2.md](docs/utilities/CHECKPOINT_FLOWMETER_PHASE1_2.md) (Created: 2025-01-30 14:30 SAST — ✅ Phase 1 & 2 PASSED; Go service built and tested with console logging and NATS integration; Phase 3 ready for real PLC connection)
+9. **Dashboard Integration Complete:** [docs/utilities/INTEGRATION_COMPLETE.md](docs/utilities/INTEGRATION_COMPLETE.md) (Created: 2025-01-31 14:20 SAST — ✅ INTEGRATION COMPLETE; All 18 integration checks passed; Water Consumption module integrated into plant_dashboard with CSS styling, tabs, KPI cards, charts)
+10. **Quick Start Guide:** [docs/utilities/QUICK_START.md](docs/utilities/QUICK_START.md) (Created: 2025-01-31 14:20 SAST — Reference card for local testing; dashboard URLs, API endpoints, troubleshooting, file manifest, deployment checklist)
 
 ### Context Preservation & Session Continuity
 1. **Capability assessment:** [docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md](docs/CONTEXT_PRESERVATION_CAPABILITY_ASSESSMENT.md) (Created: 2026-10-12 08:09 SAST — evaluates the proposed context-preservation system against the current workspace)
-2. **Latest local monitoring closeout:** [sessions/2026-10-12-02_local-vp-monitoring.md](sessions/2026-10-12-02_local-vp-monitoring.md) (Created: 2026-10-12 14:57 SAST — VP1/VP2 dashboard and monitor corrections verified locally)
+2. **Latest session closeout:** [sessions/2026-11-03-03_mixer-water-monitor.md](sessions/2026-11-03-03_mixer-water-monitor.md) (Created: 2026-11-03 14:50 SAST — local mixing-tank monitor; Main Line 10.109.99.100, KS Line 10.109.99.124; not deployed)
 
 ### Recovery & Historical Context
 1. **Project recovery summary:** [PROJECT_RECOVERY.md](PROJECT_RECOVERY.md)
@@ -66,6 +68,20 @@
 ---
 
 ## 📋 **All Date-Stamped Documents (by Freshness)**
+
+### Most Recently Verified (2026-11-03 14:50 SAST)
+| Document | Created | Key Updates |
+|----------|---------|-------------|
+| [sessions/2026-11-03-03_mixer-water-monitor.md](sessions/2026-11-03-03_mixer-water-monitor.md) | 2026-11-03 14:50 SAST | Partial closeout — mixing-tank monitor on the local Water page. Not deployed. |
+| [master.md](master.md) | 2026-10-12 08:55 SAST | Context anchor moved to the mixing-tank monitor. |
+| [REVISIONS.md](REVISIONS.md) | 2026-11-03 14:50 SAST | Latest revision is the local mixer-water page. |
+
+### Most Recently Verified (2026-11-02 15:20 SAST)
+| Document | Created | Key Updates |
+|----------|---------|-------------|
+| [sessions/2026-11-02-01_water-utilities-dashboard.md](sessions/2026-11-02-01_water-utilities-dashboard.md) | 2026-11-02 15:20 SAST | Interrupted closeout — v20 STL corrections, taglist, local read-only Plant → Water page. Not deployed. |
+| [master.md](master.md) | 2026-10-12 08:55 SAST | Context anchor moved to the water-utilities workstream. |
+| [REVISIONS.md](REVISIONS.md) | 2026-11-02 15:20 SAST | Latest revision is the local Water page and STL corrections. |
 
 ### Most Recently Verified (2026-10-13 15:00 SAST)
 | Document | Created | Key Updates |
