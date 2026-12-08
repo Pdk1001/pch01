@@ -1,27 +1,30 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-11-03 14:50 SAST  
-**Last updated:** 2026-11-03 14:50 SAST  
-**Status:** Partial — local mixing-tank monitor  
+**Last verified:** 2026-12-08 14:49 SAST  
+**Last updated:** 2026-12-08 14:55 SAST  
+**Status:** Partial — local live filler/HMPS dashboard  
 **Owner:** PCH01 Production Monitoring
 
 ---
 
 ## Active Context Anchor
 
-- **Objective:** Monitor KS Line and Main Line mixing-tank water counters on the local dashboard, instead of relying on the stuck utility meter.
-- **Current state:** Partial at 2026-11-03 14:50 SAST. The local Water page reads Main Line MN02 at 10.109.99.100 and KS Line at 10.109.99.124. Monitor shows lifetime totals and one row per mixer. Technical holds the utility meter and raw tags. Sidebar navigation matches the machine pages. History service on port 8088 is unchanged and still rolls up the utility meter only.
-- **Immediate next action:** Watch a live fill. If a dose counter advances, keep those tags. Do not add them to cost history until a fill is seen.
-- **Active blockers:** KS Mixer 1 pulse is held on. Main Line shared pulse is also on, although `MixerWaterTotal` still moved during monitoring. `Elapsed_Hours_Today` remains 0. No controller writes and no production deployment.
+- **Objective:** Show live, trustworthy data for every machine on the local unified dashboard (fillers, HMPS, VP1/VP2, water).
+- **Current state:** Partial at 2026-12-08 14:49 SAST. Full stack runs locally. Filler 820, Filler Rebuilt and HMPS read live over NATS; filler shift figures come from the monitors (new baselines at 12:53), HMPS shift figures from controller tags. Stale data is marked STALE; missing shift data shows "—". Water mixer monitor from 2026-11-03 unchanged.
+- **Immediate next action:** After the 19:00 night shift, confirm filler runtime, downtime, efficiency and stoppages over a full shift. Then prepare the F820_Report `LastACC` ST fix for a maintenance window.
+- **Active blockers:** Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; needs RSLogix and a maintenance window). Publishers default to production NATS `10.109.10.8:4222`; run locally with `-nats nats://localhost:4222`. Water: KS shared pulse and `Elapsed_Hours_Today` issues carried forward. No controller writes and no production deployment.
+- **Git state (2026-12-08 14:55 SAST):** Dashboard work (`48caea1`), L5K exports (`56729ae`) and closeout docs committed on `feature/phase-3-consolidation` and pushed to `origin` and `pch01`. Not merged to `master`.
 - **Safety constraints:** Treat `10.109.10.8` as live production. Reads only; no writes to STL or configuration.
 - **Work scope:** Development machine and local Docker containers.
 - **Relevant files:**
+  - [unified_dashboard aggregator.go](./source/unified_dashboard/aggregator.go)
+  - [filler820_monitor main.go](./source/filler820_monitor/main.go)
   - [water_utilities_monitor main.go](./source/water_utilities_monitor/main.go)
   - [water-schema.sql](./docker/postgres/water-schema.sql)
   - [Docker compose](./docker-compose.yml)
-- **Last session:** [2026-11-03-03 Mixer water monitor](./sessions/2026-11-03-03_mixer-water-monitor.md) (current)
-- **Last code revision:** water_utilities_monitor service built, running, and persisting samples
+- **Last session:** [2026-12-08-01 Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md) (current)
+- **Last code revision:** `48caea1` dashboard live filler/HMPS data, shift tracking, stale status (2026-12-08)
 
 ## Operating Rules
 
@@ -41,10 +44,13 @@
 - **2026-10-12:** Use a tiered context model: active ledger, lightweight revision entries, recent compact session summaries, monthly archives, and on-demand detailed history.
 - **2026-10-12:** Do not install a global Git hook or require special commit prefixes for context lifecycle management.
 - **2026-10-13:** Dashboard schema issues resolved by reconciling SQL queries to match actual pch01_monitor schema (shift_summaries and downtime_events).
+- **2026-12-08:** Dashboard accepts NATS messages without a `machine` field; NATS data expires after 2 min, DB rows after 15 min are STALE. STRING tags stay disabled in publisher tag lists (gologix limitation).
 - **2026-11-02:** Water STL uses a positional `AOI_DateTimeNow` call and `Date_Time_Structure` members `.Day` and `.Month`. The dashboard reads MN02; it does not write tags.
 
 ## Recent Session Summaries
 
+- [2026-12-08-01 — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
+- [2026-12-04-01 — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)
 - [2026-11-03-03 — Mixer water monitor](./sessions/2026-11-03-03_mixer-water-monitor.md)
 - [2026-11-03-02 — Water history service](./sessions/2026-11-03-02_water-history-service.md)
 - [2026-11-02-01 — Water Utilities STL and live dashboard page](./sessions/2026-11-02-01_water-utilities-dashboard.md)
@@ -53,6 +59,8 @@
 
 ## History Index
 
+- [2026-12-08 14:49 SAST — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
+- [2026-12-04 17:19 SAST — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)
 - [2026-11-02 15:20 SAST — Water Utilities STL and live dashboard page](./sessions/2026-11-02-01_water-utilities-dashboard.md)
 - [2026-10-13 10:15 SAST — Dashboard Data Validation & Schema Fix](./DASHBOARD_DATA_VALIDATION_2026-10-13.md)
 - [2026-10-13 06:57 SAST — Stoppage Logging Fix](./STOPPAGE_LOGGING_FIX_2026-10-13.md)

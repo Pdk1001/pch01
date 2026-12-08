@@ -5,11 +5,39 @@
 ---
 
 ## ⚡ Current Status
-- **Latest verification:** Local mixing-tank monitor (2026-11-03 14:50 SAST)
-- **Local changes:** Water page reads Main Line and KS Line mixer counters. Not committed. Not deployed.
-- **Main Line:** MN02 at `10.109.99.100`. Three mixers, lifetime tag `MixerWaterTotal`.
-- **KS Line:** `10.109.99.124`. Two mixers, lifetime tag `ks_water`.
-- **Water history service:** Still collecting the utility meter only. Mixer totals are not in PostgreSQL yet.
+- **Latest verification:** Local live filler/HMPS dashboard (2026-12-08 14:49 SAST)
+- **Local changes:** Committed and pushed (`48caea1`, `56729ae`). Not merged to `master`. Not deployed.
+- **Fillers:** Live over NATS; shift figures from the monitors. Filler 820 PLC accumulators still 0 (`LastACC` bug).
+- **HMPS:** Live over NATS; shift figures from controller tags.
+- **Water:** Unchanged from 2026-11-03, except KS Line now uses the single shared pulse `VY21007_Pulses`.
+
+---
+
+## 📅 2026-12-08 14:49 | Live filler and HMPS dashboard
+
+**Timestamp:** `[2026-12-08 14:49 SAST]`
+
+### ⚡ Context
+Filler and HMPS panels showed old seed rows or nothing. The dashboard dropped NATS messages without a `machine` field, and the filler monitors rejected "Good" quality, so shifts started with zero baselines.
+
+### ✅ What changed
+
+- Dashboard accepts filler/HMPS NATS messages; NATS data expires after 2 min; DB rows older than 15 min show STALE.
+- Filler status from SEQ_* bits; HMPS metrics from controller shift tags.
+- Filler shift figures and stoppages from monitor tables; "—" when no shift data.
+- Monitors: case-insensitive quality check; snapshots older than 30 s ignored.
+- Publisher tag lists: STRING and missing tags disabled; HMPS shift tags and F820 accumulators added.
+- New L5K exports: Filler820, HMPS, KSL01, Rebuilt HMI.
+
+### ⚠️ Remaining
+
+- Filler 820 `F820_Report` `LastACC` fix needs RSLogix and a maintenance window.
+- Publishers default to production NATS; change the default.
+- Do not download STL or deploy to 10.109.10.8 without a maintenance window.
+
+### 📁 Session Record
+
+- [2026-12-08-01 Live filler and HMPS dashboard](sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
 
 ---
 
