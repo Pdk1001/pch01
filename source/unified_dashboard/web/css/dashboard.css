@@ -314,6 +314,23 @@ html, body {
     background-color: rgba(244, 67, 54, 0.1);
 }
 
+.machine-status.stale {
+    color: var(--color-warning);
+    background-color: rgba(255, 152, 0, 0.1);
+}
+
+.machine-status.stopped,
+.machine-status.fault {
+    color: var(--color-danger);
+    background-color: rgba(244, 67, 54, 0.1);
+}
+
+.machine-status.held,
+.machine-status.idle {
+    color: var(--color-warning);
+    background-color: rgba(255, 152, 0, 0.1);
+}
+
 .subitems-list {
     list-style: none;
     max-height: 0;
@@ -454,6 +471,30 @@ html, body {
     background-color: rgba(158, 158, 158, 0.2);
     color: var(--color-text-secondary);
     border: 1px solid var(--color-text-secondary);
+}
+
+.status-badge.fault {
+    background-color: rgba(244, 67, 54, 0.2);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+}
+
+.status-badge.idle {
+    background-color: rgba(255, 152, 0, 0.2);
+    color: var(--color-warning);
+    border: 1px solid var(--color-warning);
+}
+
+.status-badge.ready {
+    background-color: rgba(158, 158, 158, 0.2);
+    color: var(--color-text-primary, #e0e0e0);
+    border: 1px solid var(--color-text-secondary);
+}
+
+.status-badge.stale {
+    background-color: rgba(255, 152, 0, 0.1);
+    color: var(--color-warning);
+    border: 1px dashed var(--color-warning);
 }
 
 .status-badge.held {

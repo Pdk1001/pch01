@@ -32,4 +32,4 @@ CAN_TOTAL_COUNT,Empty_Can_Total_Counter,Long,true,Total counter
 INFEED_CAN_COUNT,InfeedCanCount,Long,true,Cans at infeed
 CANS_PER_MIN,CanPerMin,Long,true,Cans per minute rate
 RECIPE_TYPE_ID,CURRENT_RECIPE.TypeID,Integer,true,Active recipe type ID
-RECIPE_NAME,CURRENT_RECIPE.Name.DATA,String,true,Active recipe name string
+RECIPE_NAME,CURRENT_RECIPE.Name.DATA,String,false,Active recipe name string - disabled: gologix STRING read fails

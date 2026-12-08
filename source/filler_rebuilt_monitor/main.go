@@ -108,7 +108,7 @@ type PlcSnapshot struct {
 
 func boolVal(tags map[string]TagValue, name string) bool {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "GOOD" {
+	if !ok || !strings.EqualFold(tv.Quality, "GOOD") { // publishers send "Good"
 		return false
 	}
 	switch v := tv.Value.(type) {
@@ -122,7 +122,7 @@ func boolVal(tags map[string]TagValue, name string) bool {
 
 func strVal(tags map[string]TagValue, name string) string {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "GOOD" {
+	if !ok || !strings.EqualFold(tv.Quality, "GOOD") { // publishers send "Good"
 		return ""
 	}
 	if s, ok := tv.Value.(string); ok {
@@ -133,7 +133,7 @@ func strVal(tags map[string]TagValue, name string) string {
 
 func intVal(tags map[string]TagValue, name string) int64 {
 	tv, ok := tags[name]
-	if !ok || tv.Quality != "GOOD" {
+	if !ok || !strings.EqualFold(tv.Quality, "GOOD") { // publishers send "Good"
 		return 0
 	}
 	switch v := tv.Value.(type) {
@@ -796,6 +796,10 @@ func (m *Monitor) closeDowntimeEvent(endAt time.Time) error {
 
 // tick is called every second. It holds the write lock throughout to serialise
 // against the NATS handler and HTTP readers.
+// staleSnapshotAfter is how old the latest NATS snapshot may be before tick
+// stops accumulating shift time from it.
+const staleSnapshotAfter = 30 * time.Second
+
 func (m *Monitor) tick(now time.Time) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -841,6 +845,13 @@ func (m *Monitor) tick(now time.Time) {
 		}
 		m.wasRunning = snap.SeqRun
 		m.lastAt = boundary
+	}
+
+	// If the publisher has stopped, the last snapshot no longer describes the
+	// machine: do not count that time as running or stopped.
+	if !snap.At.IsZero() && now.Sub(snap.At) > staleSnapshotAfter {
+		m.lastAt = localNow
+		return
 	}
 
 	// Accumulate time since last tick (capped at 10 s to handle pauses/gaps).

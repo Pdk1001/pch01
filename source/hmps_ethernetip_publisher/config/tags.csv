@@ -6,12 +6,23 @@ CARTON_PUSHED_OUT_ONS,Carton_Pushed_Out_ONS,Boolean,true,Cases packed pulse
 BATCH_COUNT,Batch_Count,Long,true,HMPS batch counter
 TOTAL_BATCH_COUNT,Total_Batch_Count,Long,true,HMPS total batch counter
 RECIPE_INDICATOR,Recipe_Indicator,Integer,true,Active product recipe
-HMPS_CURRENT_RECIPE,HMPS_CURRENT_RECIPE,String,true,Current recipe name
+HMPS_CURRENT_RECIPE,HMPS_CURRENT_RECIPE,String,false,Current recipe name - disabled: gologix STRING read fails
 HMPS_DS_CASES_PACKED,HMPS_DS_CASES_PACKED,Long,true,Day shift cases packed
 HMPS_CASE_COUNTER,HMPS_CASE_COUNTER,Long,true,Total case counter
-LINE_SPEED,LINE_SPEED,Long,true,Cases per hour rate
-PROD_RATE_PERCENT,PROD_RATE_PERCENT,Integer,true,Production rate percent
-FAULT_CODE_ACTIVE,FAULT_CODE_ACTIVE,Integer,true,Active fault code
-FAULT_CODE_DISPLAY,FAULT_CODE_DISPLAY,String,true,Fault code display message
-EM_FAULT,EM_FAULT,Boolean,true,Equipment module fault
-EM_ST_CODE,EM_ST_CODE,Integer,true,EM state code
+LINE_SPEED,LINE_SPEED,Long,false,Cases per hour rate - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+PROD_RATE_PERCENT,PROD_RATE_PERCENT,Integer,false,Production rate percent - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+FAULT_CODE_ACTIVE,FAULT_CODE_ACTIVE,Integer,false,Active fault code - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+FAULT_CODE_DISPLAY,FAULT_CODE_DISPLAY,String,false,Fault code display message - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+EM_FAULT,EM_FAULT,Boolean,false,Equipment module fault - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+EM_ST_CODE,EM_ST_CODE,Integer,false,EM state code - not in HMPS10386 controller (HMPS.L5K 2026-12-08)
+HMPS_MACHINE_STATE,HMPS_MACHINE_STATE,Long,true,Machine state: 0=unknown 1=running 2=idle 3=down
+HMPS_CURRENT_SHIFT,HMPS_CURRENT_SHIFT,Long,true,Current shift: 1=day 2=night
+HMPS_CURRENT_CASE_RATE,HMPS_CURRENT_CASE_RATE,Real,true,Active-shift cases per hour
+HMPS_TOTAL_CASE_COUNTER,HMPS_TOTAL_CASE_COUNTER,Long,true,Retained cumulative case total
+HMPS_NS_CASES_PACKED,HMPS_NS_CASES_PACKED,Long,true,Night shift cases packed
+HMPS_DS_RUNNING_TIME,HMPS_DS_RUNNING_TIME,Long,true,Day shift running time (s)
+HMPS_DS_DOWN_TIME,HMPS_DS_DOWN_TIME,Long,true,Day shift down time (s)
+HMPS_DS_IDLE_TIME,HMPS_DS_IDLE_TIME,Long,true,Day shift idle time (s)
+HMPS_NS_RUNNING_TIME,HMPS_NS_RUNNING_TIME,Long,true,Night shift running time (s)
+HMPS_NS_DOWN_TIME,HMPS_NS_DOWN_TIME,Long,true,Night shift down time (s)
+HMPS_NS_IDLE_TIME,HMPS_NS_IDLE_TIME,Long,true,Night shift idle time (s)

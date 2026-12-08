@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 // TestConfigLoad tests configuration loading
@@ -164,6 +165,153 @@ func TestHandleNATSMessageRejectsCrossMachinePayload(t *testing.T) {
 	aggregator.handleNATSMessage("vp1", vp2Payload)
 	if aggregator.getNATSMetrics("vp1") != nil {
 		t.Fatal("Expected cross-machine NATS payload to be rejected")
+	}
+}
+
+func TestHandleNATSMessageAcceptsSingleMachineTopic(t *testing.T) {
+	// Filler and HMPS publishers send no machine field.
+	aggregator := NewAggregator("")
+	payload, err := json.Marshal(map[string]interface{}{
+		"topic": "plc.Filler820",
+		"tags":  map[string]interface{}{},
+	})
+	if err != nil {
+		t.Fatalf("Failed to marshal test payload: %v", err)
+	}
+
+	aggregator.handleNATSMessage("filler820", payload)
+	if aggregator.getNATSMetrics("filler820") == nil {
+		t.Fatal("Expected payload without a machine field to be accepted")
+	}
+}
+
+func TestHandleNATSMessageMatchesMachineCaseInsensitively(t *testing.T) {
+	aggregator := NewAggregator("")
+	payload, err := json.Marshal(map[string]interface{}{
+		"machine": "VP1",
+		"tags":    map[string]interface{}{},
+	})
+	if err != nil {
+		t.Fatalf("Failed to marshal test payload: %v", err)
+	}
+
+	aggregator.handleNATSMessage("vp1", payload)
+	if aggregator.getNATSMetrics("vp1") == nil {
+		t.Fatal("Expected VP1 payload to be accepted for vp1")
+	}
+}
+
+func natsTags(values map[string]interface{}) map[string]interface{} {
+	tags := map[string]interface{}{}
+	for name, value := range values {
+		tags[name] = map[string]interface{}{"value": value}
+	}
+	return tags
+}
+
+func TestFillerStatus(t *testing.T) {
+	cases := []struct {
+		name string
+		tags map[string]interface{}
+		want string
+	}{
+		{"running", map[string]interface{}{"SEQ_RUN": true, "SEQ_FLT_GEN": true}, "RUNNING"},
+		{"held", map[string]interface{}{"SEQ_HELD": true}, "HELD"},
+		// Filler 820 on 2026-12-08: ready with a latched general fault.
+		{"faulted in ready", map[string]interface{}{"SEQ_READY": true, "SEQ_FLT_GEN": true}, "FAULT"},
+		{"stopped", map[string]interface{}{"SEQ_STOPPED": true}, "STOPPED"},
+		{"ready", map[string]interface{}{"SEQ_READY": true}, "READY"},
+		{"nothing set", map[string]interface{}{"SEQ_RUN": false}, "UNKNOWN"},
+	}
+	for _, c := range cases {
+		if got := fillerStatus(natsTags(c.tags)); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.name, got, c.want)
+		}
+	}
+}
+
+func TestExtractHMPSMetricsDayShift(t *testing.T) {
+	// Values from the HMPS.L5K export of 2026-12-08 11:33.
+	tags := natsTags(map[string]interface{}{
+		"HMPS_MACHINE_STATE":      1.0,
+		"HMPS_CURRENT_SHIFT":      1.0,
+		"HMPS_CURRENT_CASE_RATE":  355.31,
+		"HMPS_DS_CASES_PACKED":    1326.0,
+		"HMPS_NS_CASES_PACKED":    0.0,
+		"HMPS_TOTAL_CASE_COUNTER": 1346075.0,
+		"HMPS_DS_RUNNING_TIME":    13435.0,
+		"HMPS_DS_DOWN_TIME":       1460.0,
+		"HMPS_DS_IDLE_TIME":       885.0,
+	})
+	resp := extractHMPSMetrics(tags, &DashboardResponse{}, map[string]interface{}{})
+
+	if resp.Status != "RUNNING" || resp.ProducedShift != 1326 || resp.TotalCounter != 1346075 {
+		t.Fatalf("unexpected status/counts: %+v", resp)
+	}
+	if resp.Runtime != 223 || resp.Downtime != 24 {
+		t.Fatalf("expected 223 min running and 24 min down, got %d and %d", resp.Runtime, resp.Downtime)
+	}
+	if resp.Efficiency < 85.1 || resp.Efficiency > 85.2 {
+		t.Fatalf("expected efficiency about 85.1%%, got %.2f", resp.Efficiency)
+	}
+	if !resp.ShiftDataAvailable {
+		t.Fatal("expected shift data to be available when the shift time tags are present")
+	}
+}
+
+func TestExtractHMPSMetricsWithoutShiftTags(t *testing.T) {
+	tags := natsTags(map[string]interface{}{"HMPS_MACHINE_STATE": 1.0})
+	resp := extractHMPSMetrics(tags, &DashboardResponse{}, map[string]interface{}{})
+	if resp.ShiftDataAvailable {
+		t.Fatal("expected no shift data without the shift time tags")
+	}
+}
+
+func TestFillerNATSResponseHasNoShiftDataBeforeEnrichment(t *testing.T) {
+	// CAN_PRODUCTION_COUNT is a lifetime count, so a filler message on its own
+	// must not be presented as this shift's production.
+	aggregator := NewAggregator("")
+	payload, err := json.Marshal(map[string]interface{}{
+		"tags": natsTags(map[string]interface{}{"SEQ_RUN": true, "CAN_PRODUCTION_COUNT": 170270.0}),
+	})
+	if err != nil {
+		t.Fatalf("Failed to marshal test payload: %v", err)
+	}
+	aggregator.handleNATSMessage("filler_rebuilt", payload)
+	resp := aggregator.extractMetricsFromNATS("filler_rebuilt", &Machine{ID: "filler_rebuilt"})
+	if resp == nil || resp.ShiftDataAvailable {
+		t.Fatalf("expected a live response without shift data, got %+v", resp)
+	}
+}
+
+func TestExtractHMPSMetricsNightShiftAndFallbackState(t *testing.T) {
+	tags := natsTags(map[string]interface{}{
+		"CYCLE_RUNNING":        true,
+		"PRODUCTION_RUNNING":   false,
+		"HMPS_CURRENT_SHIFT":   2.0,
+		"HMPS_DS_CASES_PACKED": 999.0,
+		"HMPS_NS_CASES_PACKED": 42.0,
+	})
+	resp := extractHMPSMetrics(tags, &DashboardResponse{}, map[string]interface{}{})
+	if resp.Status != "IDLE" {
+		t.Fatalf("expected IDLE without HMPS_MACHINE_STATE, got %s", resp.Status)
+	}
+	if resp.ProducedShift != 42 {
+		t.Fatalf("expected night shift cases 42, got %d", resp.ProducedShift)
+	}
+}
+
+func TestGetNATSMetricsIgnoresOldMessage(t *testing.T) {
+	aggregator := NewAggregator("")
+	payload, err := json.Marshal(map[string]interface{}{"tags": map[string]interface{}{}})
+	if err != nil {
+		t.Fatalf("Failed to marshal test payload: %v", err)
+	}
+
+	aggregator.handleNATSMessage("filler820", payload)
+	aggregator.natsSeen["filler820"] = time.Now().Add(-natsLiveWindow - time.Second)
+	if aggregator.getNATSMetrics("filler820") != nil {
+		t.Fatal("Expected a message older than the live window to be ignored")
 	}
 }
 

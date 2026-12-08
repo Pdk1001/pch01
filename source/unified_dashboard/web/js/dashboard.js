@@ -41,13 +41,17 @@ class Dashboard {
             container.appendChild(rateCard);
         }
 
+        // No real shift figures (no shift row, no PLC shift tags): show "—"
+        // rather than zeros or the lifetime counter.
+        const noShift = data.shift_data_available === false;
+
         // Produced this shift
         if (data.produced_shift !== undefined) {
             const producedCard = document.createElement('div');
             producedCard.className = 'metric-card';
             producedCard.innerHTML = `
                 <div class="metric-label">Produced This Shift</div>
-                <div class="metric-value">${API.fmtNum(data.produced_shift)}</div>
+                <div class="metric-value">${noShift ? '—' : API.fmtNum(data.produced_shift)}</div>
                 <div class="metric-unit">${data.count_unit || 'cans'}</div>
             `;
             container.appendChild(producedCard);
@@ -84,7 +88,7 @@ class Dashboard {
             const minutes = data.runtime_minutes % 60;
             runtimeCard.innerHTML = `
                 <div class="metric-label">Shift Runtime</div>
-                <div class="metric-value">${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}</div>
+                <div class="metric-value">${noShift ? '—' : `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`}</div>
                 <div class="metric-unit">HH:MM</div>
             `;
             container.appendChild(runtimeCard);
@@ -98,7 +102,7 @@ class Dashboard {
             const minutes = data.downtime_minutes % 60;
             downtimeCard.innerHTML = `
                 <div class="metric-label">Total Downtime</div>
-                <div class="metric-value" style="color: #FF9800;">${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}</div>
+                <div class="metric-value" style="color: #FF9800;">${noShift ? '—' : `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`}</div>
                 <div class="metric-unit">HH:MM</div>
             `;
             container.appendChild(downtimeCard);
@@ -108,10 +112,10 @@ class Dashboard {
         if (data.efficiency_percent !== undefined) {
             const efficiencyCard = document.createElement('div');
             efficiencyCard.className = 'metric-card';
-            const effColor = data.efficiency_percent >= 90 ? '#4CAF50' : data.efficiency_percent >= 75 ? '#FF9800' : '#F44336';
+            const effColor = noShift ? 'inherit' : data.efficiency_percent >= 90 ? '#4CAF50' : data.efficiency_percent >= 75 ? '#FF9800' : '#F44336';
             efficiencyCard.innerHTML = `
                 <div class="metric-label">Overall Efficiency</div>
-                <div class="metric-value" style="color: ${effColor};">${data.efficiency_percent.toFixed(1)}</div>
+                <div class="metric-value" style="color: ${effColor};">${noShift ? '—' : data.efficiency_percent.toFixed(1)}</div>
                 <div class="metric-unit">%</div>
             `;
             container.appendChild(efficiencyCard);

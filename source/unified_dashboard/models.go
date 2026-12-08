@@ -92,7 +92,11 @@ type DashboardResponse struct {
 	Runtime               int            `json:"runtime_minutes"`    // Minutes since shift start
 	Downtime              int            `json:"downtime_minutes"`   // Total downtime this shift
 	Efficiency            float64        `json:"efficiency_percent"` // Uptime percentage
-	LastUpdated           time.Time      `json:"last_updated"`
+	// ShiftDataAvailable is false when ProducedShift, Runtime, Downtime and
+	// Efficiency have no real source (no shift row, no PLC shift tags), so the
+	// page shows "—" instead of zeros or a lifetime counter.
+	ShiftDataAvailable bool           `json:"shift_data_available"`
+	LastUpdated        time.Time      `json:"last_updated"`
 	Stoppages             []StoppageInfo `json:"stoppages"`
 }
 

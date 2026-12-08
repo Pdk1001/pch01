@@ -38,4 +38,9 @@ INFEED_CAN_COUNT,InfeedCanCount,Long,true,Cans present at infeed
 CANS_PER_MIN,CanPerMin,Long,true,Live cans-per-minute rate
 # ─── Recipe ───────────────────────────────────────────────────────────────────
 RECIPE_TYPE_ID,CURRENT_RECIPE.TypeID,Integer,true,Active recipe type ID
-RECIPE_NAME,CURRENT_RECIPE.Name.DATA,String,true,Active recipe name string
+RECIPE_NAME,CURRENT_RECIPE.Name.DATA,String,false,Active recipe name string - disabled: gologix STRING read fails
+# ─── Shift run/stop accumulators (F820_Report routine; controller-scoped DINT; ms) ───
+F820_DS_Running_Accum,F820_DS_Running_Accum,Long,true,Day shift running time accumulator (ms)
+F820_DS_Stopped_Accum,F820_DS_Stopped_Accum,Long,true,Day shift stopped time accumulator (ms)
+F820_NS_Running_Accum,F820_NS_Running_Accum,Long,true,Night shift running time accumulator (ms)
+F820_NS_Stopped_Accum,F820_NS_Stopped_Accum,Long,true,Night shift stopped time accumulator (ms)

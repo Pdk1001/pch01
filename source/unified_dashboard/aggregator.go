@@ -85,8 +85,18 @@ type Aggregator struct {
 	pgDSN     string                      // PostgreSQL connection string for .11 server
 	natsConn  *natsgo.Conn                // NATS connection
 	natsCache map[string]*json.RawMessage // map[machineID]latest NATS message
-	natsMutex sync.RWMutex                // protect natsCache
+	natsSeen  map[string]time.Time        // map[machineID]when that message arrived
+	natsMutex sync.RWMutex                // protect natsCache and natsSeen
 }
+
+const (
+	// natsLiveWindow is how long a cached NATS message counts as live. After
+	// this the publisher is assumed stopped and the database is used instead.
+	natsLiveWindow = 2 * time.Minute
+	// dbStaleAfter is how old the newest database row may be before the
+	// machine is shown as STALE instead of the status stored in that row.
+	dbStaleAfter = 15 * time.Minute
+)
 
 // NewAggregator creates a new aggregator
 func NewAggregator(pgDSN string) *Aggregator {
@@ -94,6 +104,7 @@ func NewAggregator(pgDSN string) *Aggregator {
 		dbPool:    NewDatabasePool(),
 		pgDSN:     pgDSN,
 		natsCache: make(map[string]*json.RawMessage),
+		natsSeen:  make(map[string]time.Time),
 	}
 }
 
@@ -159,16 +170,12 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 	if lowerID == "vp1" || lowerID == "vp2" {
 		return extractVPMetrics(lowerID, tags, resp, natsData)
 	}
-
-	// Extract metrics for Filler machines (Filler820, FillerRebuilt, HMPS)
-	// Status from SEQ_RUN tag
-	if runValue := getTagValue(tags, "SEQ_RUN", 0); runValue > 0 {
-		resp.Status = "RUNNING"
-	} else if heldValue := getTagValue(tags, "SEQ_HELD", 0); heldValue > 0 {
-		resp.Status = "HELD"
-	} else if stoppedValue := getTagValue(tags, "SEQ_STOPPED", 0); stoppedValue > 0 {
-		resp.Status = "STOPPED"
+	if lowerID == "hmps" {
+		return extractHMPSMetrics(tags, resp, natsData)
 	}
+
+	// Extract metrics for Filler machines (Filler820, FillerRebuilt)
+	resp.Status = fillerStatus(tags)
 
 	// Production rate for standard machines (cans/min or cases/hour)
 	resp.Rate = getTagValue(tags, "CANS_PER_MIN", 0)
@@ -267,55 +274,177 @@ func extractVPMetrics(machineID string, tags map[string]interface{}, resp *Dashb
 	return resp
 }
 
-// enrichNATSResponseWithCalculatedMetrics queries the database for calculated metrics
-// and fills in runtime, downtime, efficiency, and shift production fields in the response
+// fillerStatus maps the filler sequencer (PackML) booleans to a dashboard status.
+// Running and held win over a latched fault; a fault, e-stop or abort wins over
+// the idle states, so a faulted machine sitting in Ready shows FAULT.
+func fillerStatus(tags map[string]interface{}) string {
+	switch {
+	case getTagValue(tags, "SEQ_RUN", 0) > 0:
+		return "RUNNING"
+	case getTagValue(tags, "SEQ_HELD", 0) > 0:
+		return "HELD"
+	case getTagValue(tags, "SEQ_FLT_GEN", 0) > 0,
+		getTagValue(tags, "SEQ_ESTOP", 0) > 0,
+		getTagValue(tags, "SEQ_ABORTED", 0) > 0:
+		return "FAULT"
+	case getTagValue(tags, "SEQ_STOPPED", 0) > 0:
+		return "STOPPED"
+	case getTagValue(tags, "SEQ_READY", 0) > 0:
+		return "READY"
+	}
+	return "UNKNOWN"
+}
+
+// extractHMPSMetrics reads the HMPS controller's own shift reporting tags
+// (HMPS10386 shift-report routine). Shift times there are in seconds, the
+// case rate is cases per hour for the active shift, and HMPS_CURRENT_SHIFT is
+// 1 for day and 2 for night.
+func extractHMPSMetrics(tags map[string]interface{}, resp *DashboardResponse, natsData map[string]interface{}) *DashboardResponse {
+	state := getTagValue(tags, "HMPS_MACHINE_STATE", -1)
+	if state < 0 {
+		// Same classification as the controller, for publishers that do not
+		// send HMPS_MACHINE_STATE.
+		switch {
+		case getTagValue(tags, "CYCLE_STOPPED", 0) > 0:
+			state = 3
+		case getTagValue(tags, "CYCLE_RUNNING", 0) > 0 && getTagValue(tags, "PRODUCTION_RUNNING", 0) > 0:
+			state = 1
+		case getTagValue(tags, "CYCLE_RUNNING", 0) > 0:
+			state = 2
+		default:
+			state = 0
+		}
+	}
+	switch state {
+	case 1:
+		resp.Status = "RUNNING"
+	case 2:
+		resp.Status = "IDLE"
+	case 3:
+		resp.Status = "STOPPED"
+	default:
+		resp.Status = "UNKNOWN"
+	}
+
+	prefix := "HMPS_DS_"
+	if getTagValue(tags, "HMPS_CURRENT_SHIFT", 1) == 2 {
+		prefix = "HMPS_NS_"
+	}
+	_, resp.ShiftDataAvailable = tags[prefix+"RUNNING_TIME"]
+
+	resp.Rate = getTagValue(tags, "HMPS_CURRENT_CASE_RATE", 0)
+	resp.ProducedShift = int64(getTagValue(tags, prefix+"CASES_PACKED", 0))
+	resp.TotalCounter = int64(getTagValue(tags, "HMPS_TOTAL_CASE_COUNTER", 0))
+
+	runningSec := getTagValue(tags, prefix+"RUNNING_TIME", 0)
+	downSec := getTagValue(tags, prefix+"DOWN_TIME", 0)
+	idleSec := getTagValue(tags, prefix+"IDLE_TIME", 0)
+	resp.Runtime = int(runningSec / 60)
+	resp.Downtime = int(downSec / 60)
+	if total := runningSec + downSec + idleSec; total > 0 {
+		resp.Efficiency = runningSec / total * 100
+	}
+
+	if ts, ok := natsData["timestamp"].(string); ok {
+		if parsedTime, err := time.Parse(time.RFC3339, ts); err == nil {
+			resp.LastUpdated = parsedTime
+		}
+	}
+	return resp
+}
+
+// enrichNATSResponseWithCalculatedMetrics fills shift production, runtime,
+// downtime, efficiency and recent stoppages for a filler from the shift row
+// that filler820_monitor / filler_rebuilt_monitor keep in the machine database.
+//
+// The open shift is found by its start time, not by shift_date: a night shift
+// keeps the date it started on after midnight, and Postgres may run in UTC.
+// Downtime is every non-running state the monitor records: stopped, held,
+// fault and build-back.
 func (a *Aggregator) enrichNATSResponseWithCalculatedMetrics(machine *Machine, resp *DashboardResponse, conn *sql.DB) {
-	// Query shift_summaries for current shift metrics (most recent shift)
-	// Include cans_produced to override the all-time counter from NATS
-	query := `
-		SELECT running_seconds, stopped_seconds, COALESCE(cans_produced, 0)
+	const query = `
+		SELECT running_seconds,
+		       stopped_seconds + held_seconds + fault_seconds + build_back_seconds,
+		       cans_produced
 		FROM shift_summaries
-		WHERE shift_date = CURRENT_DATE
-		ORDER BY created_at DESC
+		WHERE started_at > NOW() - INTERVAL '13 hours'
+		ORDER BY started_at DESC
 		LIMIT 1
 	`
 
-	log.Printf("[ENRICH] Querying %s for shift metrics", machine.ID)
-
-	var runningSeconds, stoppedSeconds, cansProduced sql.NullInt64
-
-	row := conn.QueryRow(query)
-	if err := row.Scan(&runningSeconds, &stoppedSeconds, &cansProduced); err != nil {
+	var runningSeconds, downSeconds int64
+	var cansProduced sql.NullInt64
+	if err := conn.QueryRow(query).Scan(&runningSeconds, &downSeconds, &cansProduced); err != nil {
 		if err != sql.ErrNoRows {
 			log.Printf("[ENRICH] Error for %s: %v", machine.ID, err)
-		} else {
-			log.Printf("[ENRICH] No rows found for %s on today's date", machine.ID)
 		}
 		return
 	}
 
-	log.Printf("[ENRICH] %s: Found running=%v, stopped=%v, produced=%v", machine.ID, runningSeconds.Int64, stoppedSeconds.Int64, cansProduced.Int64)
-
-	if runningSeconds.Valid {
-		resp.Runtime = int(runningSeconds.Int64 / 60)
-		log.Printf("[ENRICH] %s: Set Runtime=%d min (from %d sec)", machine.ID, resp.Runtime, runningSeconds.Int64)
-	}
-	if stoppedSeconds.Valid {
-		resp.Downtime = int(stoppedSeconds.Int64 / 60)
-		log.Printf("[ENRICH] %s: Set Downtime=%d min (from %d sec)", machine.ID, resp.Downtime, stoppedSeconds.Int64)
-	}
+	resp.ShiftDataAvailable = true
+	resp.Runtime = int(runningSeconds / 60)
+	resp.Downtime = int(downSeconds / 60)
+	resp.ProducedShift = 0
 	if cansProduced.Valid {
 		resp.ProducedShift = cansProduced.Int64
-		log.Printf("[ENRICH] %s: Set ProducedShift=%d cans (shift production, not all-time counter)", machine.ID, resp.ProducedShift)
+	}
+	resp.Efficiency = 0
+	if total := runningSeconds + downSeconds; total > 0 {
+		resp.Efficiency = float64(runningSeconds) / float64(total) * 100
 	}
 
-	// Calculate efficiency from running/stopped seconds
-	if runningSeconds.Valid && stoppedSeconds.Valid && (runningSeconds.Int64+stoppedSeconds.Int64) > 0 {
-		totalSeconds := runningSeconds.Int64 + stoppedSeconds.Int64
-		efficiency := (float64(runningSeconds.Int64) / float64(totalSeconds)) * 100
-		resp.Efficiency = efficiency
-		log.Printf("[ENRICH] %s: Set Efficiency=%.1f%% (running=%d, stopped=%d, total=%d)", machine.ID, resp.Efficiency, runningSeconds.Int64, stoppedSeconds.Int64, totalSeconds)
+	resp.Stoppages = a.getRecentFillerStoppages(machine, conn)
+}
+
+// getRecentFillerStoppages lists the last day's downtime events written by the
+// filler monitors (one machine per database, so there is no machine column).
+func (a *Aggregator) getRecentFillerStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
+	rows, err := conn.Query(`
+		SELECT started_at, ended_at, duration_seconds, stop_reason, seq_fault_code, fault_description
+		FROM downtime_events
+		WHERE started_at >= NOW() - INTERVAL '1 day'
+		ORDER BY started_at DESC
+		LIMIT 50
+	`)
+	if err != nil {
+		log.Printf("Error querying %s filler stoppages: %v", machine.ID, err)
+		return []StoppageInfo{}
 	}
+	defer rows.Close()
+
+	stoppages := make([]StoppageInfo, 0)
+	for rows.Next() {
+		var s StoppageInfo
+		var endedAt sql.NullTime
+		var durationSeconds, faultCode sql.NullInt64
+		var reason, desc sql.NullString
+		if err := rows.Scan(&s.StartTime, &endedAt, &durationSeconds, &reason, &faultCode, &desc); err != nil {
+			log.Printf("Error scanning %s filler stoppage: %v", machine.ID, err)
+			continue
+		}
+		if endedAt.Valid {
+			s.EndTime = endedAt.Time
+			s.Status = "resolved"
+			s.DurationMin = int(endedAt.Time.Sub(s.StartTime).Minutes())
+		} else {
+			s.Status = "active"
+			s.DurationMin = int(time.Since(s.StartTime).Minutes())
+		}
+		if faultCode.Valid && faultCode.Int64 != 0 {
+			s.FaultCode = fmt.Sprintf("%d", faultCode.Int64)
+		}
+		switch {
+		case desc.Valid && desc.String != "":
+			s.FaultDesc = desc.String
+		case reason.Valid:
+			s.FaultDesc = reason.String
+		}
+		stoppages = append(stoppages, s)
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("Error reading %s filler stoppages: %v", machine.ID, err)
+	}
+	return stoppages
 }
 
 // GetMachineDashboard retrieves current dashboard data for a machine
@@ -326,8 +455,12 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 		applyDashboardPresentation(natsResp, machine)
 		log.Printf("Retrieved live data from NATS for %s", machine.ID)
 
-		// For standard machines, always enrich with calculated metrics from database
-		if machine.Database.Name != "pch01_production" {
+		// For the fillers, enrich with calculated metrics from the database.
+		// HMPS reports its own shift figures from the controller, which the
+		// database must not overwrite.
+		if strings.EqualFold(machine.ID, "hmps") {
+			// nothing to add
+		} else if machine.Database.Name != "pch01_production" {
 			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 			if err == nil {
 				a.enrichNATSResponseWithCalculatedMetrics(machine, natsResp, conn)
@@ -335,6 +468,8 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 				log.Printf("Warning: Could not connect to database for enrichment: %v", err)
 			}
 		} else {
+			// VP1/VP2 shift figures come from the PLC's own shift arrays/timers.
+			natsResp.ShiftDataAvailable = true
 			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 			if err == nil {
 				natsResp.Stoppages = a.getRecentVPStoppages(machine, conn)
@@ -390,6 +525,9 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 				return resp, nil
 			}
 		} else {
+			// The row is today's VP shift summary.
+			resp.ShiftDataAvailable = true
+
 			// Determine status based on running/stopped seconds
 			if stoppedSeconds.Valid && stoppedSeconds.Int64 > 0 {
 				resp.Status = "STOPPED"
@@ -416,7 +554,7 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	} else {
 		// Standard machines (Filler820, FillerRebuilt, HMPS) use production_metrics
 		query := fmt.Sprintf(`
-			SELECT status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct
+			SELECT status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct, created_at
 			FROM %s
 			ORDER BY created_at DESC
 			LIMIT 1
@@ -424,16 +562,25 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 
 		var runningSeconds, stoppedSeconds sql.NullInt64
 		var efficiencyPct sql.NullFloat64
+		var createdAt time.Time
 
 		row := conn.QueryRow(query)
 		if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter,
-			&runningSeconds, &stoppedSeconds, &efficiencyPct); err != nil {
+			&runningSeconds, &stoppedSeconds, &efficiencyPct, &createdAt); err != nil {
 			if err == sql.ErrNoRows {
 				resp.Status = "OFFLINE"
 			} else {
 				log.Printf("Error querying %s metrics: %v", machine.ID, err)
 			}
 		} else {
+			// Report when the row was written, not when it was read, and do not
+			// present an old row's status as the machine's current state.
+			resp.LastUpdated = createdAt.UTC()
+			if time.Since(createdAt) > dbStaleAfter {
+				resp.Status = "STALE"
+			} else {
+				resp.ShiftDataAvailable = true
+			}
 			// Populate runtime, downtime, and efficiency from database
 			if runningSeconds.Valid {
 				resp.Runtime = int(runningSeconds.Int64 / 60)
@@ -1040,7 +1187,10 @@ func (a *Aggregator) handleNATSMessage(machineID string, data []byte) {
 		log.Printf("Ignoring invalid NATS message for %s: %v", machineID, err)
 		return
 	}
-	if envelope.Machine != machineID {
+	// VP1 and VP2 share plc.PCH01, so a message that names a machine must name
+	// this one. Single-machine topics (the filler and HMPS publishers) do not
+	// send a machine field; those messages belong to the topic's machine.
+	if envelope.Machine != "" && !strings.EqualFold(envelope.Machine, machineID) {
 		log.Printf("Ignoring NATS message for %s carrying machine %q", machineID, envelope.Machine)
 		return
 	}
@@ -1052,6 +1202,7 @@ func (a *Aggregator) handleNATSMessage(machineID string, data []byte) {
 	defer a.natsMutex.Unlock()
 
 	a.natsCache[machineID] = &msg
+	a.natsSeen[machineID] = time.Now()
 	log.Printf("✓ Received NATS message for %s (%d bytes)", machineID, len(data))
 }
 
@@ -1059,9 +1210,10 @@ func (a *Aggregator) handleNATSMessage(machineID string, data []byte) {
 func (a *Aggregator) getNATSMetrics(machineID string) map[string]interface{} {
 	a.natsMutex.RLock()
 	cachedMsg := a.natsCache[machineID]
+	seenAt := a.natsSeen[machineID]
 	a.natsMutex.RUnlock()
 
-	if cachedMsg == nil {
+	if cachedMsg == nil || time.Since(seenAt) > natsLiveWindow {
 		return nil
 	}
 

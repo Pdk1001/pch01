@@ -146,11 +146,16 @@ func (r *ksMixerReader) readLocked() MixerLine {
 	}
 	line.Connected = true
 
+	// KS Line has one water meter. Its pulse, VY21007_Pulses (input 14W1), feeds
+	// KS_Water on every rising edge and the counter of whichever mixer is
+	// selected (KSL01.L5K 2026-12-08, rungs for VY21007/VY21012_Pulses_Counter
+	// and KS_Water). VY21012_Pulses (16W1) exists but no logic uses it.
 	var total, usage int32
-	var pump bool
+	var pump, pulse bool
 	if !readInto(r.client, &line, "ks_water", "KS Line", &total) ||
 		!readInto(r.client, &line, "ks_water_usage", "KS Line", &usage) ||
-		!readInto(r.client, &line, "pump21019_running", "KS Line", &pump) {
+		!readInto(r.client, &line, "pump21019_running", "KS Line", &pump) ||
+		!readInto(r.client, &line, "vy21007_pulses", "KS Line", &pulse) {
 		r.drop()
 		line.Connected = false
 		return line
@@ -158,24 +163,26 @@ func (r *ksMixerReader) readLocked() MixerLine {
 	line.Total = total
 	line.Usage = usage
 	line.PumpOn = pump
+	line.PulseOn = pulse
+	if pulse {
+		line.Warnings = append(line.Warnings, "KS Line water meter pulse (VY21007_Pulses, 14W1) is held on, so KS_Water and the selected mixer's counter will not advance until it turns off and back on.")
+	}
 
 	mixers := []struct {
 		name  string
 		valve string
-		pulse string
 		acc   string
 		pre   string
 		open  string
 		pv    string
 		sp    string
 	}{
-		{"Mixer 1", "VY21007", "vy21007_pulses", "vy21007_pulses_counter.ACC", "vy21007_pulses_counter.PRE", "vy21007_open", "vy21007_waterqty_actual.PV", "vy21007_waterqty_actual.SP"},
-		{"Mixer 2", "VY21012", "vy21012_pulses", "vy21012_pulses_counter.ACC", "vy21012_pulses_counter.PRE", "vy21012_open", "vy21012_waterqty_actual.PV", "vy21012_waterqty_actual.SP"},
+		{"Mixer 1", "VY21007", "vy21007_pulses_counter.ACC", "vy21007_pulses_counter.PRE", "vy21007_open", "vy21007_waterqty_actual.PV", "vy21007_waterqty_actual.SP"},
+		{"Mixer 2", "VY21012", "vy21012_pulses_counter.ACC", "vy21012_pulses_counter.PRE", "vy21012_open", "vy21012_waterqty_actual.PV", "vy21012_waterqty_actual.SP"},
 	}
 	for _, spec := range mixers {
 		mixer := MixerReading{Name: spec.name, Valve: spec.valve, HasOpen: true, HasQty: true}
-		if !readInto(r.client, &line, spec.pulse, "KS Line", &mixer.PulseOn) ||
-			!readInto(r.client, &line, spec.acc, "KS Line", &mixer.ACC) ||
+		if !readInto(r.client, &line, spec.acc, "KS Line", &mixer.ACC) ||
 			!readInto(r.client, &line, spec.pre, "KS Line", &mixer.PRE) ||
 			!readInto(r.client, &line, spec.open, "KS Line", &mixer.Open) ||
 			!readInto(r.client, &line, spec.pv, "KS Line", &mixer.Actual) ||
@@ -183,9 +190,6 @@ func (r *ksMixerReader) readLocked() MixerLine {
 			r.drop()
 			line.Connected = false
 			return line
-		}
-		if mixer.PulseOn {
-			line.Warnings = append(line.Warnings, spec.valve+" pulse is held on, so its counter will not advance until the input turns off and back on.")
 		}
 		line.Mixers = append(line.Mixers, mixer)
 	}

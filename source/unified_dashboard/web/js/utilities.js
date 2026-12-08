@@ -81,7 +81,8 @@ const UtilitiesPage = {
         note.className = 'water-line-note';
         const bits = [`${line.plc_ip || ''}`, `usage ${this.grouped(line.usage)}`];
         if (line.has_pump) bits.push(line.pump_on ? 'pump running' : 'pump stopped');
-        if (line.line === 'Main Line') bits.push(line.pulse_on ? 'shared pulse held on' : 'shared pulse off');
+        // Each line has one water meter pulse shared by all its mixers.
+        bits.push(line.pulse_on ? 'shared meter pulse held on' : 'shared meter pulse off');
         note.textContent = bits.filter(Boolean).join(' · ');
         panel.appendChild(note);
 
@@ -107,7 +108,7 @@ const UtilitiesPage = {
         const body = document.createElement('tbody');
         for (const mixer of line.mixers || []) {
             const row = document.createElement('tr');
-            if ((line.line === 'KS Line' && mixer.pulse_on) || (line.line === 'Main Line' && line.pulse_on)) {
+            if (line.pulse_on) {
                 row.className = 'water-row-alert';
             }
             const dose = `${this.grouped(mixer.acc)} / ${this.grouped(mixer.pre)}`;
@@ -129,7 +130,6 @@ const UtilitiesPage = {
     mixerStatus(line, mixer) {
         const bits = [];
         if (mixer.has_valve_open) bits.push(mixer.valve_open ? 'Valve open' : 'Valve closed');
-        if (line.line === 'KS Line') bits.push(mixer.pulse_on ? 'Pulse held' : 'Pulse off');
         if (line.line === 'Main Line') bits.push(mixer.acc > 0 ? 'Filling' : 'Idle');
         return bits.join(' · ') || '—';
     },
