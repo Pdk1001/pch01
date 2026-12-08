@@ -14,7 +14,7 @@ The full stack was started locally: Docker PostgreSQL and NATS, the publishers, 
 ## Objective and outcome
 
 - **Objective:** Start the system, review it, and fix the units that showed offline or misleading data.
-- **Outcome:** Done locally. Committed as `48caea1` (code) and `56729ae` (L5K exports). Pushed to `origin`.
+- **Outcome:** Done locally. Committed as `48caea1` (code) and `56729ae` (L5K exports), with closeout docs in `237d7c1`. Pushed to `origin` and `pch01`.
 
 ## Decisions
 
