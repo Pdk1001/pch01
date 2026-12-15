@@ -1,9 +1,9 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-12-08 14:49 SAST  
-**Last updated:** 2026-12-08 14:55 SAST  
-**Status:** Partial — local live filler/HMPS dashboard  
+**Last verified:** 2026-12-15 08:27 SAST  
+**Last updated:** 2026-12-15 10:40 SAST  
+**Status:** Partial — local HMPS stoppages and config fixes  
 **Owner:** PCH01 Production Monitoring
 
 ---
@@ -11,20 +11,22 @@
 ## Active Context Anchor
 
 - **Objective:** Show live, trustworthy data for every machine on the local unified dashboard (fillers, HMPS, VP1/VP2, water).
-- **Current state:** Partial at 2026-12-08 14:49 SAST. Full stack runs locally. Filler 820, Filler Rebuilt and HMPS read live over NATS; filler shift figures come from the monitors (new baselines at 12:53), HMPS shift figures from controller tags. Stale data is marked STALE; missing shift data shows "—". Water mixer monitor from 2026-11-03 unchanged.
-- **Immediate next action:** After the 19:00 night shift, confirm filler runtime, downtime, efficiency and stoppages over a full shift. Then prepare the F820_Report `LastACC` ST fix for a maintenance window.
-- **Active blockers:** Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; needs RSLogix and a maintenance window). Publishers default to production NATS `10.109.10.8:4222`; run locally with `-nats nats://localhost:4222`. Water: KS shared pulse and `Elapsed_Hours_Today` issues carried forward. No controller writes and no production deployment.
-- **Git state (2026-12-08 14:55 SAST):** Dashboard work (`48caea1`), L5K exports (`56729ae`) and closeout docs committed on `feature/phase-3-consolidation` and pushed to `origin` and `pch01`. Not merged to `master`.
+- **Current state:** Partial at 2026-12-15 08:27 SAST. Full stack runs locally, plus a local HMPS DowntimeTracker on :8085 that records HMPS stops with controller fault reasons; the HMPS page lists them. Sidebar statuses refresh. pch01_monitor on 8088, water history service on 8092. The dashboard still has a mock-data fallback.
+- **Immediate next action:** Remove the dashboard mock-data fallback (`getMockDashboard` in aggregator.go). Then check read-only on .8 whether the HMPS publisher runs and reaches 192.168.1.113.
+- **Active blockers:** .8 HMPS tracker has recorded nothing since 2026-09-04 and needs the unwrap fix. Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; RSLogix and a maintenance window). Publishers default to production NATS; run locally with `-nats nats://localhost:4222`. Water STL not downloaded; pulse inputs held. No controller writes and no production deployment.
+- **Git state (2026-12-15 10:40 SAST):** `4d5d854`, `92e4e80`, `0606838` and closeout docs on `feature/phase-3-consolidation`, pushed to `origin` and `pch01`. Not merged to `master`.
 - **Safety constraints:** Treat `10.109.10.8` as live production. Reads only; no writes to STL or configuration.
 - **Work scope:** Development machine and local Docker containers.
 - **Relevant files:**
   - [unified_dashboard aggregator.go](./source/unified_dashboard/aggregator.go)
+  - [downtime_tracker stoppage_monitor.go](./source/downtime_tracker/monitor/stoppage_monitor.go)
+  - [hmps_ethernetip_publisher main.go](./source/hmps_ethernetip_publisher/main.go)
   - [filler820_monitor main.go](./source/filler820_monitor/main.go)
   - [water_utilities_monitor main.go](./source/water_utilities_monitor/main.go)
   - [water-schema.sql](./docker/postgres/water-schema.sql)
   - [Docker compose](./docker-compose.yml)
-- **Last session:** [2026-12-08-01 Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md) (current)
-- **Last code revision:** `48caea1` dashboard live filler/HMPS data, shift tracking, stale status (2026-12-08)
+- **Last session:** [2026-12-15-01 HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md) (current)
+- **Last code revision:** `0606838` HMPS fault bits, tracker payload fix, dashboard stoppage list (2026-12-15)
 
 ## Operating Rules
 
@@ -44,11 +46,13 @@
 - **2026-10-12:** Use a tiered context model: active ledger, lightweight revision entries, recent compact session summaries, monthly archives, and on-demand detailed history.
 - **2026-10-12:** Do not install a global Git hook or require special commit prefixes for context lifecycle management.
 - **2026-10-13:** Dashboard schema issues resolved by reconciling SQL queries to match actual pch01_monitor schema (shift_summaries and downtime_events).
+- **2026-12-15:** pch01_monitor keeps 8088 (live on .11); water_utilities_monitor moves to 8092. BOOL arrays are read as packed words (gologix cannot read single BOOL elements). Downtime tracker unwraps `{value, quality}` payloads.
 - **2026-12-08:** Dashboard accepts NATS messages without a `machine` field; NATS data expires after 2 min, DB rows after 15 min are STALE. STRING tags stay disabled in publisher tag lists (gologix limitation).
 - **2026-11-02:** Water STL uses a positional `AOI_DateTimeNow` call and `Date_Time_Structure` members `.Day` and `.Month`. The dashboard reads MN02; it does not write tags.
 
 ## Recent Session Summaries
 
+- [2026-12-15-01 — HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md)
 - [2026-12-08-01 — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
 - [2026-12-04-01 — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)
 - [2026-11-03-03 — Mixer water monitor](./sessions/2026-11-03-03_mixer-water-monitor.md)
@@ -59,6 +63,7 @@
 
 ## History Index
 
+- [2026-12-15 08:27 SAST — HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md)
 - [2026-12-08 14:49 SAST — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
 - [2026-12-04 17:19 SAST — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)
 - [2026-11-02 15:20 SAST — Water Utilities STL and live dashboard page](./sessions/2026-11-02-01_water-utilities-dashboard.md)

@@ -116,6 +116,45 @@
                          "title":  "Local Water page shows mixer totals",
                          "context":  "",
                          "is_resolved":  false
+                     },
+                     {
+                         "id":  "1371be90-bf2b-4b48-87de-3e2486bceffc",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-15-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-15 10:36:58",
+                         "created_at":  "2026-12-15 10:36:58",
+                         "description":  "pch01_monitor stays on 8088 (live on .11). water_utilities_monitor moved to 8092.",
+                         "title":  "Port 8088 kept for pch01_monitor",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "c0c4f95c-a214-43d1-8b27-aa916b89d886",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-15-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-15 10:36:59",
+                         "created_at":  "2026-12-15 10:36:59",
+                         "description":  "downtime_tracker expected bare tag values; current publishers send {value, quality}. Fixed in 0606838.",
+                         "title":  "Tracker could not read wrapped payloads",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "955dada4-be65-4647-8138-f9cb0df25da5",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-15-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-15 10:37:00",
+                         "created_at":  "2026-12-15 10:37:00",
+                         "description":  "gologix cannot read single BOOL elements; Faults.F read as 5 DINT words and published as FAULTS.F[0..159].",
+                         "title":  "HMPS faults via packed words",
+                         "context":  "",
+                         "is_resolved":  false
                      }
                  ],
     "version":  "1.0.0",
@@ -167,6 +206,18 @@
                          "workspace_path":  "D:\\PCH01_Production",
                          "status":  "partial",
                          "ended_at":  "2026-11-03 14:50:29"
+                     },
+                     {
+                         "summary":  "Sidebar status refresh (4d5d854), port 8088/BOM fix (92e4e80), HMPS stoppages with fault reasons via local tracker (0606838). Pushed. Mock-data fallback not started. Next: remove mock fallback, then check .8 HMPS publisher read-only.",
+                         "id":  "d61db766-4e5f-4822-b163-579a0ce5ad55",
+                         "started_at":  "2026-12-15 06:42:15",
+                         "pivot_name":  "Core Monitoring",
+                         "session_id":  "2026-12-15-01",
+                         "objective":  "Remove dashboard mock-data fallback / fix pch01_monitor config",
+                         "created_at":  "2026-12-15 06:42:15",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "partial",
+                         "ended_at":  "2026-12-15 10:37:05"
                      }
                  ],
     "blockers":  [
@@ -234,6 +285,32 @@
                          "description":  "KS Mixer 1 pulse stayed on. Main Line shared pulse also stayed on, but MixerWaterTotal still moved. Do not use these totals for cost history until a live fill is seen.",
                          "created_at":  "2026-11-03 14:50:29",
                          "title":  "Held pulse inputs"
+                     },
+                     {
+                         "id":  "1266e0ed-45d6-4ee7-b867-66933d86d608",
+                         "resolution":  null,
+                         "severity":  "high",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-15-01",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "Production HMPS DowntimeTracker on .8 has no events since 2026-09-04 06:23. Check the .8 HMPS publisher and its route to 192.168.1.113 (read-only). .8 tracker also needs the unwrap fix.",
+                         "created_at":  "2026-12-15 10:37:01",
+                         "title":  ".8 HMPS stoppages stopped 2026-09-04"
+                     },
+                     {
+                         "id":  "e7fadba9-4d79-4390-986e-11984a20bab9",
+                         "resolution":  null,
+                         "severity":  "medium",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-15-01",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "getMockDashboard still used when the database is unavailable. Today\u0027s objective; not started.",
+                         "created_at":  "2026-12-15 10:37:03",
+                         "title":  "Dashboard mock-data fallback"
                      }
                  ],
     "pivots":  [

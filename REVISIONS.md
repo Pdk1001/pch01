@@ -5,11 +5,39 @@
 ---
 
 ## ⚡ Current Status
-- **Latest verification:** Local live filler/HMPS dashboard (2026-12-08 14:49 SAST)
-- **Local changes:** Committed and pushed (`48caea1`, `56729ae`). Not merged to `master`. Not deployed.
+- **Latest verification:** Local HMPS stoppages and config fixes (2026-12-15 08:27 SAST)
+- **Local changes:** Committed and pushed (`4d5d854`, `92e4e80`, `0606838`). Not merged to `master`. Not deployed.
 - **Fillers:** Live over NATS; shift figures from the monitors. Filler 820 PLC accumulators still 0 (`LastACC` bug).
-- **HMPS:** Live over NATS; shift figures from controller tags.
-- **Water:** Unchanged from 2026-11-03, except KS Line now uses the single shared pulse `VY21007_Pulses`.
+- **HMPS:** Live over NATS. Stoppages with fault reasons from a local HMPS DowntimeTracker (:8085). Production tracker on .8 has recorded nothing since 2026-09-04.
+- **Ports:** pch01_monitor 8088; water_utilities_monitor moved to 8092.
+- **Water:** Unchanged; STL not downloaded, pulse inputs held.
+
+---
+
+## 📅 2026-12-15 08:27 | HMPS stoppages and config fixes
+
+**Timestamp:** `[2026-12-15 08:27 SAST]`
+
+### ⚡ Context
+The sidebar kept page-load statuses. pch01_monitor and the water history service both used port 8088, and `local.json` had a BOM. The HMPS stoppage list was empty: nothing recorded HMPS stops locally, the tracker could not read wrapped tag payloads, and the dashboard never queried HMPS stoppages.
+
+### ✅ What changed
+
+- Sidebar machine statuses refresh every 5 s.
+- water_utilities_monitor on 8092 (plant_dashboard proxy updated); pch01_monitor stays on 8088; BOM removed.
+- HMPS publisher reads BOOL arrays as packed words; publishes `FAULTS.F[0..159]`.
+- Downtime tracker unwraps `{value, quality}` payloads; `hmps_config_local.json` added.
+- Dashboard HMPS page lists the tracker's last 24 h of stoppages.
+
+### ⚠️ Remaining
+
+- Dashboard mock-data fallback still present.
+- .8 HMPS publisher/tracker: no events since 2026-09-04; .8 tracker needs the unwrap fix.
+- Filler 820 `LastACC` fix needs RSLogix and a maintenance window.
+
+### 📁 Session Record
+
+- [2026-12-15-01 HMPS stoppages and config fixes](sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md)
 
 ---
 
