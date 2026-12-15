@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -187,6 +188,38 @@ func loadTags(filepath string) ([]TagDef, error) {
 	return tags, nil
 }
 
+// boolArraySize parses a "BoolArrayN" data type (N a multiple of 32).
+func boolArraySize(dataType string) (int, bool) {
+	const prefix = "boolarray"
+	dt := strings.ToLower(dataType)
+	if !strings.HasPrefix(dt, prefix) {
+		return 0, false
+	}
+	n, err := strconv.Atoi(dt[len(prefix):])
+	if err != nil || n <= 0 || n%32 != 0 {
+		return 0, false
+	}
+	return n, true
+}
+
+// readBoolArray reads a BOOL[n] as n/32 words and publishes each bit as
+// "<name>[i]", e.g. FAULTS.F[37].
+func readBoolArray(client *gologix.Client, tag TagDef, n int, msg *NATSMessage) {
+	words := make([]uint32, n/32)
+	err := client.Read(tag.ControlLogixPath, words)
+	if err != nil {
+		log.Printf("BOOL array %s read error: %v", tag.ControlLogixPath, err)
+	}
+	for i := 0; i < n; i++ {
+		tv := TagValue{Quality: "Bad", Timestamp: msg.Timestamp}
+		if err == nil {
+			tv.Value = words[i/32]&(1<<uint(i%32)) != 0
+			tv.Quality = "Good"
+		}
+		msg.Tags[fmt.Sprintf("%s[%d]", tag.Name, i)] = tv
+	}
+}
+
 // pollAndBuild reads tags from the PLC via EtherNet/IP in chunks and builds the NATS message.
 func pollAndBuild(topic string, tags []TagDef, client *gologix.Client) (*NATSMessage, error) {
 	msg := &NATSMessage{
@@ -194,6 +227,18 @@ func pollAndBuild(topic string, tags []TagDef, client *gologix.Client) (*NATSMes
 		Timestamp: time.Now(),
 		Tags:      make(map[string]TagValue),
 	}
+
+	// BOOL arrays are read separately as packed 32-bit words, because gologix
+	// cannot read single BOOL array elements; scalar tags go through ReadMulti.
+	scalars := make([]TagDef, 0, len(tags))
+	for _, tag := range tags {
+		if n, ok := boolArraySize(tag.DataType); ok {
+			readBoolArray(client, tag, n, msg)
+		} else {
+			scalars = append(scalars, tag)
+		}
+	}
+	tags = scalars
 
 	// Process tags in chunks to avoid OPC UA timeouts
 	for i := 0; i < len(tags); i += ChunkSize {

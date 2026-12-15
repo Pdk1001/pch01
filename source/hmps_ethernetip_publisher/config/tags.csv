@@ -26,3 +26,4 @@ HMPS_DS_IDLE_TIME,HMPS_DS_IDLE_TIME,Long,true,Day shift idle time (s)
 HMPS_NS_RUNNING_TIME,HMPS_NS_RUNNING_TIME,Long,true,Night shift running time (s)
 HMPS_NS_DOWN_TIME,HMPS_NS_DOWN_TIME,Long,true,Night shift down time (s)
 HMPS_NS_IDLE_TIME,HMPS_NS_IDLE_TIME,Long,true,Night shift idle time (s)
+FAULTS.F,Faults.F,BoolArray160,true,HMPS fault bits F[0..159] read as packed words; names match downtime_tracker HMPS_category_mapping.csv

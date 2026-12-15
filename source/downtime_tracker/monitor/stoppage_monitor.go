@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -162,6 +163,28 @@ func (sm *StoppageMonitor) Start() error {
 	return nil
 }
 
+// unwrapTagValues flattens wrapped tag payloads in place. Current publishers
+// send each tag as {"value": v, "quality": "Good", "timestamp": ...}; older
+// ones sent the bare value. A wrapped tag whose quality is not "Good" (any
+// case) is removed, so it reads as absent rather than as a stale value.
+func unwrapTagValues(tags map[string]interface{}) {
+	for name, raw := range tags {
+		wrapped, ok := raw.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		value, hasValue := wrapped["value"]
+		if !hasValue {
+			continue
+		}
+		if q, ok := wrapped["quality"].(string); ok && !strings.EqualFold(q, "Good") {
+			delete(tags, name)
+			continue
+		}
+		tags[name] = value
+	}
+}
+
 // handleNATSMessage processes incoming NATS messages
 func (sm *StoppageMonitor) handleNATSMessage(msg *nats.Msg) {
 	// Parse PLC data
@@ -170,6 +193,7 @@ func (sm *StoppageMonitor) handleNATSMessage(msg *nats.Msg) {
 		log.Printf("Warning: Failed to parse NATS message: %v", err)
 		return
 	}
+	unwrapTagValues(plcData.Tags)
 
 	// Route to HMPS auto-reason path when configured.
 	// The PCH01 HMI-assisted path below is NOT executed for HMPS.

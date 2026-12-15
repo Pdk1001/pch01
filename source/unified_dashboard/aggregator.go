@@ -396,6 +396,94 @@ func (a *Aggregator) enrichNATSResponseWithCalculatedMetrics(machine *Machine, r
 	resp.Stoppages = a.getRecentFillerStoppages(machine, conn)
 }
 
+// getRecentHMPSStoppages lists the last day's stoppages written by the HMPS
+// DowntimeTracker (downtime_tracker in hmps_auto_reason mode). It stores
+// plant-local wall-clock time in TIMESTAMP columns without a time zone.
+func (a *Aggregator) getRecentHMPSStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
+	loc, err := time.LoadLocation(Config.Server.Timezone)
+	if err != nil {
+		loc = time.UTC
+	}
+	rows, err := conn.Query(`
+		SELECT stoppage_start_time, stoppage_end_time, duration_seconds,
+		       reason_category, reason_detail
+		FROM downtime_events
+		WHERE equipment_name = 'HMPS'
+		  AND stoppage_start_time >= $1
+		ORDER BY stoppage_start_time DESC
+		LIMIT 50
+	`, wallClock(time.Now().In(loc).Add(-24*time.Hour)))
+	if err != nil {
+		log.Printf("Error querying %s stoppages: %v", machine.ID, err)
+		return []StoppageInfo{}
+	}
+	defer rows.Close()
+
+	stoppages := make([]StoppageInfo, 0)
+	for rows.Next() {
+		var s StoppageInfo
+		var start time.Time
+		var end sql.NullTime
+		var durationSeconds sql.NullInt64
+		var category, detail sql.NullString
+		if err := rows.Scan(&start, &end, &durationSeconds, &category, &detail); err != nil {
+			log.Printf("Error scanning %s stoppage: %v", machine.ID, err)
+			continue
+		}
+		s.StartTime = inLocation(start, loc)
+		if end.Valid {
+			s.EndTime = inLocation(end.Time, loc)
+			s.Status = "resolved"
+			if durationSeconds.Valid {
+				s.DurationMin = int(durationSeconds.Int64 / 60)
+			} else {
+				s.DurationMin = int(s.EndTime.Sub(s.StartTime).Minutes())
+			}
+		} else {
+			s.Status = "active"
+			s.DurationMin = int(time.Since(s.StartTime).Minutes())
+		}
+		// Reasons look like "37: Door 1 Opened": split off the fault code.
+		desc := detail.String
+		if code, text, ok := strings.Cut(desc, ":"); ok && isDigits(strings.TrimSpace(code)) {
+			s.FaultCode = strings.TrimSpace(code)
+			desc = strings.TrimSpace(text)
+		}
+		if desc == "" {
+			desc = category.String
+		}
+		s.FaultDesc = desc
+		stoppages = append(stoppages, s)
+	}
+	if err := rows.Err(); err != nil {
+		log.Printf("Error reading %s stoppages: %v", machine.ID, err)
+	}
+	return stoppages
+}
+
+// wallClock returns t's local date and time as a zone-less timestamp value,
+// matching how the downtime tracker stores times.
+func wallClock(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), time.UTC)
+}
+
+// inLocation re-reads a zone-less timestamp's wall-clock fields in loc.
+func inLocation(t time.Time, loc *time.Location) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), loc)
+}
+
+func isDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 // getRecentFillerStoppages lists the last day's downtime events written by the
 // filler monitors (one machine per database, so there is no machine column).
 func (a *Aggregator) getRecentFillerStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
@@ -459,7 +547,13 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 		// HMPS reports its own shift figures from the controller, which the
 		// database must not overwrite.
 		if strings.EqualFold(machine.ID, "hmps") {
-			// nothing to add
+			// Stoppages come from the HMPS DowntimeTracker's table.
+			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
+			if err == nil {
+				natsResp.Stoppages = a.getRecentHMPSStoppages(machine, conn)
+			} else {
+				log.Printf("Warning: Could not connect to database for %s stoppages: %v", machine.ID, err)
+			}
 		} else if machine.Database.Name != "pch01_production" {
 			conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 			if err == nil {
