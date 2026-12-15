@@ -8,7 +8,7 @@
 - [x] Sidebar navigation ("Water Consumption" link)
 - [x] CSS styling (responsive, dark theme, cyan accent)
 - [x] Frontend module (page-utilities.js)
-- [x] Proxy configuration (localhost:8088)
+- [x] Proxy configuration (localhost:8092)
 - [x] ApexCharts library linked
 - [x] All 18 integration checks passed
 
@@ -18,11 +18,11 @@
 
 ### Start the Services
 
-**Terminal 1: Start water_utilities_monitor (port 8088)**
+**Terminal 1: Start water_utilities_monitor (port 8092)**
 ```bash
 cd D:\PCH01_Production\source\water_utilities_monitor
 go run main.go
-# Output should show: "Listening on :8088"
+# Output should show: "Listening on :8092"
 ```
 
 **Terminal 2: Start plant_dashboard (port 8090)**
@@ -48,10 +48,10 @@ go run main.go
 **Check API endpoints are working:**
 ```bash
 # In PowerShell or terminal:
-curl http://localhost:8088/api/water/current
-curl http://localhost:8088/api/water/daily
-curl http://localhost:8088/api/water/weekly
-curl http://localhost:8088/api/water/hourly
+curl http://localhost:8092/api/water/current
+curl http://localhost:8092/api/water/daily
+curl http://localhost:8092/api/water/weekly
+curl http://localhost:8092/api/water/hourly
 ```
 
 **Check browser Network tab (F12):**
@@ -66,8 +66,8 @@ curl http://localhost:8088/api/water/hourly
 |---------|-------|-----|
 | "Water Consumption" link missing | Browser cache | Hard refresh (Ctrl+Shift+R) |
 | Page loads, charts blank | ApexCharts loaded? | Check Network tab, look for `/lib/apexcharts.min.js` |
-| Failed to fetch /proxy/water/… | Service running? | Start water_utilities_monitor on :8088 |
-| KPI cards show "—" | API returning data? | Run `curl http://localhost:8088/api/water/current` |
+| Failed to fetch /proxy/water/… | Service running? | Start water_utilities_monitor on :8092 |
+| KPI cards show "—" | API returning data? | Run `curl http://localhost:8092/api/water/current` |
 | Charts render but no data | API response format | Check browser console for errors (F12) |
 
 ---
