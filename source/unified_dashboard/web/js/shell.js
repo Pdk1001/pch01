@@ -21,6 +21,28 @@ class Shell {
         this.renderPlantList();
         await this.loadMachines();
         this.setupEventListeners();
+
+        // Keep sidebar status badges current; the list itself is built once.
+        setInterval(() => this.refreshStatuses(), 5000);
+    }
+
+    async refreshStatuses() {
+        try {
+            const response = await fetch('/api/machines');
+            if (!response.ok) return;
+            const data = await response.json();
+            for (const machineStatus of data.machines || []) {
+                const id = machineStatus.machine.id;
+                const badge = document.querySelector(
+                    `.machine-item[data-machine-id="${CSS.escape(id)}"] .machine-status`);
+                if (!badge) continue;
+                const status = machineStatus.status || 'OFFLINE';
+                badge.className = `machine-status ${status.toLowerCase()}`;
+                badge.textContent = status;
+            }
+        } catch (error) {
+            console.warn('Status refresh failed:', error);
+        }
     }
 
     updateTime() {
