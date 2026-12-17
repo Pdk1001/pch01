@@ -444,3 +444,33 @@ func TestTagLabel(t *testing.T) {
 		t.Fatalf("missing tag = %q, want empty", got)
 	}
 }
+
+func TestProductionDayStart(t *testing.T) {
+	loc := time.FixedZone("SAST", 2*60*60)
+	cases := []struct{ now, want time.Time }{
+		{time.Date(2026, 12, 17, 15, 30, 0, 0, loc), time.Date(2026, 12, 17, 7, 0, 0, 0, loc)},
+		{time.Date(2026, 12, 18, 3, 0, 0, 0, loc), time.Date(2026, 12, 17, 7, 0, 0, 0, loc)},
+		{time.Date(2026, 12, 17, 7, 0, 0, 0, loc), time.Date(2026, 12, 17, 7, 0, 0, 0, loc)},
+		{time.Date(2027, 1, 1, 6, 59, 0, 0, loc), time.Date(2026, 12, 31, 7, 0, 0, 0, loc)},
+	}
+	for _, c := range cases {
+		if got := productionDayStart(c.now, loc); !got.Equal(c.want) {
+			t.Errorf("productionDayStart(%s) = %s, want %s", c.now, got, c.want)
+		}
+	}
+}
+
+func TestPeriodTotalsPlus(t *testing.T) {
+	none := periodTotals{}
+	live := periodTotals{runningSeconds: 7200, downSeconds: 1800, stops: 4, ok: true}
+	sum := none.plus(live)
+	if !sum.ok || sum.stops != 4 || sum.runningSeconds != 7200 {
+		t.Fatalf("plus = %+v, want the live totals", sum)
+	}
+	if a := sum.availability(); a == nil || *a != 80 {
+		t.Fatalf("availability = %v, want 80", a)
+	}
+	if m := sum.mtbfHours(); m == nil || *m != 0.5 {
+		t.Fatalf("mtbf = %v, want 0.5", m)
+	}
+}

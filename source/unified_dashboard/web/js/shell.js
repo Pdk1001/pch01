@@ -55,7 +55,7 @@ class Shell {
         });
         const dateStr = now.toLocaleDateString('en-ZA', {
             weekday: 'short',
-            year: '2-digit',
+            year: 'numeric',
             month: '2-digit',
             day: '2-digit',
             timeZone: 'Africa/Johannesburg'

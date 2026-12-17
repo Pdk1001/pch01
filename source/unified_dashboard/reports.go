@@ -220,6 +220,16 @@ type periodTotals struct {
 	ok             bool
 }
 
+// plus adds two periods' totals.
+func (t periodTotals) plus(o periodTotals) periodTotals {
+	return periodTotals{
+		runningSeconds: t.runningSeconds + o.runningSeconds,
+		downSeconds:    t.downSeconds + o.downSeconds,
+		stops:          t.stops + o.stops,
+		ok:             t.ok || o.ok,
+	}
+}
+
 func (t periodTotals) mtbfHours() *float64 {
 	if !t.ok || t.stops == 0 || t.runningSeconds <= 0 {
 		return nil
@@ -273,6 +283,7 @@ func (a *Aggregator) GetMachineAnalytics(machine *Machine, periodDays int) (*Ana
 
 	var current, previous periodTotals
 	var stopsNote string
+	noDataNote := fmt.Sprintf("No shift data recorded in the last %d days.", periodDays)
 	switch kindOf(machine) {
 	case kindFiller:
 		current = a.fillerTotals(machine, conn, from, now)
@@ -289,6 +300,15 @@ func (a *Aggregator) GetMachineAnalytics(machine *Machine, periodDays int) (*Ana
 		previous = a.hmpsTotals(machine, conn, prevFrom, from)
 		resp.FaultFrequency = a.hmpsFaultFrequency(machine, conn, from, now)
 		stopsNote = "MTBF counts the DowntimeTracker's stops on days that have an HMPS daily report."
+		noDataNote = "No HMPS daily report yet. The DowntimeTracker writes one for each production day at 07:00 the next morning, and no live controller data is available."
+		if live, start, ok := a.hmpsLiveDay(machine, conn, now); ok {
+			current = current.plus(live)
+			resp.LiveFrom = &start
+			stopsNote = "MTBF counts the DowntimeTracker's stops on days that have an HMPS daily report, plus the current production day."
+			resp.Notes = append(resp.Notes, fmt.Sprintf(
+				"Includes the current production day since %s from live controller timers. Its daily report replaces it at 07:00 tomorrow.",
+				start.Format("07:00 on 2006-01-02")))
+		}
 	}
 
 	resp.RunningHours = current.runningSeconds / 3600
@@ -298,7 +318,7 @@ func (a *Aggregator) GetMachineAnalytics(machine *Machine, periodDays int) (*Ana
 	resp.MTBFTrend = mtbfTrend(resp.MTBF, previous.mtbfHours())
 
 	if !current.ok {
-		resp.Notes = append(resp.Notes, fmt.Sprintf("No shift data recorded in the last %d days.", periodDays))
+		resp.Notes = append(resp.Notes, noDataNote)
 	} else {
 		resp.Notes = append(resp.Notes, stopsNote)
 		if current.stops == 0 {
@@ -387,6 +407,59 @@ func (a *Aggregator) hmpsTotals(machine *Machine, conn *sql.DB, from, to time.Ti
 	}
 	t.ok = days > 0
 	return t
+}
+
+// productionDayStart is the 07:00 that began the production day running at now.
+func productionDayStart(now time.Time, loc *time.Location) time.Time {
+	local := now.In(loc)
+	start := time.Date(local.Year(), local.Month(), local.Day(), dayShiftHour, 0, 0, 0, loc)
+	if local.Before(start) {
+		start = start.AddDate(0, 0, -1)
+	}
+	return start
+}
+
+// hmpsLiveDay is the current production day so far: running, idle and down
+// time from the controller's live day- and night-shift timers, and the
+// tracker's stops since 07:00. The controller clears both shifts' timers for
+// the new day at 07:00, so they hold only this production day. ok is false
+// without live data, or once the day has its own daily report.
+func (a *Aggregator) hmpsLiveDay(machine *Machine, conn *sql.DB, now time.Time) (periodTotals, time.Time, bool) {
+	natsData := a.getNATSMetrics(machine.ID)
+	if natsData == nil {
+		return periodTotals{}, time.Time{}, false
+	}
+	tags, _ := natsData["tags"].(map[string]interface{})
+	if getTagValue(tags, "HMPS_DS_RUNNING_TIME", -1) < 0 {
+		return periodTotals{}, time.Time{}, false
+	}
+
+	loc := plantLocation()
+	start := productionDayStart(now, loc)
+	var reported bool
+	if err := conn.QueryRow(`SELECT EXISTS (SELECT 1 FROM hmps_daily_reports WHERE production_date = $1)`,
+		start.Format("2006-01-02")).Scan(&reported); err != nil {
+		log.Printf("Error checking %s daily report: %v", machine.ID, err)
+		return periodTotals{}, time.Time{}, false
+	}
+	if reported {
+		return periodTotals{}, time.Time{}, false
+	}
+
+	var t periodTotals
+	for _, prefix := range []string{"HMPS_DS_", "HMPS_NS_"} {
+		t.runningSeconds += getTagValue(tags, prefix+"RUNNING_TIME", 0)
+		t.downSeconds += getTagValue(tags, prefix+"IDLE_TIME", 0) + getTagValue(tags, prefix+"DOWN_TIME", 0)
+	}
+	if err := conn.QueryRow(`
+		SELECT COUNT(*) FROM downtime_events
+		WHERE equipment_name = 'HMPS' AND stoppage_start_time >= $1 AND stoppage_start_time < $2
+	`, wallClock(start), wallClock(now.In(loc))).Scan(&t.stops); err != nil {
+		log.Printf("Error counting %s stops today: %v", machine.ID, err)
+		return periodTotals{}, time.Time{}, false
+	}
+	t.ok = t.runningSeconds+t.downSeconds > 0
+	return t, start, t.ok
 }
 
 func scanFaultFrequency(machine *Machine, rows *sql.Rows, err error) map[string]interface{} {

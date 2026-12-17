@@ -155,6 +155,9 @@ type AnalyticsResponse struct {
 	FaultFrequency map[string]interface{} `json:"fault_frequency,omitempty"`
 	PeriodDays     int                    `json:"period_days"`
 	Notes          []string               `json:"notes,omitempty"`
+	// LiveFrom is set when the figures include the current production day
+	// from live controller data (HMPS); it is that day's 07:00 start.
+	LiveFrom *time.Time `json:"live_from,omitempty"`
 }
 
 // MaintenanceResponse represents fault history and spare parts
