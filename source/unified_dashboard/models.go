@@ -13,6 +13,10 @@ type Machine struct {
 	NATS        NATSConfig     `json:"nats"`
 	Unit        string         `json:"unit"`
 	SubItems    []SubItem      `json:"sub_items"`
+	// ProductTypes and CartonFormats name the HMPS controller's
+	// Recipe_Indicator and Current_Product values (HMPS.L5K).
+	ProductTypes  map[string]string `json:"product_types,omitempty"`
+	CartonFormats map[string]string `json:"carton_formats,omitempty"`
 }
 
 // NATSConfig contains NATS topic configuration for a machine
@@ -97,6 +101,10 @@ type DashboardResponse struct {
 	// page shows "—" instead of zeros or a lifetime counter.
 	ShiftDataAvailable bool           `json:"shift_data_available"`
 	LastUpdated        time.Time      `json:"last_updated"`
+	// ProductType and CartonFormat are what the HMPS is set up to run, from
+	// live controller tags; empty when unknown.
+	ProductType  string         `json:"product_type,omitempty"`
+	CartonFormat string         `json:"carton_format,omitempty"`
 	Stoppages             []StoppageInfo `json:"stoppages"`
 }
 

@@ -152,6 +152,18 @@
         "topic": "plc.HMPS"
       },
       "unit": "cases/hour",
+      "product_types": {
+        "1": "Jelly",
+        "2": "Gravy",
+        "4": "Soup",
+        "8": "Pâté"
+      },
+      "carton_formats": {
+        "0": "265x165x60 High",
+        "1": "220x165x60 High",
+        "2": "220x165x50 High",
+        "3": "spare1"
+      },
       "sub_items": [
         {
           "id": "dashboard",

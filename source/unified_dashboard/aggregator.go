@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -168,7 +169,10 @@ func (a *Aggregator) extractMetricsFromNATS(machineID string, machine *Machine) 
 		return extractVPMetrics(lowerID, tags, resp, natsData)
 	}
 	if lowerID == "hmps" {
-		return extractHMPSMetrics(tags, resp, natsData)
+		resp = extractHMPSMetrics(tags, resp, natsData)
+		resp.ProductType = tagLabel(tags, "RECIPE_INDICATOR", machine.ProductTypes, "Product")
+		resp.CartonFormat = tagLabel(tags, "HMPS_CURRENT_PRODUCT", machine.CartonFormats, "Recipe")
+		return resp
 	}
 
 	// Extract metrics for Filler machines (Filler820, FillerRebuilt)
@@ -290,6 +294,20 @@ func fillerStatus(tags map[string]interface{}) string {
 		return "READY"
 	}
 	return "UNKNOWN"
+}
+
+// tagLabel names an integer tag's value from names. A value with no name is
+// shown as "<fallback> <n>"; a missing tag gives "".
+func tagLabel(tags map[string]interface{}, key string, names map[string]string, fallback string) string {
+	v := getTagValue(tags, key, -1)
+	if v < 0 {
+		return ""
+	}
+	n := strconv.Itoa(int(v))
+	if name := strings.TrimSpace(names[n]); name != "" {
+		return name
+	}
+	return fallback + " " + n
 }
 
 // extractHMPSMetrics reads the HMPS controller's own shift reporting tags

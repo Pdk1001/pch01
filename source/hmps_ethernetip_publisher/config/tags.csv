@@ -6,6 +6,7 @@ CARTON_PUSHED_OUT_ONS,Carton_Pushed_Out_ONS,Boolean,true,Cases packed pulse
 BATCH_COUNT,Batch_Count,Long,true,HMPS batch counter
 TOTAL_BATCH_COUNT,Total_Batch_Count,Long,true,HMPS total batch counter
 RECIPE_INDICATOR,Recipe_Indicator,Integer,true,Active product recipe
+HMPS_CURRENT_PRODUCT,Current_Product,Integer,true,Carton format recipe index into Recipes[0..20] (DINT; HMPS.L5K 2026-12-08)
 HMPS_CURRENT_RECIPE,HMPS_CURRENT_RECIPE,String,false,Current recipe name - disabled: gologix STRING read fails
 HMPS_DS_CASES_PACKED,HMPS_DS_CASES_PACKED,Long,true,Day shift cases packed
 HMPS_CASE_COUNTER,HMPS_CASE_COUNTER,Long,true,Total case counter

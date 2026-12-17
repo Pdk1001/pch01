@@ -29,6 +29,22 @@ class Dashboard {
         `;
         container.appendChild(statusCard);
 
+        // Product (HMPS): product type and carton format from controller tags.
+        if (data.product_type || data.carton_format) {
+            const productCard = document.createElement('div');
+            productCard.className = 'metric-card';
+            productCard.innerHTML = `
+                <div class="metric-label">Product</div>
+                <div class="metric-value" style="font-size: 24px;"></div>
+                <div class="metric-unit"></div>
+            `;
+            // textContent: names come from config and are not HTML.
+            productCard.querySelector('.metric-value').textContent = data.product_type || '—';
+            productCard.querySelector('.metric-unit').textContent =
+                data.carton_format ? `carton ${data.carton_format}` : 'carton —';
+            container.appendChild(productCard);
+        }
+
         // OFFLINE: no live controller data, so there is no current rate.
         const offline = data.status === 'OFFLINE';
         // The backend sends a zero time when no live message has arrived yet.

@@ -426,3 +426,21 @@ func TestPerHour(t *testing.T) {
 		t.Fatalf("perHour without count = %v, want 0", got)
 	}
 }
+
+func TestTagLabel(t *testing.T) {
+	formats := map[string]string{"0": "265x165x60 High", "1": "220x165x60 High"}
+	tags := map[string]interface{}{
+		// Publishers send {value, quality}; getTagValue reads that form.
+		"HMPS_CURRENT_PRODUCT": map[string]interface{}{"value": float64(1), "quality": "Good"},
+		"RECIPE_INDICATOR":     map[string]interface{}{"value": float64(4), "quality": "Good"},
+	}
+	if got := tagLabel(tags, "HMPS_CURRENT_PRODUCT", formats, "Recipe"); got != "220x165x60 High" {
+		t.Fatalf("carton format = %q, want 220x165x60 High", got)
+	}
+	if got := tagLabel(tags, "RECIPE_INDICATOR", map[string]string{"1": "Jelly"}, "Product"); got != "Product 4" {
+		t.Fatalf("unnamed product = %q, want Product 4", got)
+	}
+	if got := tagLabel(tags, "MISSING", formats, "Recipe"); got != "" {
+		t.Fatalf("missing tag = %q, want empty", got)
+	}
+}
