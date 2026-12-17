@@ -596,56 +596,43 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 
 	// Handle VP1/VP2 (pch01_production) differently than other machines
 	if machine.Database.Name == "pch01_production" {
-		// VP1/VP2 use shift_summaries with different schema
+		// No table records the VP's current state, so without live NATS data
+		// it is OFFLINE. The monitor's open shift row is still real and is
+		// shown; it is the same row Reporting uses.
+		resp.Status = "OFFLINE"
+		resp.LastUpdated = time.Time{}
+		if seen, ok := a.lastNATSSeen(machine.ID); ok {
+			resp.LastUpdated = seen.UTC()
+		}
 		resp.Stoppages = a.getRecentVPStoppages(machine, conn)
-		query := fmt.Sprintf(`
-			SELECT machine, COALESCE(pouches_produced, produced_count, 0),
-			       running_seconds, stopped_seconds, efficiency_pct
-			FROM %s
-			WHERE shift_date = CURRENT_DATE
-			AND LOWER(machine) = LOWER($1)
-			ORDER BY created_at DESC
-			LIMIT 1
-		`, machine.Database.Tables["metrics"])
 
-		var machineID string
-		var runningSeconds, stoppedSeconds sql.NullInt64
+		var produced, runningSeconds, stoppedSeconds int64
 		var efficiencyPct sql.NullFloat64
-
-		row := conn.QueryRow(query, machine.ID)
-		if err := row.Scan(&machineID, &resp.ProducedShift,
-			&runningSeconds, &stoppedSeconds, &efficiencyPct); err != nil {
-			if err == sql.ErrNoRows {
-				resp.Status = "OFFLINE"
-			} else {
-				return nil, fmt.Errorf("querying %s metrics: %w", machine.ID, err)
-			}
-		} else {
-			// The row is today's VP shift summary.
+		// pch01_monitor writes pouches_produced; produced_count is an older
+		// column that stays 0.
+		err := conn.QueryRow(`
+			SELECT COALESCE(pouches_produced, produced_count, 0),
+			       COALESCE(running_seconds, 0), COALESCE(stopped_seconds, 0), efficiency_pct
+			FROM shift_summaries
+			WHERE LOWER(machine) = LOWER($1) AND started_at > $2
+			ORDER BY started_at DESC
+			LIMIT 1
+		`, machine.ID, time.Now().Add(-openShiftWindow)).Scan(&produced, &runningSeconds, &stoppedSeconds, &efficiencyPct)
+		switch {
+		case err == sql.ErrNoRows:
+			// No open shift row: nothing to show beyond the stops.
+		case err != nil:
+			return nil, fmt.Errorf("querying %s metrics: %w", machine.ID, err)
+		default:
 			resp.ShiftDataAvailable = true
-
-			// Determine status based on running/stopped seconds
-			if stoppedSeconds.Valid && stoppedSeconds.Int64 > 0 {
-				resp.Status = "STOPPED"
-			} else if runningSeconds.Valid && runningSeconds.Int64 > 0 {
-				resp.Status = "RUNNING"
-			}
-
-			// Calculate runtime/downtime in minutes
-			if runningSeconds.Valid {
-				resp.Runtime = int(runningSeconds.Int64 / 60)
-			}
-			if stoppedSeconds.Valid {
-				resp.Downtime = int(stoppedSeconds.Int64 / 60)
-			}
+			resp.ProducedShift = produced
+			resp.Runtime = int(runningSeconds / 60)
+			resp.Downtime = int(stoppedSeconds / 60)
 			if efficiencyPct.Valid {
 				resp.Efficiency = efficiencyPct.Float64
 			}
-
-			// Estimate rate based on runtime
-			if resp.Runtime > 0 && resp.ProducedShift > 0 {
-				resp.Rate = float64(resp.ProducedShift) / float64(resp.Runtime)
-			}
+			// Shift average in pouches/hr, as the live path computes it.
+			resp.Rate = perHour(produced, runningSeconds)
 		}
 	} else {
 		// Fillers and HMPS: no table mirrors their live state, so without live
@@ -670,6 +657,14 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 
 	applyDashboardPresentation(resp, machine)
 	return resp, nil
+}
+
+// perHour is count per hour of running time, or 0 without running time.
+func perHour(count, runningSeconds int64) float64 {
+	if count <= 0 || runningSeconds <= 0 {
+		return 0
+	}
+	return float64(count) * 3600 / float64(runningSeconds)
 }
 
 func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {

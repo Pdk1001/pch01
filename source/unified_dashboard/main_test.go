@@ -412,3 +412,17 @@ func TestMaintenanceResponse(t *testing.T) {
 		t.Fatalf("Expected machine ID 'filler820', got '%s'", resp.MachineID)
 	}
 }
+
+func TestPerHour(t *testing.T) {
+	// 21,929 pouches in 5 h 20 min of running is about 4,112 pouches/hr,
+	// the live VP rate's scale; the old fallback reported ~68.5 (per minute).
+	if got := perHour(21929, 5*3600+20*60); got < 4111 || got > 4112 {
+		t.Fatalf("perHour = %.1f, want ~4111.7", got)
+	}
+	if got := perHour(100, 0); got != 0 {
+		t.Fatalf("perHour without running time = %v, want 0", got)
+	}
+	if got := perHour(0, 3600); got != 0 {
+		t.Fatalf("perHour without count = %v, want 0", got)
+	}
+}
