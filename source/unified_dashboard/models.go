@@ -102,17 +102,22 @@ type DashboardResponse struct {
 
 // ReportingResponse represents shift summary and downtime reports
 type ReportingResponse struct {
-	MachineID       string         `json:"machine_id"`
-	MachineName     string         `json:"machine_name"`
-	ShiftType       string         `json:"shift_type"` // DAY, NIGHT
-	ShiftStart      time.Time      `json:"shift_start"`
-	ProducedCount   int64          `json:"produced_count"`
-	TargetCount     int64          `json:"target_count"`
-	Uptime          float64        `json:"uptime_percent"`
-	DowntimeMinutes int            `json:"downtime_minutes"`
-	StoppageCount   int            `json:"stoppage_count"`
-	HandoverNotes   string         `json:"handover_notes,omitempty"`
-	Stoppages       []StoppageInfo `json:"stoppages"`
+	MachineID   string    `json:"machine_id"`
+	MachineName string    `json:"machine_name"`
+	ShiftType   string    `json:"shift_type"` // DAY, NIGHT
+	ShiftStart  time.Time `json:"shift_start"`
+	// ShiftDataAvailable is false when the current shift has no real source
+	// (no shift row, no live controller figures). ProducedCount, Uptime and
+	// DowntimeMinutes are then zero and the page shows "—".
+	ShiftDataAvailable bool    `json:"shift_data_available"`
+	ProducedCount      int64   `json:"produced_count"`
+	CountUnit          string  `json:"count_unit"`
+	TargetCount        *int64  `json:"target_count"` // null: no machine records a shift target yet
+	Uptime             float64 `json:"uptime_percent"`
+	DowntimeMinutes    int     `json:"downtime_minutes"`
+	StoppageCount      int     `json:"stoppage_count"`
+	HandoverNotes      string  `json:"handover_notes,omitempty"`
+	Stoppages          []StoppageInfo `json:"stoppages"`
 }
 
 // StoppageInfo represents a single machine stoppage event
@@ -126,17 +131,22 @@ type StoppageInfo struct {
 }
 
 // AnalyticsResponse represents MTBF, OEE, fault trends
+// AnalyticsResponse holds figures computed from recorded shift and stoppage
+// data. A null figure has no source yet; Notes says why.
 type AnalyticsResponse struct {
 	MachineID      string                 `json:"machine_id"`
 	MachineName    string                 `json:"machine_name"`
-	MTBF           float64                `json:"mtbf_hours"`
-	MTBFTrend      string                 `json:"mtbf_trend"` // "↑ stable", "↓ declining"
-	OEE            float64                `json:"oee_percent"`
-	Availability   float64                `json:"availability_percent"`
-	Performance    float64                `json:"performance_percent"`
-	Quality        float64                `json:"quality_percent"`
+	MTBF           *float64               `json:"mtbf_hours"`
+	MTBFTrend      string                 `json:"mtbf_trend,omitempty"` // "↑ improving", "→ stable", "↓ declining"
+	OEE            *float64               `json:"oee_percent"`
+	Availability   *float64               `json:"availability_percent"`
+	Performance    *float64               `json:"performance_percent"`
+	Quality        *float64               `json:"quality_percent"`
+	RunningHours   float64                `json:"running_hours"`
+	Stops          int                    `json:"stops"`
 	FaultFrequency map[string]interface{} `json:"fault_frequency,omitempty"`
 	PeriodDays     int                    `json:"period_days"`
+	Notes          []string               `json:"notes,omitempty"`
 }
 
 // MaintenanceResponse represents fault history and spare parts

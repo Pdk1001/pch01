@@ -29,13 +29,18 @@ class Dashboard {
         `;
         container.appendChild(statusCard);
 
+        // OFFLINE: no live controller data, so there is no current rate.
+        const offline = data.status === 'OFFLINE';
+        // The backend sends a zero time when no live message has arrived yet.
+        const hasUpdate = data.last_updated && new Date(data.last_updated).getFullYear() > 2000;
+
         // Rate card
         if (data.rate !== undefined) {
             const rateCard = document.createElement('div');
             rateCard.className = 'metric-card';
             rateCard.innerHTML = `
                 <div class="metric-label">Production Rate</div>
-                <div class="metric-value">${Number(data.rate).toLocaleString('en-ZA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
+                <div class="metric-value">${offline ? '—' : Number(data.rate).toLocaleString('en-ZA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>
                 <div class="metric-unit">${data.rate_unit || 'cans/min'}</div>
             `;
             container.appendChild(rateCard);
@@ -75,7 +80,7 @@ class Dashboard {
         updateCard.innerHTML = `
             <div class="metric-label">Last Updated</div>
             <div style="font-family: 'Monaco', monospace; font-size: 14px; margin-top: 12px;">
-                ${API.fmtDate(data.last_updated)} ${API.fmtTime(data.last_updated)}
+                ${hasUpdate ? `${API.fmtDate(data.last_updated)} ${API.fmtTime(data.last_updated)}` : '—'}
             </div>
         `;
         container.appendChild(updateCard);

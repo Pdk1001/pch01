@@ -333,26 +333,64 @@ func TestSubItems(t *testing.T) {
 	}
 }
 
-// TestAnalyticsResponse tests analytics response structure
-func TestAnalyticsResponse(t *testing.T) {
-	resp := &AnalyticsResponse{
-		MachineID:    "filler820",
-		MTBF:         287.5,
-		OEE:          78.5,
-		Availability: 92.0,
-		Performance:  85.5,
-		Quality:      100.0,
-		PeriodDays:   30,
+// TestCurrentPlantShift checks the 07:00 / 19:00 plant shift boundaries.
+func TestCurrentPlantShift(t *testing.T) {
+	loc := time.FixedZone("SAST", 2*60*60)
+	cases := []struct {
+		now       time.Time
+		wantType  string
+		wantStart time.Time
+	}{
+		{time.Date(2026, 12, 17, 6, 59, 0, 0, loc), "NIGHT", time.Date(2026, 12, 16, 19, 0, 0, 0, loc)},
+		{time.Date(2026, 12, 17, 7, 0, 0, 0, loc), "DAY", time.Date(2026, 12, 17, 7, 0, 0, 0, loc)},
+		{time.Date(2026, 12, 17, 18, 59, 0, 0, loc), "DAY", time.Date(2026, 12, 17, 7, 0, 0, 0, loc)},
+		{time.Date(2026, 12, 17, 23, 30, 0, 0, loc), "NIGHT", time.Date(2026, 12, 17, 19, 0, 0, 0, loc)},
+		// 04:30 UTC is 06:30 SAST: still the night shift.
+		{time.Date(2026, 12, 17, 4, 30, 0, 0, time.UTC), "NIGHT", time.Date(2026, 12, 16, 19, 0, 0, 0, loc)},
 	}
-
-	// OEE should be Availability × Performance × Quality
-	expectedOEE := (resp.Availability / 100.0) * (resp.Performance / 100.0) * (resp.Quality / 100.0) * 100.0
-	if resp.OEE != expectedOEE {
-		t.Logf("OEE mismatch: expected %f, got %f", expectedOEE, resp.OEE)
+	for _, c := range cases {
+		gotType, gotStart := currentPlantShift(c.now, loc)
+		if gotType != c.wantType || !gotStart.Equal(c.wantStart) {
+			t.Errorf("currentPlantShift(%v) = %s %v, want %s %v", c.now, gotType, gotStart, c.wantType, c.wantStart)
+		}
 	}
+}
 
-	if resp.PeriodDays != 30 {
-		t.Fatalf("Expected period 30 days, got %d", resp.PeriodDays)
+// TestPeriodTotals checks that availability and MTBF are null without data
+// and computed from recorded time when there is some.
+func TestPeriodTotals(t *testing.T) {
+	if (periodTotals{}).availability() != nil || (periodTotals{}).mtbfHours() != nil {
+		t.Fatal("empty period must give null availability and MTBF")
+	}
+	noStops := periodTotals{runningSeconds: 3600, ok: true}
+	if noStops.mtbfHours() != nil {
+		t.Fatal("a period without stops must give null MTBF")
+	}
+	p := periodTotals{runningSeconds: 9 * 3600, downSeconds: 3600, stops: 3, ok: true}
+	if a := p.availability(); a == nil || *a != 90 {
+		t.Fatalf("availability = %v, want 90", a)
+	}
+	if m := p.mtbfHours(); m == nil || *m != 3 {
+		t.Fatalf("MTBF = %v, want 3 hours", m)
+	}
+}
+
+func TestMTBFTrend(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	cases := []struct {
+		cur, prev *float64
+		want      string
+	}{
+		{nil, f(2), ""},
+		{f(2), nil, ""},
+		{f(2.5), f(2), "↑ improving"},
+		{f(1.5), f(2), "↓ declining"},
+		{f(2.1), f(2), "→ stable"},
+	}
+	for _, c := range cases {
+		if got := mtbfTrend(c.cur, c.prev); got != c.want {
+			t.Errorf("mtbfTrend = %q, want %q", got, c.want)
+		}
 	}
 }
 

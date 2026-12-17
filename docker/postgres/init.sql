@@ -30,14 +30,6 @@ CREATE TABLE IF NOT EXISTS downtime_events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Seed initial data for testing
-INSERT INTO production_metrics 
-(status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct)
-VALUES 
-('RUNNING', 48.5, 2340, 125000, 480, 20, 92.3),
-('RUNNING', 48.5, 2340, 125000, 480, 20, 92.3),
-('RUNNING', 48.5, 2340, 125000, 480, 20, 92.3);
-
 -- ============================================
 -- Database 2: filler_rebuilt_production
 -- ============================================
@@ -66,12 +58,6 @@ CREATE TABLE IF NOT EXISTS downtime_events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Seed initial data
-INSERT INTO production_metrics 
-(status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct)
-VALUES 
-('RUNNING', 52.1, 2510, 132500, 500, 10, 94.7);
-
 -- ============================================
 -- Database 3: hmps_production
 -- ============================================
@@ -99,12 +85,6 @@ CREATE TABLE IF NOT EXISTS downtime_events (
     reason VARCHAR(255),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
--- Seed initial data
-INSERT INTO production_metrics 
-(status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct)
-VALUES 
-('STOPPED', 0.0, 1840, 98700, 420, 60, 75.8);
 
 -- ============================================
 -- Database 4: pch01_production (VP1/VP2)
@@ -139,13 +119,6 @@ CREATE TABLE IF NOT EXISTS downtime_events (
     reason VARCHAR(255),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
--- Seed VP1 data (pouches/min)
-INSERT INTO shift_summaries 
-(shift_date, shift_type, machine, started_at, ended_at, produced_count, target_count, running_seconds, stopped_seconds, efficiency_pct)
-VALUES 
-(CURRENT_DATE, 'DAY', 'vp1', CURRENT_TIMESTAMP - INTERVAL '9 hours', CURRENT_TIMESTAMP, 1695, 2000, 27000, 3000, 85.3),
-(CURRENT_DATE, 'DAY', 'vp2', CURRENT_TIMESTAMP - INTERVAL '9 hours', CURRENT_TIMESTAMP, 1620, 2000, 25200, 3600, 80.1);
 
 -- ============================================
 -- Database 5: pch01_downtime

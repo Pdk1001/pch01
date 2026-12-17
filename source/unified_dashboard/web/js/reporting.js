@@ -7,6 +7,16 @@ class Reporting {
         const container = document.getElementById('reportContent');
         container.innerHTML = '';
 
+        // "—" where the shift has no real source, rather than a zero that
+        // reads like a measurement.
+        const shift = data.shift_data_available;
+        const dash = '—';
+        const produced = shift ? API.fmtNum(data.produced_count || 0) : dash;
+        const target = data.target_count == null ? dash : API.fmtNum(data.target_count);
+        const uptime = shift ? `${Math.round(data.uptime_percent || 0)}%` : dash;
+        const downtime = shift ? (data.downtime_minutes || 0) : dash;
+        const unit = data.count_unit || '';
+
         const html = `
             <div style="background-color: var(--color-bg-light); padding: var(--spacing-lg); border-radius: var(--border-radius-lg);">
                 <h3>Shift Information</h3>
@@ -24,18 +34,21 @@ class Reporting {
                 </div>
 
                 <h3 style="margin-top: var(--spacing-xl);">Production Metrics</h3>
+                ${shift ? '' : '<div style="margin-top: 8px; color: var(--color-text-secondary); font-size: 12px;">No shift figures recorded for this shift.</div>'}
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
                     <div class="metric-card">
                         <div class="metric-label">Produced Count</div>
-                        <div class="metric-value">${API.fmtNum(data.produced_count || 0)}</div>
+                        <div class="metric-value">${produced}</div>
+                        ${shift && unit ? `<div class="metric-unit">${unit}</div>` : ''}
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Target Count</div>
-                        <div class="metric-value">${API.fmtNum(data.target_count || 0)}</div>
+                        <div class="metric-value">${target}</div>
+                        ${data.target_count == null ? '<div class="metric-unit">no target recorded</div>' : ''}
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Uptime</div>
-                        <div class="metric-value">${Math.round(data.uptime_percent || 0)}%</div>
+                        <div class="metric-value">${uptime}</div>
                     </div>
                 </div>
 
@@ -43,7 +56,7 @@ class Reporting {
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
                     <div class="metric-card">
                         <div class="metric-label">Total Downtime</div>
-                        <div class="metric-value">${data.downtime_minutes || 0}</div>
+                        <div class="metric-value">${downtime}</div>
                         <div class="metric-unit">minutes</div>
                     </div>
                     <div class="metric-card">

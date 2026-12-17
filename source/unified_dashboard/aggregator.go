@@ -93,9 +93,6 @@ const (
 	// natsLiveWindow is how long a cached NATS message counts as live. After
 	// this the publisher is assumed stopped and the database is used instead.
 	natsLiveWindow = 2 * time.Minute
-	// dbStaleAfter is how old the newest database row may be before the
-	// machine is shown as STALE instead of the status stored in that row.
-	dbStaleAfter = 15 * time.Minute
 )
 
 // NewAggregator creates a new aggregator
@@ -400,19 +397,23 @@ func (a *Aggregator) enrichNATSResponseWithCalculatedMetrics(machine *Machine, r
 // DowntimeTracker (downtime_tracker in hmps_auto_reason mode). It stores
 // plant-local wall-clock time in TIMESTAMP columns without a time zone.
 func (a *Aggregator) getRecentHMPSStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
-	loc, err := time.LoadLocation(Config.Server.Timezone)
-	if err != nil {
-		loc = time.UTC
-	}
+	now := time.Now()
+	return a.hmpsStoppages(machine, conn, now.Add(-24*time.Hour), now, dashboardStoppageLimit)
+}
+
+// hmpsStoppages lists the HMPS stops that started in [from, to), newest first.
+func (a *Aggregator) hmpsStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
+	loc := plantLocation()
 	rows, err := conn.Query(`
 		SELECT stoppage_start_time, stoppage_end_time, duration_seconds,
 		       reason_category, reason_detail
 		FROM downtime_events
 		WHERE equipment_name = 'HMPS'
 		  AND stoppage_start_time >= $1
+		  AND stoppage_start_time < $2
 		ORDER BY stoppage_start_time DESC
-		LIMIT 50
-	`, wallClock(time.Now().In(loc).Add(-24*time.Hour)))
+		LIMIT $3
+	`, wallClock(from.In(loc)), wallClock(to.In(loc)), limit)
 	if err != nil {
 		log.Printf("Error querying %s stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}
@@ -487,13 +488,19 @@ func isDigits(s string) bool {
 // getRecentFillerStoppages lists the last day's downtime events written by the
 // filler monitors (one machine per database, so there is no machine column).
 func (a *Aggregator) getRecentFillerStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
+	now := time.Now()
+	return a.fillerStoppages(machine, conn, now.Add(-24*time.Hour), now, dashboardStoppageLimit)
+}
+
+// fillerStoppages lists the filler stops that started in [from, to), newest first.
+func (a *Aggregator) fillerStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
 	rows, err := conn.Query(`
 		SELECT started_at, ended_at, duration_seconds, stop_reason, seq_fault_code, fault_description
 		FROM downtime_events
-		WHERE started_at >= NOW() - INTERVAL '1 day'
+		WHERE started_at >= $1 AND started_at < $2
 		ORDER BY started_at DESC
-		LIMIT 50
-	`)
+		LIMIT $3
+	`, from, to, limit)
 	if err != nil {
 		log.Printf("Error querying %s filler stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}
@@ -577,10 +584,7 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 
 	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 	if err != nil {
-		log.Printf("Database unavailable for %s, using mock data", machine.ID)
-		resp := a.getMockDashboard(machine)
-		applyDashboardPresentation(resp, machine)
-		return resp, nil
+		return nil, fmt.Errorf("database %s unavailable for %s: %w", machine.Database.Name, machine.ID, err)
 	}
 
 	resp := &DashboardResponse{
@@ -593,12 +597,13 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 	// Handle VP1/VP2 (pch01_production) differently than other machines
 	if machine.Database.Name == "pch01_production" {
 		// VP1/VP2 use shift_summaries with different schema
+		resp.Stoppages = a.getRecentVPStoppages(machine, conn)
 		query := fmt.Sprintf(`
-			SELECT machine, produced_count,
+			SELECT machine, COALESCE(pouches_produced, produced_count, 0),
 			       running_seconds, stopped_seconds, efficiency_pct
 			FROM %s
 			WHERE shift_date = CURRENT_DATE
-			AND machine = $1
+			AND LOWER(machine) = LOWER($1)
 			ORDER BY created_at DESC
 			LIMIT 1
 		`, machine.Database.Tables["metrics"])
@@ -613,10 +618,7 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 			if err == sql.ErrNoRows {
 				resp.Status = "OFFLINE"
 			} else {
-				log.Printf("Error querying %s metrics: %v", machine.ID, err)
-				resp := a.getMockDashboard(machine)
-				applyDashboardPresentation(resp, machine)
-				return resp, nil
+				return nil, fmt.Errorf("querying %s metrics: %w", machine.ID, err)
 			}
 		} else {
 			// The row is today's VP shift summary.
@@ -646,46 +648,24 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 			}
 		}
 	} else {
-		// Standard machines (Filler820, FillerRebuilt, HMPS) use production_metrics
-		query := fmt.Sprintf(`
-			SELECT status, rate, produced_shift, total_counter, running_seconds, stopped_seconds, efficiency_pct, created_at
-			FROM %s
-			ORDER BY created_at DESC
-			LIMIT 1
-		`, machine.Database.Tables["metrics"])
-
-		var runningSeconds, stoppedSeconds sql.NullInt64
-		var efficiencyPct sql.NullFloat64
-		var createdAt time.Time
-
-		row := conn.QueryRow(query)
-		if err := row.Scan(&resp.Status, &resp.Rate, &resp.ProducedShift, &resp.TotalCounter,
-			&runningSeconds, &stoppedSeconds, &efficiencyPct, &createdAt); err != nil {
-			if err == sql.ErrNoRows {
-				resp.Status = "OFFLINE"
-			} else {
-				log.Printf("Error querying %s metrics: %v", machine.ID, err)
-			}
-		} else {
-			// Report when the row was written, not when it was read, and do not
-			// present an old row's status as the machine's current state.
-			resp.LastUpdated = createdAt.UTC()
-			if time.Since(createdAt) > dbStaleAfter {
-				resp.Status = "STALE"
-			} else {
-				resp.ShiftDataAvailable = true
-			}
-			// Populate runtime, downtime, and efficiency from database
-			if runningSeconds.Valid {
-				resp.Runtime = int(runningSeconds.Int64 / 60)
-			}
-			if stoppedSeconds.Valid {
-				resp.Downtime = int(stoppedSeconds.Int64 / 60)
-			}
-			if efficiencyPct.Valid {
-				resp.Efficiency = efficiencyPct.Float64
-			}
+		// Fillers and HMPS: no table mirrors their live state, so without live
+		// NATS data the machine is OFFLINE. The filler monitors' shift rows and
+		// the stoppage tables are still real records and are shown.
+		resp.Status = "OFFLINE"
+		resp.LastUpdated = time.Time{}
+		if seen, ok := a.lastNATSSeen(machine.ID); ok {
+			resp.LastUpdated = seen.UTC()
 		}
+		if kindOf(machine) == kindHMPS {
+			resp.Stoppages = a.getRecentHMPSStoppages(machine, conn)
+		} else {
+			a.enrichNATSResponseWithCalculatedMetrics(machine, resp, conn)
+		}
+		applyDashboardPresentation(resp, machine)
+		// The lifetime counter only comes from the controller.
+		resp.TotalCounterAvailable = false
+		resp.TotalCounter = 0
+		return resp, nil
 	}
 
 	applyDashboardPresentation(resp, machine)
@@ -693,6 +673,12 @@ func (a *Aggregator) GetMachineDashboard(machine *Machine) (*DashboardResponse, 
 }
 
 func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []StoppageInfo {
+	now := time.Now()
+	return a.vpStoppages(machine, conn, now.Add(-24*time.Hour), now, dashboardStoppageLimit)
+}
+
+// vpStoppages lists the VP1/VP2 stops that started in [from, to), newest first.
+func (a *Aggregator) vpStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
 	downtimeTable := machine.Database.Tables["downtime"]
 	if downtimeTable == "" {
 		downtimeTable = "downtime_events"
@@ -702,12 +688,12 @@ func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []Stop
 		SELECT started_at, COALESCE(ended_at, resolved_at), duration_seconds, reason
 		FROM %s
 		WHERE LOWER(machine) = LOWER($1)
-		  AND started_at >= NOW() - INTERVAL '1 day'
+		  AND started_at >= $2 AND started_at < $3
 		ORDER BY started_at DESC
-		LIMIT 50
+		LIMIT $4
 	`, downtimeTable)
 
-	rows, err := conn.Query(query, machine.ID)
+	rows, err := conn.Query(query, machine.ID, from, to, limit)
 	if err != nil {
 		log.Printf("Error querying %s dashboard stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}
@@ -748,195 +734,6 @@ func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []Stop
 	return stoppages
 }
 
-// GetMachineReporting retrieves shift summary and downtime for a machine
-func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*ReportingResponse, error) {
-	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
-	if err != nil {
-		log.Printf("Database unavailable for %s, using mock data", machine.ID)
-		return a.getMockReporting(machine), nil
-	}
-
-	resp := &ReportingResponse{
-		MachineID:   machine.ID,
-		MachineName: machine.Name,
-		ShiftType:   "DAY",
-		ShiftStart:  time.Now(),
-		Stoppages:   []StoppageInfo{},
-	}
-
-	// Query shift_summaries for current/recent shift
-	shiftTable := machine.Database.Tables["shifts"]
-	if shiftTable == "" {
-		shiftTable = "shift_summaries"
-	}
-
-	query := fmt.Sprintf(`
-		SELECT shift_type, started_at, produced_count, target_count, 
-		       running_seconds, stopped_seconds, downtime_minutes
-		FROM %s
-		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
-		ORDER BY started_at DESC
-		LIMIT 1
-	`, shiftTable)
-
-	var runningSeconds, stoppedSeconds int
-	row := conn.QueryRow(query, machine.ID)
-	if err := row.Scan(&resp.ShiftType, &resp.ShiftStart, &resp.ProducedCount, &resp.TargetCount,
-		&runningSeconds, &stoppedSeconds, &resp.DowntimeMinutes); err != nil {
-		if err != sql.ErrNoRows {
-			log.Printf("Error querying %s reporting: %v", machine.ID, err)
-		}
-	}
-	
-	// Calculate uptime percentage from running vs stopped time
-	totalSeconds := runningSeconds + stoppedSeconds
-	if totalSeconds > 0 {
-		resp.Uptime = float64(runningSeconds) / float64(totalSeconds) * 100.0
-	}
-
-	// Query downtime_events to count stoppages for this machine today
-	downtimeCountQuery := fmt.Sprintf(`
-		SELECT COUNT(*)
-		FROM downtime_events
-		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
-	`)
-	countRow := conn.QueryRow(downtimeCountQuery, machine.ID)
-	if err := countRow.Scan(&resp.StoppageCount); err != nil {
-		log.Printf("Error counting stoppages for %s: %v", machine.ID, err)
-	}
-
-	// Query downtime_events for recent stoppages
-	downtimeTable := machine.Database.Tables["downtime"]
-	if downtimeTable == "" {
-		downtimeTable = "downtime_events"
-	}
-
-	stoppageQuery := fmt.Sprintf(`
-		SELECT started_at, resolved_at, reason
-		FROM %s
-		WHERE machine = $1 AND started_at >= NOW() - INTERVAL '1 day'
-		ORDER BY started_at DESC
-		LIMIT 50
-	`, downtimeTable)
-
-	rows, err := conn.Query(stoppageQuery, machine.ID)
-	if err != nil {
-		log.Printf("Error querying %s stoppages: %v", machine.ID, err)
-	} else {
-		defer rows.Close()
-		for rows.Next() {
-			var stoppage StoppageInfo
-			var resolvedAt sql.NullTime
-			var reason sql.NullString
-
-			if err := rows.Scan(&stoppage.StartTime, &resolvedAt, &reason); err != nil {
-				log.Printf("Error scanning stoppage: %v", err)
-				continue
-			}
-
-			if resolvedAt.Valid {
-				stoppage.EndTime = resolvedAt.Time
-				stoppage.DurationMin = int(resolvedAt.Time.Sub(stoppage.StartTime).Minutes())
-				stoppage.Status = "resolved"
-			} else {
-				stoppage.Status = "active"
-			}
-
-			if reason.Valid {
-				stoppage.FaultDesc = reason.String
-			}
-
-			resp.Stoppages = append(resp.Stoppages, stoppage)
-		}
-	}
-
-	return resp, nil
-}
-
-// GetMachineAnalytics retrieves MTBF, OEE, and fault trend data
-func (a *Aggregator) GetMachineAnalytics(machine *Machine, periodDays int) (*AnalyticsResponse, error) {
-	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
-	if err != nil {
-		log.Printf("Database unavailable for %s, using mock data", machine.ID)
-		return a.getMockAnalytics(machine, periodDays), nil
-	}
-
-	resp := &AnalyticsResponse{
-		MachineID:      machine.ID,
-		MachineName:    machine.Name,
-		MTBF:           0.0,
-		MTBFTrend:      "→ stable",
-		OEE:            75.0,
-		Availability:   90.0,
-		Performance:    85.0,
-		Quality:        100.0,
-		FaultFrequency: make(map[string]interface{}),
-		PeriodDays:     periodDays,
-	}
-
-	// Query shift_summaries to calculate OEE
-	shiftTable := machine.Database.Tables["shifts"]
-	if shiftTable == "" {
-		shiftTable = "shift_summaries"
-	}
-
-	query := fmt.Sprintf(`
-		SELECT 
-			AVG((running_seconds::float / (running_seconds + stopped_seconds + held_seconds)) * 100) as availability,
-			AVG((produced_count::float / NULLIF(target_count, 0)) * 100) as performance,
-			100.0 as quality
-		FROM %s
-		WHERE shift_start >= NOW() - INTERVAL '%d days'
-	`, shiftTable, periodDays)
-
-	row := conn.QueryRow(query)
-	if err := row.Scan(&resp.Availability, &resp.Performance, &resp.Quality); err != nil {
-		log.Printf("Warning: Error querying analytics for %s: %v", machine.ID, err)
-	}
-
-	// Calculate OEE = Availability × Performance × Quality
-	resp.OEE = (resp.Availability / 100.0) * (resp.Performance / 100.0) * (resp.Quality / 100.0) * 100.0
-
-	// Query fault frequency
-	downtimeTable := machine.Database.Tables["downtime"]
-	if downtimeTable == "" {
-		downtimeTable = "downtime_events"
-	}
-
-	faultQuery := fmt.Sprintf(`
-		SELECT fault_code, COUNT(*) as count
-		FROM %s
-		WHERE started_at >= NOW() - INTERVAL '%d days'
-		GROUP BY fault_code
-		ORDER BY count DESC
-		LIMIT 10
-	`, downtimeTable, periodDays)
-
-	faultRows, err := conn.Query(faultQuery)
-	if err != nil {
-		log.Printf("Warning: Error querying fault frequency for %s: %v", machine.ID, err)
-	} else {
-		defer faultRows.Close()
-		faultMap := make(map[string]int)
-		for faultRows.Next() {
-			var code string
-			var count int
-			if err := faultRows.Scan(&code, &count); err != nil {
-				continue
-			}
-			faultMap[code] = count
-		}
-		// Convert map[string]int to map[string]interface{}
-		respFaultMap := make(map[string]interface{})
-		for k, v := range faultMap {
-			respFaultMap[k] = v
-		}
-		resp.FaultFrequency = respFaultMap
-	}
-
-	return resp, nil
-}
-
 // GetMaintenance retrieves maintenance data for a machine
 func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, error) {
 	resp := &MaintenanceResponse{
@@ -949,8 +746,7 @@ func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, err
 
 	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 	if err != nil {
-		log.Printf("Database unavailable for %s, using mock data", machine.ID)
-		return a.getMockMaintenance(machine), nil
+		return nil, fmt.Errorf("database %s unavailable for %s: %w", machine.Database.Name, machine.ID, err)
 	}
 
 	// Query fault_history
@@ -1007,235 +803,6 @@ func (a *Aggregator) GetMaintenance(machine *Machine) (*MaintenanceResponse, err
 	return resp, nil
 }
 
-// Mock data functions for local development/testing
-func (a *Aggregator) getMockDashboard(machine *Machine) *DashboardResponse {
-	statuses := []string{"RUNNING", "STOPPED", "HELD", "OFFLINE", "RUNNING", "STOPPED"}
-	rates := []float64{120.5, 95.3, 110.2, 0, 2112.0, 1908.0}  // Cans/min for f820,frb,hmps; Pouches/hr for vp1,vp2
-	runtimes := []int{465, 420, 480, 0, 450, 420}              // Minutes
-	downtimes := []int{45, 60, 30, 0, 50, 60}                  // Minutes
-	efficiencies := []float64{91.2, 87.5, 94.1, 0, 85.3, 80.1} // Percentage
-
-	statusIdx := 0
-	if machine.ID == "filler_rebuilt" {
-		statusIdx = 1
-	} else if machine.ID == "hmps" {
-		statusIdx = 2
-	} else if machine.ID == "vp1" {
-		statusIdx = 4
-	} else if machine.ID == "vp2" {
-		statusIdx = 5
-	}
-
-	// VP1/VP2 measure in pouches; others in cans/cases
-	produced := int64(1250 + len(machine.ID)*50)
-	total := int64(125420 + len(machine.ID)*1000)
-	if machine.ID == "vp1" {
-		produced = int64(1575 + len(machine.ID)*40) // More pouches per shift
-		total = int64(98750 + len(machine.ID)*900)
-	} else if machine.ID == "vp2" {
-		produced = int64(1350 + len(machine.ID)*35)
-		total = int64(105600 + len(machine.ID)*950)
-	}
-
-	return &DashboardResponse{
-		MachineID:     machine.ID,
-		MachineName:   machine.Name,
-		Status:        statuses[statusIdx],
-		Rate:          rates[statusIdx],
-		ProducedShift: produced,
-		TotalCounter:  total,
-		Runtime:       runtimes[statusIdx],
-		Downtime:      downtimes[statusIdx],
-		Efficiency:    efficiencies[statusIdx],
-		LastUpdated:   time.Now().UTC(),
-	}
-}
-
-func (a *Aggregator) getMockReporting(machine *Machine) *ReportingResponse {
-	now := time.Now()
-	shiftStart := now.Add(-8 * time.Hour)
-
-	stoppages := []StoppageInfo{
-		{
-			StartTime:   shiftStart.Add(2 * time.Hour),
-			EndTime:     shiftStart.Add(2*time.Hour + 15*time.Minute),
-			FaultCode:   "E001",
-			FaultDesc:   "Pressure sensor malfunction",
-			DurationMin: 15,
-			Status:      "resolved",
-		},
-		{
-			StartTime:   shiftStart.Add(5 * time.Hour),
-			EndTime:     shiftStart.Add(5*time.Hour + 8*time.Minute),
-			FaultCode:   "E004",
-			FaultDesc:   "Conveyor belt jam",
-			DurationMin: 8,
-			Status:      "resolved",
-		},
-		{
-			StartTime:   shiftStart.Add(6 * time.Hour),
-			EndTime:     time.Time{},
-			FaultCode:   "E002",
-			FaultDesc:   "Temperature control failure",
-			DurationMin: 0,
-			Status:      "active",
-		},
-	}
-
-	return &ReportingResponse{
-		MachineID:       machine.ID,
-		MachineName:     machine.Name,
-		ShiftType:       "DAY",
-		ShiftStart:      shiftStart,
-		ProducedCount:   1250,
-		TargetCount:     1400,
-		Uptime:          94.5,
-		DowntimeMinutes: 45,
-		StoppageCount:   3,
-		Stoppages:       stoppages,
-	}
-}
-
-func (a *Aggregator) getMockAnalytics(machine *Machine, periodDays int) *AnalyticsResponse {
-	faultFreq := map[string]interface{}{
-		"E001": 5,
-		"E002": 3,
-		"E004": 8,
-		"E005": 2,
-	}
-
-	return &AnalyticsResponse{
-		MachineID:      machine.ID,
-		MachineName:    machine.Name,
-		MTBF:           168.5,
-		MTBFTrend:      "↑ improving",
-		OEE:            78.9,
-		Availability:   95.2,
-		Performance:    82.1,
-		Quality:        100.0,
-		FaultFrequency: faultFreq,
-		PeriodDays:     periodDays,
-	}
-}
-
-func (a *Aggregator) getMockMaintenance(machine *Machine) *MaintenanceResponse {
-	faultHistory := []FaultRecord{
-		{
-			ID:          1,
-			Timestamp:   time.Now().Add(-48 * time.Hour),
-			Code:        "E001",
-			Description: "Pressure sensor malfunction",
-			DurationMin: 15,
-			Status:      "resolved",
-			Notes:       "Replaced sensor, recalibrated",
-		},
-		{
-			ID:          2,
-			Timestamp:   time.Now().Add(-72 * time.Hour),
-			Code:        "E004",
-			Description: "Conveyor belt jam",
-			DurationMin: 8,
-			Status:      "resolved",
-			Notes:       "Cleared jam, inspected belt",
-		},
-		{
-			ID:          3,
-			Timestamp:   time.Now().Add(-120 * time.Hour),
-			Code:        "E002",
-			Description: "Temperature control failure",
-			DurationMin: 22,
-			Status:      "resolved",
-			Notes:       "Thermostat replaced",
-		},
-	}
-
-	maintenanceLogs := []MaintenanceLog{
-		{
-			ID:         1,
-			Date:       time.Now().Add(-24 * time.Hour),
-			Type:       "PREVENTIVE",
-			Technician: "John Smith",
-			Summary:    "Weekly maintenance inspection",
-			Details:    "Checked all seals, lubricated bearings, cleaned filters",
-		},
-		{
-			ID:         2,
-			Date:       time.Now().Add(-168 * time.Hour),
-			Type:       "CORRECTIVE",
-			Technician: "Sarah Jones",
-			Summary:    "Motor bearing replacement",
-			Details:    "Primary motor bearing showed excessive wear, replaced with new unit",
-		},
-	}
-
-	spareParts := []SparePart{
-		{
-			PartNumber:   "PS-2401",
-			Description:  "Pressure sensor assembly",
-			OnHand:       8,
-			ReorderPoint: 5,
-			Status:       "in_stock",
-			Supplier:     "Automation Direct",
-		},
-		{
-			PartNumber:   "CB-1200",
-			Description:  "Conveyor belt (standard)",
-			OnHand:       2,
-			ReorderPoint: 3,
-			Status:       "low_stock",
-			Supplier:     "ConveyTech Industries",
-		},
-		{
-			PartNumber:   "FLT-A50",
-			Description:  "Air filter assembly",
-			OnHand:       15,
-			ReorderPoint: 10,
-			Status:       "in_stock",
-			Supplier:     "FilterPro",
-		},
-	}
-
-	equipmentHealth := &EquipmentHealth{
-		Status:       "fair",
-		OverallScore: 72,
-		Components: map[string]ComponentHealth{
-			"Motor": {
-				Score:  85,
-				Status: "good",
-				Notes:  "Bearing temperature normal",
-			},
-			"Pump": {
-				Score:  65,
-				Status: "fair",
-				Notes:  "Slight vibration detected, schedule maintenance",
-			},
-			"Sensors": {
-				Score:  90,
-				Status: "good",
-				Notes:  "All sensors calibrated",
-			},
-			"Seals": {
-				Score:  60,
-				Status: "fair",
-				Notes:  "Minor leakage detected",
-			},
-		},
-		PredictiveAlerts: []string{
-			"Pump bearing may fail within 7 days - schedule replacement",
-			"Seal maintenance recommended",
-		},
-	}
-
-	return &MaintenanceResponse{
-		MachineID:       machine.ID,
-		MachineName:     machine.Name,
-		FaultHistory:    faultHistory,
-		MaintenanceLogs: maintenanceLogs,
-		SpareParts:      spareParts,
-		EquipmentHealth: *equipmentHealth,
-	}
-}
-
 // ConnectNATS connects to the NATS broker and subscribes to machine topics
 func (a *Aggregator) ConnectNATS(natsURL string, machines []*Machine) error {
 	conn, err := natsgo.Connect(natsURL,
@@ -1270,6 +837,14 @@ func (a *Aggregator) ConnectNATS(natsURL string, machines []*Machine) error {
 	}
 
 	return nil
+}
+
+// lastNATSSeen returns when the last NATS message for machineID arrived.
+func (a *Aggregator) lastNATSSeen(machineID string) (time.Time, bool) {
+	a.natsMutex.RLock()
+	defer a.natsMutex.RUnlock()
+	seen, ok := a.natsSeen[machineID]
+	return seen, ok
 }
 
 // handleNATSMessage processes an incoming NATS message and updates the cache
