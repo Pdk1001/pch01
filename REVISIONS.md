@@ -6,7 +6,7 @@
 
 ## ⚡ Current Status
 - **Latest verification:** Real-data dashboard and publisher fix (2026-12-17 15:18 SAST)
-- **Local changes:** Committed and pushed (`27caa8b`, `76a8803`, `f3b0ea6`, `35eeddf`, `809c396`). Not merged to `master`. Not deployed.
+- **Local changes:** Committed and pushed (`27caa8b`, `76a8803`, `f3b0ea6`, `35eeddf`, `809c396`, `9652d07`). Not merged to `master`. Not deployed.
 - **Dashboard:** Real data only. No mock fallback, no `production_metrics`; OFFLINE without live NATS. Analytics: availability and MTBF; OEE, performance, quality and targets null.
 - **Fillers:** Live over NATS; shift figures from the monitors. Filler 820 PLC accumulators still 0 (`LastACC` bug).
 - **HMPS:** Live over NATS. Stoppages with fault reasons from a local HMPS DowntimeTracker (:8085). Production tracker on .8 has recorded nothing since 2026-09-04.
@@ -33,6 +33,7 @@ The dashboard fell back to mock data when a database was unreachable, Analytics 
 - gologix_publisher reconnects before polling and no longer panics on a nil client (test added).
 - HMPS page shows product type (`Recipe_Indicator`) and carton format (`Current_Product`, newly published); names in `machines.json` (`35eeddf`).
 - HMPS publisher sends `HMPS_CURRENT_RECIPE` as an Integer, so tracker daily reports get the recipe name (`809c396`).
+- HMPS Analytics includes the current production day from live timers; targets shown only with figures; header year 4 digits (`9652d07`).
 
 ### ⚠️ Remaining
 

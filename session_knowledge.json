@@ -233,6 +233,32 @@
                          "title":  "HMPS_CURRENT_RECIPE is an INT",
                          "context":  "",
                          "is_resolved":  true
+                     },
+                     {
+                         "id":  "e1b57b20-72aa-4723-83f2-c3f30a54b875",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 16:00:13",
+                         "created_at":  "2026-12-17 16:00:13",
+                         "description":  "hmps_daily_reports is written only at the 07:00 night-to-day change, so it stays empty until the tracker runs with live HMPS data across 07:00. The controller clears both shifts' timers for the new production day at 07:00, so live DS+NS timers are exactly the current day; Analytics uses them since 9652d07.",
+                         "title":  "HMPS daily reports only at 07:00",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "06de1584-3aa4-47db-9104-bda31afed6f9",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 16:00:13",
+                         "created_at":  "2026-12-17 16:00:13",
+                         "description":  "At 15:57 the HMPS day timers summed to 8 h 49 min, about 8 minutes short of the time since 07:00 on the development PC.",
+                         "title":  "HMPS clock about 8 min off",
+                         "context":  "",
+                         "is_resolved":  false
                      }
                  ],
     "version":  "1.0.0",
@@ -298,7 +324,7 @@
                          "ended_at":  "2026-12-15 10:37:05"
                      },
                      {
-                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. .8 HMPS publisher found publishing empty messages (read-only). HMPS product type and carton format on the dashboard (35eeddf). HMPS_CURRENT_RECIPE published as Integer (809c396). Next: publisher log and route test on .8.",
+                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. .8 HMPS publisher found publishing empty messages (read-only). HMPS product type and carton format on the dashboard (35eeddf). HMPS_CURRENT_RECIPE published as Integer (809c396). HMPS Analytics live production day and page fixes (9652d07). Next: publisher log and route test on .8.",
                          "id":  "2b07b356-1ed7-4ee3-8b15-15817e544649",
                          "started_at":  "2026-12-17 08:30:07",
                          "pivot_name":  "Core Monitoring",
@@ -307,7 +333,7 @@
                          "created_at":  "2026-12-17 08:30:07",
                          "workspace_path":  "D:\\PCH01_Production",
                          "status":  "partial",
-                         "ended_at":  "2026-12-17 15:32:02"
+                         "ended_at":  "2026-12-17 16:00:13"
                      }
                  ],
     "blockers":  [
