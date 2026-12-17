@@ -220,6 +220,19 @@
                          "title":  "HMPS product running = type + carton format",
                          "context":  "",
                          "is_resolved":  false
+                     },
+                     {
+                         "id":  "84dc139b-e597-4fbf-a048-b6838808dabc",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 15:32:02",
+                         "created_at":  "2026-12-17 15:32:02",
+                         "description":  "tags.csv had HMPS_CURRENT_RECIPE as a disabled String; it is an INT copy of Recipe_Indicator used by downtime_tracker for hmps_daily_reports recipe names. Enabled as Integer in 809c396.",
+                         "title":  "HMPS_CURRENT_RECIPE is an INT",
+                         "context":  "",
+                         "is_resolved":  true
                      }
                  ],
     "version":  "1.0.0",
@@ -285,7 +298,7 @@
                          "ended_at":  "2026-12-15 10:37:05"
                      },
                      {
-                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. .8 HMPS publisher found publishing empty messages (read-only). HMPS product type and carton format on the dashboard (35eeddf). Next: publisher log and route test on .8.",
+                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. .8 HMPS publisher found publishing empty messages (read-only). HMPS product type and carton format on the dashboard (35eeddf). HMPS_CURRENT_RECIPE published as Integer (809c396). Next: publisher log and route test on .8.",
                          "id":  "2b07b356-1ed7-4ee3-8b15-15817e544649",
                          "started_at":  "2026-12-17 08:30:07",
                          "pivot_name":  "Core Monitoring",
@@ -294,7 +307,7 @@
                          "created_at":  "2026-12-17 08:30:07",
                          "workspace_path":  "D:\\PCH01_Production",
                          "status":  "partial",
-                         "ended_at":  "2026-12-17 15:29:41"
+                         "ended_at":  "2026-12-17 15:32:02"
                      }
                  ],
     "blockers":  [
