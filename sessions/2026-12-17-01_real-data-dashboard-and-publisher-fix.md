@@ -1,6 +1,6 @@
 # Session 2026-12-17-01: Real-Data Dashboard and Publisher Fix
 **Created:** 2026-12-17 08:30 SAST  
-**Last verified:** 2026-12-17 15:18 SAST  
+**Last verified:** 2026-12-17 15:22 SAST  
 **Status:** Partial. Local changes committed and pushed. Nothing was deployed.  
 **Author:** PCH01 Engineering Team
 
@@ -8,7 +8,7 @@
 
 ## Executive summary
 
-The unified dashboard now shows only real data. The mock-data fallback is gone. Analytics and Reporting are rebuilt on the real tables, and `production_metrics` is no longer read, because it only ever held seed rows. Those seed rows were the cause of the HMPS page showing STALE with a total counter of 98,700 and a last update of 2026-09-30. All seven `init.sql` seed rows were removed from `init.sql` and from the local databases. During the session the VP1 publisher crashed after a short network drop to the VP controller. The crash was traced to a nil client after a failed reconnect, then fixed and tested. The VP fallback without live NATS now shows OFFLINE and a correct pouches/hr rate. No controller writes. Nothing on 10.109.10.8 or .11 was touched.
+The unified dashboard now shows only real data. The mock-data fallback is gone. Analytics and Reporting are rebuilt on the real tables, and `production_metrics` is no longer read, because it only ever held seed rows. Those seed rows were the cause of the HMPS page showing STALE with a total counter of 98,700 and a last update of 2026-09-30. All seven `init.sql` seed rows were removed from `init.sql` and from the local databases. During the session the VP1 publisher crashed after a short network drop to the VP controller. The crash was traced to a nil client after a failed reconnect, then fixed and tested. The VP fallback without live NATS now shows OFFLINE and a correct pouches/hr rate. A read-only check of .8 found its HMPS publisher running but publishing empty messages, which is why the production tracker has logged no HMPS stops since 2026-09-04. No controller writes. Nothing on 10.109.10.8 or .11 was touched.
 
 ## Objective and outcome
 
@@ -42,6 +42,8 @@ The unified dashboard now shows only real data. The mock-data fallback is gone. 
 - 2026-12-17 15:06 SAST: VP1 publisher panicked (nil pointer in `BuildNATSMessage`) after a 10 s reconnect timeout to 10.109.99.120. VP2 reconnected in 2 s.
 - 2026-12-17 15:12 SAST: both VP publishers run the fixed build. The dashboard shows VP1 and VP2 RUNNING with fresh data.
 - 2026-12-17 15:16 SAST: a dashboard copy with no NATS (:9099) showed VP1 OFFLINE, 18,367 pouches, 267 min running, 119 min stopped, 69.2%, 4,124.3 pouches/hr (matches SQL; the old fallback gave about 68.5). VP2: 4,338.6 pouches/hr.
+- 2026-12-17 15:21 SAST, read-only on .8: a subscribe-only client (scratchpad `natspeek`, checked first on local NATS) listened to `plc.>` on `nats://10.109.10.8:4222` for 30 s. `plc.HMPS` arrives once a second, but every message is `{"topic":"plc.HMPS","timestamp":…,"tags":{}}`. The local publisher reading the same controller over eCatcher sends 180 tags. `plc.Filler820`, `plc.FillerRebuilt`, `plc.PCH01` and `plc.Retort1`–`6` all publish with data.
+- 2026-12-17 15:24 SAST, read-only on .8: tracker `:8085/api/health` is healthy, `/api/downtime/recent` is empty, and event 33 (2026-03-30) is still open. NATS monitoring on `:8222` did not answer.
 - 2026-12-17 15:18 SAST: live dashboard on :9000 runs `f3b0ea6`. All five machines live; VP1 4,103 and VP2 4,270 pouches/hr.
 
 ## Open issues and blockers
@@ -53,8 +55,11 @@ The unified dashboard now shows only real data. The mock-data fallback is gone. 
 - Today's local DAY shift rows opened at 08:48, not 07:00, so today's shift figures are partial.
 - The HMPS controller needs the Talk2m eCatcher VPN. The HMPS publisher lost it at 08:48 and was restarted at 12:54.
 - Not checked: whether `.11` databases hold the same seed rows (read-only check).
-- Carried forward: the .8 HMPS tracker has recorded nothing since 2026-09-04; Filler 820 `LastACC` PLC bug; publishers default to production NATS; the water STL is not downloaded and pulse inputs are held.
+- **.8 HMPS publisher publishes empty messages.** `hmps_ethernetip_publisher` skips any tag chunk whose read fails and still publishes ([main.go](../source/hmps_ethernetip_publisher/main.go), `pollAndBuild`). With every read failing, messages carry no tags, so the .8 tracker sees no stop signals. Most likely .8 has no route to 192.168.1.113 (reachable here only through Talk2m eCatcher). Not confirmed: the publisher log, version, config and a route test from .8 need someone on .8. A fix needs a VPN or route from .8 to the HMPS controller, which is a network change on .8.
+- The .8 VP feed (`plc.PCH01`) is not the repo's gologix_publisher: bare values, per-day shift arrays (e.g. `VP1_DS_Pouches[16]`), a `plc` field and no `machine` field. The reconnect fix (`76a8803`) does not apply to it as is. Which program publishes it is unknown.
+- The .8 clock is about 4 minutes ahead of the development PC (HMPS timestamps 15:25 at local 15:21).
+- Carried forward: the .8 HMPS tracker also needs the unwrap fix; Filler 820 `LastACC` PLC bug; publishers default to production NATS; the water STL is not downloaded and pulse inputs are held.
 
 ## Exact next action
 
-Check read-only on .8 whether the HMPS publisher service runs and can reach 192.168.1.113, and which gologix_publisher version runs for VP1/VP2 (read-only).
+On .8, with someone who has access: read the HMPS publisher log for read errors and test the route from .8 to 192.168.1.113. Identify the program that publishes `plc.PCH01` there.

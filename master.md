@@ -1,8 +1,8 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-12-17 15:18 SAST  
-**Last updated:** 2026-12-17 15:25 SAST  
+**Last verified:** 2026-12-17 15:24 SAST  
+**Last updated:** 2026-12-17 15:23 SAST  
 **Status:** Partial — real-data dashboard and publisher fix  
 **Owner:** PCH01 Production Monitoring
 
@@ -12,8 +12,8 @@
 
 - **Objective:** Show live, trustworthy data for every machine on the local unified dashboard (fillers, HMPS, VP1/VP2, water).
 - **Current state:** Partial at 2026-12-17 15:18 SAST. The dashboard shows real data only: mock fallback removed, `production_metrics` (seed rows only) no longer read, and Analytics/Reporting built on `shift_summaries`, `downtime_events` and `hmps_daily_reports`. Machines without live NATS show OFFLINE, VP1/VP2 included, with real shift figures and a pouches/hr rate. All `init.sql` seed rows removed from the file and the local databases. gologix_publisher no longer crashes after a failed PLC reconnect.
-- **Immediate next action:** Check read-only on .8 whether the HMPS publisher runs and reaches 192.168.1.113, and which gologix_publisher version runs for VP1/VP2.
-- **Active blockers:** .8 HMPS tracker has recorded nothing since 2026-09-04 and needs the unwrap fix. Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; RSLogix and a maintenance window). Publishers default to production NATS; run locally with `-nats nats://localhost:4222`. Water STL not downloaded; pulse inputs held. The HMPS controller needs the Talk2m eCatcher VPN. No controller writes and no production deployment.
+- **Immediate next action:** On .8, with someone who has access: read the HMPS publisher log for read errors, test the route from .8 to 192.168.1.113, and identify the program publishing `plc.PCH01`.
+- **Active blockers:** The .8 HMPS publisher runs but publishes empty messages (`"tags":{}`), so the .8 tracker has recorded nothing since 2026-09-04; most likely no route from .8 to 192.168.1.113. The .8 tracker also needs the unwrap fix. Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; RSLogix and a maintenance window). Publishers default to production NATS; run locally with `-nats nats://localhost:4222`. Water STL not downloaded; pulse inputs held. The HMPS controller needs the Talk2m eCatcher VPN. No controller writes and no production deployment.
 - **Git state (2026-12-17 15:25 SAST):** `27caa8b`, `76a8803`, `f3b0ea6` and closeout docs on `feature/phase-3-consolidation`, pushed to `origin` and `pch01`. Not merged to `master`.
 - **Safety constraints:** Treat `10.109.10.8` as live production. Reads only; no writes to STL or configuration.
 - **Work scope:** Development machine and local Docker containers.

@@ -36,7 +36,8 @@ The dashboard fell back to mock data when a database was unreachable, Analytics 
 
 - Page hides the rate of OFFLINE machines (VP fallback rate visible in the API only).
 - Publisher fix not deployed; startup still exits if the PLC is unreachable.
-- .8 HMPS tracker: no events since 2026-09-04.
+- .8 HMPS publisher runs but publishes empty messages (read-only check 15:21); likely no route to 192.168.1.113. .8 tracker has no events since 2026-09-04.
+- .8 VP feed is not the repo's gologix_publisher; .8 clock about 4 min fast.
 
 ### 📁 Session Record
 

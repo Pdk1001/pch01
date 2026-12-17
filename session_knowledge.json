@@ -194,6 +194,19 @@
                          "title":  "Dashboard never invents figures",
                          "context":  "",
                          "is_resolved":  false
+                     },
+                     {
+                         "id":  "ee7374f5-ebb8-4a80-88a0-39f014cca1b7",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 15:23:11",
+                         "created_at":  "2026-12-17 15:23:11",
+                         "description":  "Read-only NATS subscribe on .8: plc.HMPS arrives every second with empty tags; the publisher skips failed read chunks and still publishes. Other feeds carry data. The .8 VP feed is not the repo gologix_publisher. .8 clock about 4 min fast.",
+                         "title":  ".8 HMPS publisher sends empty messages",
+                         "context":  "",
+                         "is_resolved":  false
                      }
                  ],
     "version":  "1.0.0",
@@ -259,7 +272,7 @@
                          "ended_at":  "2026-12-15 10:37:05"
                      },
                      {
-                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. Next: .8 HMPS publisher and VP publisher version (read-only).",
+                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). VP fallback OFFLINE status and pouches/hr rate (f3b0ea6). Pushed. .8 HMPS publisher found publishing empty messages (read-only). Next: publisher log and route test on .8.",
                          "id":  "2b07b356-1ed7-4ee3-8b15-15817e544649",
                          "started_at":  "2026-12-17 08:30:07",
                          "pivot_name":  "Core Monitoring",
@@ -268,7 +281,7 @@
                          "created_at":  "2026-12-17 08:30:07",
                          "workspace_path":  "D:\\PCH01_Production",
                          "status":  "partial",
-                         "ended_at":  "2026-12-17 15:19:22"
+                         "ended_at":  "2026-12-17 15:23:11"
                      }
                  ],
     "blockers":  [
@@ -346,7 +359,7 @@
                          "blocked_until_date":  null,
                          "status":  "active",
                          "resolved_at":  null,
-                         "description":  "Production HMPS DowntimeTracker on .8 has no events since 2026-09-04 06:23. Check the .8 HMPS publisher and its route to 192.168.1.113 (read-only). .8 tracker also needs the unwrap fix.",
+                         "description":  "Production HMPS DowntimeTracker on .8 has no events since 2026-09-04 06:23. 2026-12-17: the .8 HMPS publisher runs but publishes empty messages (tags {}); likely no route from .8 to 192.168.1.113. Needs the publisher log and a route test on .8. .8 tracker also needs the unwrap fix.",
                          "created_at":  "2026-12-15 10:37:01",
                          "title":  ".8 HMPS stoppages stopped 2026-09-04"
                      },
