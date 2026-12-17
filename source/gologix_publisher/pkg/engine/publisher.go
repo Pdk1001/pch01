@@ -13,10 +13,29 @@ import (
 	"time"
 )
 
+// plcClient is the part of the PLC connection the poll loop uses.
+type plcClient interface {
+	BuildNATSMessage(topic string, machine string, tagDefs []types.TagDef) (*types.NATSMessage, error)
+	Disconnect() error
+}
+
+// connectPLC opens a PLC connection. It never returns a nil client with a
+// nil error.
+type connectPLC func(ctx context.Context, endpoint string) (plcClient, error)
+
+func connectOPCUA(ctx context.Context, endpoint string) (plcClient, error) {
+	c, err := opcua.NewClient(ctx, endpoint)
+	if err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
 // Publisher manages the OPC UA polling and NATS publishing lifecycle
 type Publisher struct {
 	config     *config.Config
-	opcClient  *opcua.Client
+	opcClient  plcClient // nil while disconnected
+	connect    connectPLC
 	natsClient *nats.Client
 	tags       []types.TagDef
 }
@@ -45,6 +64,7 @@ func NewPublisher(cfg *config.Config) (*Publisher, error) {
 
 	return &Publisher{
 		config:     cfg,
+		connect:    connectOPCUA,
 		natsClient: natsClient,
 		tags:       loadedTags,
 	}, nil
@@ -53,11 +73,11 @@ func NewPublisher(cfg *config.Config) (*Publisher, error) {
 // Run starts the publisher main loop
 func (p *Publisher) Run(ctx context.Context) error {
 	// Connect to OPC UA (will be retried in the loop if it fails)
-	var err error
-	p.opcClient, err = opcua.NewClient(ctx, p.config.OPC.Endpoint)
+	client, err := p.connect(ctx, p.config.OPC.Endpoint)
 	if err != nil {
 		return fmt.Errorf("failed to connect to OPC UA: %w", err)
 	}
+	p.opcClient = client
 
 	log.Printf("Connected to OPC UA at %s", p.config.OPC.Endpoint)
 
@@ -73,26 +93,8 @@ func (p *Publisher) Run(ctx context.Context) error {
 			return nil
 
 		case <-ticker.C:
-			// Poll PLC and build message
-			msg, err := p.opcClient.BuildNATSMessage(p.config.NATS.Topic, p.config.Machine.ID, p.tags)
-			if err != nil {
-				log.Printf("Poll error: %v — attempting PLC reconnect", err)
-				p.opcClient.Disconnect()
-
-				// Try to reconnect
-				p.opcClient, err = opcua.NewClient(ctx, p.config.OPC.Endpoint)
-				if err != nil {
-					log.Printf("PLC reconnect failed: %v — will retry next cycle", err)
-				} else {
-					log.Printf("PLC reconnected successfully")
-				}
-				continue
-			}
-
-			// Marshal to JSON
-			data, err := json.Marshal(msg)
-			if err != nil {
-				log.Printf("JSON marshal error: %v", err)
+			data, ok := p.poll(ctx)
+			if !ok {
 				continue
 			}
 
@@ -103,6 +105,44 @@ func (p *Publisher) Run(ctx context.Context) error {
 			}
 		}
 	}
+}
+
+// poll reads the PLC once and returns the marshalled message. While the PLC
+// is disconnected it tries one reconnect per call and skips the poll, so a
+// controller outage never leaves the loop calling a nil client.
+func (p *Publisher) poll(ctx context.Context) ([]byte, bool) {
+	if p.opcClient == nil {
+		client, err := p.connect(ctx, p.config.OPC.Endpoint)
+		if err != nil {
+			log.Printf("PLC reconnect failed: %v — will retry next cycle", err)
+			return nil, false
+		}
+		p.opcClient = client
+		log.Printf("PLC reconnected successfully")
+	}
+
+	msg, err := p.opcClient.BuildNATSMessage(p.config.NATS.Topic, p.config.Machine.ID, p.tags)
+	if err != nil {
+		log.Printf("Poll error: %v — attempting PLC reconnect", err)
+		p.opcClient.Disconnect()
+		p.opcClient = nil
+
+		client, err := p.connect(ctx, p.config.OPC.Endpoint)
+		if err != nil {
+			log.Printf("PLC reconnect failed: %v — will retry next cycle", err)
+			return nil, false
+		}
+		p.opcClient = client
+		log.Printf("PLC reconnected successfully")
+		return nil, false
+	}
+
+	data, err := json.Marshal(msg)
+	if err != nil {
+		log.Printf("JSON marshal error: %v", err)
+		return nil, false
+	}
+	return data, true
 }
 
 // Close closes all connections
