@@ -1,9 +1,9 @@
 # Project Master Context Ledger
 
 **Created:** 2026-10-12 08:55 SAST  
-**Last verified:** 2026-12-15 08:27 SAST  
-**Last updated:** 2026-12-15 10:40 SAST  
-**Status:** Partial — local HMPS stoppages and config fixes  
+**Last verified:** 2026-12-17 15:12 SAST  
+**Last updated:** 2026-12-17 15:20 SAST  
+**Status:** Partial — real-data dashboard and publisher fix  
 **Owner:** PCH01 Production Monitoring
 
 ---
@@ -11,22 +11,24 @@
 ## Active Context Anchor
 
 - **Objective:** Show live, trustworthy data for every machine on the local unified dashboard (fillers, HMPS, VP1/VP2, water).
-- **Current state:** Partial at 2026-12-15 08:27 SAST. Full stack runs locally, plus a local HMPS DowntimeTracker on :8085 that records HMPS stops with controller fault reasons; the HMPS page lists them. Sidebar statuses refresh. pch01_monitor on 8088, water history service on 8092. The dashboard still has a mock-data fallback.
-- **Immediate next action:** Remove the dashboard mock-data fallback (`getMockDashboard` in aggregator.go). Then check read-only on .8 whether the HMPS publisher runs and reaches 192.168.1.113.
-- **Active blockers:** .8 HMPS tracker has recorded nothing since 2026-09-04 and needs the unwrap fix. Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; RSLogix and a maintenance window). Publishers default to production NATS; run locally with `-nats nats://localhost:4222`. Water STL not downloaded; pulse inputs held. No controller writes and no production deployment.
-- **Git state (2026-12-15 10:40 SAST):** `4d5d854`, `92e4e80`, `0606838` and closeout docs on `feature/phase-3-consolidation`, pushed to `origin` and `pch01`. Not merged to `master`.
+- **Current state:** Partial at 2026-12-17 15:12 SAST. The dashboard shows real data only: mock fallback removed, `production_metrics` (seed rows only) no longer read, and Analytics/Reporting built on `shift_summaries`, `downtime_events` and `hmps_daily_reports`. Machines without live NATS show OFFLINE. All `init.sql` seed rows removed from the file and the local databases. gologix_publisher no longer crashes after a failed PLC reconnect.
+- **Immediate next action:** Check read-only on .8 whether the HMPS publisher runs and reaches 192.168.1.113, and which gologix_publisher version runs for VP1/VP2. Then fix the VP database fallback's guessed status and rate unit.
+- **Active blockers:** .8 HMPS tracker has recorded nothing since 2026-09-04 and needs the unwrap fix. Filler 820 shift accumulators stay 0 (PLC `LastACC` bug; RSLogix and a maintenance window). Publishers default to production NATS; run locally with `-nats nats://localhost:4222`. Water STL not downloaded; pulse inputs held. The HMPS controller needs the Talk2m eCatcher VPN. No controller writes and no production deployment.
+- **Git state (2026-12-17 15:20 SAST):** `27caa8b`, `76a8803` and closeout docs on `feature/phase-3-consolidation`, pushed to `origin` and `pch01`. Not merged to `master`.
 - **Safety constraints:** Treat `10.109.10.8` as live production. Reads only; no writes to STL or configuration.
 - **Work scope:** Development machine and local Docker containers.
 - **Relevant files:**
   - [unified_dashboard aggregator.go](./source/unified_dashboard/aggregator.go)
+  - [unified_dashboard reports.go](./source/unified_dashboard/reports.go)
+  - [gologix_publisher publisher.go](./source/gologix_publisher/pkg/engine/publisher.go)
   - [downtime_tracker stoppage_monitor.go](./source/downtime_tracker/monitor/stoppage_monitor.go)
   - [hmps_ethernetip_publisher main.go](./source/hmps_ethernetip_publisher/main.go)
   - [filler820_monitor main.go](./source/filler820_monitor/main.go)
   - [water_utilities_monitor main.go](./source/water_utilities_monitor/main.go)
   - [water-schema.sql](./docker/postgres/water-schema.sql)
   - [Docker compose](./docker-compose.yml)
-- **Last session:** [2026-12-15-01 HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md) (current)
-- **Last code revision:** `0606838` HMPS fault bits, tracker payload fix, dashboard stoppage list (2026-12-15)
+- **Last session:** [2026-12-17-01 Real-data dashboard and publisher fix](./sessions/2026-12-17-01_real-data-dashboard-and-publisher-fix.md) (current)
+- **Last code revision:** `76a8803` gologix_publisher survives a failed PLC reconnect (2026-12-17)
 
 ## Operating Rules
 
@@ -46,12 +48,14 @@
 - **2026-10-12:** Use a tiered context model: active ledger, lightweight revision entries, recent compact session summaries, monthly archives, and on-demand detailed history.
 - **2026-10-12:** Do not install a global Git hook or require special commit prefixes for context lifecycle management.
 - **2026-10-13:** Dashboard schema issues resolved by reconciling SQL queries to match actual pch01_monitor schema (shift_summaries and downtime_events).
+- **2026-12-17:** The dashboard never invents figures: no mock fallback, no seed data, OFFLINE without live NATS. Analytics reports availability and MTBF only; performance, quality, OEE and targets are null because no source records them. Plant shifts are 07:00/19:00 Africa/Johannesburg.
 - **2026-12-15:** pch01_monitor keeps 8088 (live on .11); water_utilities_monitor moves to 8092. BOOL arrays are read as packed words (gologix cannot read single BOOL elements). Downtime tracker unwraps `{value, quality}` payloads.
 - **2026-12-08:** Dashboard accepts NATS messages without a `machine` field; NATS data expires after 2 min, DB rows after 15 min are STALE. STRING tags stay disabled in publisher tag lists (gologix limitation).
 - **2026-11-02:** Water STL uses a positional `AOI_DateTimeNow` call and `Date_Time_Structure` members `.Day` and `.Month`. The dashboard reads MN02; it does not write tags.
 
 ## Recent Session Summaries
 
+- [2026-12-17-01 — Real-data dashboard and publisher fix](./sessions/2026-12-17-01_real-data-dashboard-and-publisher-fix.md)
 - [2026-12-15-01 — HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md)
 - [2026-12-08-01 — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
 - [2026-12-04-01 — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)
@@ -63,6 +67,7 @@
 
 ## History Index
 
+- [2026-12-17 15:12 SAST — Real-data dashboard and publisher fix](./sessions/2026-12-17-01_real-data-dashboard-and-publisher-fix.md)
 - [2026-12-15 08:27 SAST — HMPS stoppages and config fixes](./sessions/2026-12-15-01_hmps-stoppages-and-config-fixes.md)
 - [2026-12-08 14:49 SAST — Live filler and HMPS dashboard](./sessions/2026-12-08-01_live-filler-hmps-dashboard.md)
 - [2026-12-04 17:19 SAST — Commit and push water work](./sessions/2026-12-04-01_commit-and-push-water-work.md)

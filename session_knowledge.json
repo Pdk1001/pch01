@@ -155,6 +155,45 @@
                          "title":  "HMPS faults via packed words",
                          "context":  "",
                          "is_resolved":  false
+                     },
+                     {
+                         "id":  "c0986b6f-0d2b-4944-a568-6c7b69c3302a",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 15:14:44",
+                         "created_at":  "2026-12-17 15:14:44",
+                         "description":  "Nothing writes production_metrics; the dashboard showed init.sql seed rows (HMPS 98,700, 2026-09-30) as STALE data. Dashboard no longer reads it; seeds removed (27caa8b).",
+                         "title":  "production_metrics held only seed rows",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "307e6334-98f8-47d3-841c-33cbe2ae7ec9",
+                         "category":  "finding",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 15:14:44",
+                         "created_at":  "2026-12-17 15:14:44",
+                         "description":  "A failed reconnect left a nil client and the next poll panicked; VP1 died 2026-12-17 15:06. Fixed in 76a8803.",
+                         "title":  "gologix_publisher nil client after failed reconnect",
+                         "context":  "",
+                         "is_resolved":  false
+                     },
+                     {
+                         "id":  "4c73c5fd-5eb4-4103-8a19-2ee9a8e4b269",
+                         "category":  "decision",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "resolution_notes":  null,
+                         "timestamp":  "2026-12-17 15:14:44",
+                         "created_at":  "2026-12-17 15:14:44",
+                         "description":  "No mock fallback or seed data. OFFLINE without live NATS. Analytics reports availability and MTBF only; OEE, performance, quality and targets null.",
+                         "title":  "Dashboard never invents figures",
+                         "context":  "",
+                         "is_resolved":  false
                      }
                  ],
     "version":  "1.0.0",
@@ -218,6 +257,18 @@
                          "workspace_path":  "D:\\PCH01_Production",
                          "status":  "partial",
                          "ended_at":  "2026-12-15 10:37:05"
+                     },
+                     {
+                         "summary":  "Mock fallback removed, Analytics/Reporting on real tables, production_metrics no longer read, init.sql seeds removed and 7 local seed rows deleted (27caa8b). gologix_publisher reconnect crash fixed (76a8803). Pushed. Next: .8 HMPS publisher and VP publisher version (read-only), then VP fallback status/rate.",
+                         "id":  "2b07b356-1ed7-4ee3-8b15-15817e544649",
+                         "started_at":  "2026-12-17 08:30:07",
+                         "pivot_name":  "Core Monitoring",
+                         "session_id":  "2026-12-17-01",
+                         "objective":  "Remove dashboard mock-data fallback / real analytics and reporting",
+                         "created_at":  "2026-12-17 08:30:07",
+                         "workspace_path":  "D:\\PCH01_Production",
+                         "status":  "partial",
+                         "ended_at":  "2026-12-17 15:14:44"
                      }
                  ],
     "blockers":  [
@@ -301,16 +352,29 @@
                      },
                      {
                          "id":  "e7fadba9-4d79-4390-986e-11984a20bab9",
-                         "resolution":  null,
+                         "resolution":  "Removed in 27caa8b (2026-12-17-01).",
                          "severity":  "medium",
                          "pivot_name":  "",
                          "session_id":  "2026-12-15-01",
                          "blocked_until_date":  null,
-                         "status":  "active",
-                         "resolved_at":  null,
+                         "status":  "resolved",
+                         "resolved_at":  "2026-12-17 15:14:44",
                          "description":  "getMockDashboard still used when the database is unavailable. Today\u0027s objective; not started.",
                          "created_at":  "2026-12-15 10:37:03",
                          "title":  "Dashboard mock-data fallback"
+                     },
+                     {
+                         "id":  "2aa13b0d-fed7-4633-894e-8a74b29d3fc9",
+                         "resolution":  null,
+                         "severity":  "medium",
+                         "pivot_name":  "",
+                         "session_id":  "2026-12-17-01",
+                         "blocked_until_date":  null,
+                         "status":  "active",
+                         "resolved_at":  null,
+                         "description":  "Without live NATS, VP status is guessed from stopped_seconds and the rate is per minute but labelled pouches/hr.",
+                         "created_at":  "2026-12-17 15:14:44",
+                         "title":  "VP database fallback status and rate unit"
                      }
                  ],
     "pivots":  [

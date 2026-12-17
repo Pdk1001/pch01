@@ -5,12 +5,42 @@
 ---
 
 ## ⚡ Current Status
-- **Latest verification:** Local HMPS stoppages and config fixes (2026-12-15 08:27 SAST)
-- **Local changes:** Committed and pushed (`4d5d854`, `92e4e80`, `0606838`). Not merged to `master`. Not deployed.
+- **Latest verification:** Real-data dashboard and publisher fix (2026-12-17 15:12 SAST)
+- **Local changes:** Committed and pushed (`27caa8b`, `76a8803`). Not merged to `master`. Not deployed.
+- **Dashboard:** Real data only. No mock fallback, no `production_metrics`; OFFLINE without live NATS. Analytics: availability and MTBF; OEE, performance, quality and targets null.
 - **Fillers:** Live over NATS; shift figures from the monitors. Filler 820 PLC accumulators still 0 (`LastACC` bug).
 - **HMPS:** Live over NATS. Stoppages with fault reasons from a local HMPS DowntimeTracker (:8085). Production tracker on .8 has recorded nothing since 2026-09-04.
+- **VP1/VP2:** Live over NATS. gologix_publisher reconnect crash fixed locally.
 - **Ports:** pch01_monitor 8088; water_utilities_monitor moved to 8092.
 - **Water:** Unchanged; STL not downloaded, pulse inputs held.
+
+---
+
+## 📅 2026-12-17 15:12 | Real-data dashboard and publisher fix
+
+**Timestamp:** `[2026-12-17 15:12 SAST]`
+
+### ⚡ Context
+The dashboard fell back to mock data when a database was unreachable, Analytics and Reporting were mock, and fillers/HMPS without live NATS read `production_metrics`, which held only `init.sql` seed rows. The HMPS page showed STALE with a 98,700 counter from 2026-09-30. The VP1 publisher crashed after a short network drop.
+
+### ✅ What changed
+
+- Mock fallback removed; unreachable databases are errors.
+- `production_metrics` no longer read; fillers and HMPS show OFFLINE without live NATS.
+- Reporting reads the current plant shift; Analytics computes availability, MTBF and MTBF trend from real tables (new `reports.go`).
+- VP database fallback lists stoppages.
+- `init.sql` seed `INSERT`s removed; 7 seed rows deleted from local databases.
+- gologix_publisher reconnects before polling and no longer panics on a nil client (test added).
+
+### ⚠️ Remaining
+
+- VP fallback guesses status; rate unit mislabelled.
+- Publisher fix not deployed; startup still exits if the PLC is unreachable.
+- .8 HMPS tracker: no events since 2026-09-04.
+
+### 📁 Session Record
+
+- [2026-12-17-01 Real-data dashboard and publisher fix](sessions/2026-12-17-01_real-data-dashboard-and-publisher-fix.md)
 
 ---
 
