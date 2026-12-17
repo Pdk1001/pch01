@@ -1,6 +1,6 @@
 # Session 2026-12-17-01: Real-Data Dashboard and Publisher Fix
 **Created:** 2026-12-17 08:30 SAST  
-**Last verified:** 2026-12-17 15:12 SAST  
+**Last verified:** 2026-12-17 15:18 SAST  
 **Status:** Partial. Local changes committed and pushed. Nothing was deployed.  
 **Author:** PCH01 Engineering Team
 
@@ -8,12 +8,12 @@
 
 ## Executive summary
 
-The unified dashboard now shows only real data. The mock-data fallback is gone. Analytics and Reporting are rebuilt on the real tables, and `production_metrics` is no longer read, because it only ever held seed rows. Those seed rows were the cause of the HMPS page showing STALE with a total counter of 98,700 and a last update of 2026-09-30. All seven `init.sql` seed rows were removed from `init.sql` and from the local databases. During the session the VP1 publisher crashed after a short network drop to the VP controller. The crash was traced to a nil client after a failed reconnect, then fixed and tested. No controller writes. Nothing on 10.109.10.8 or .11 was touched.
+The unified dashboard now shows only real data. The mock-data fallback is gone. Analytics and Reporting are rebuilt on the real tables, and `production_metrics` is no longer read, because it only ever held seed rows. Those seed rows were the cause of the HMPS page showing STALE with a total counter of 98,700 and a last update of 2026-09-30. All seven `init.sql` seed rows were removed from `init.sql` and from the local databases. During the session the VP1 publisher crashed after a short network drop to the VP controller. The crash was traced to a nil client after a failed reconnect, then fixed and tested. The VP fallback without live NATS now shows OFFLINE and a correct pouches/hr rate. No controller writes. Nothing on 10.109.10.8 or .11 was touched.
 
 ## Objective and outcome
 
 - **Objective:** Remove the dashboard mock-data fallback. Rewrite Analytics and Reporting on the real tables.
-- **Outcome:** Done. Dashboard and `init.sql` in `27caa8b`, publisher fix in `76a8803`. Both pushed to `origin` and `pch01`.
+- **Outcome:** Done. Dashboard and `init.sql` in `27caa8b`, publisher fix in `76a8803`, VP fallback fix in `f3b0ea6`. Both pushed to `origin` and `pch01`.
 
 ## Decisions
 
@@ -22,6 +22,7 @@ The unified dashboard now shows only real data. The mock-data fallback is gone. 
 - Reporting uses the plant shift (07:00 to 19:00 and 19:00 to 07:00, Africa/Johannesburg). Fillers and VP read the latest `shift_summaries` row started within 13 h. HMPS reads NATS shift tags plus tracker stops.
 - Analytics reports availability and MTBF only. Performance, quality, OEE and targets are null, with notes, because no source records them. Filler stops are FAULT events. VP stops are `SUM(stoppage_count)`. HMPS uses `hmps_daily_reports` (idle time counts as not running) plus tracker events.
 - `init.sql` has no seed `INSERT`s. New databases start empty.
+- Without live NATS, VP1/VP2 also show OFFLINE with the last NATS time. Their fallback rate is pouches per hour of running time from the open shift row (started within 13 h), the same calculation as the live path. The page still shows "—" for the rate of any OFFLINE machine.
 - gologix_publisher reconnects at the start of each poll when it has no client, and skips the poll if that fails. Startup behaviour is unchanged: it still exits if the first connection fails.
 
 ## Files changed
@@ -29,20 +30,23 @@ The unified dashboard now shows only real data. The mock-data fallback is gone. 
 - `source/unified_dashboard/aggregator.go`, `models.go`, `main_test.go`, new `reports.go`; `web/js/analytics.js`, `dashboard.js`, `reporting.js` (`27caa8b`)
 - `docker/postgres/init.sql`: seed `INSERT`s removed (`27caa8b`)
 - `source/gologix_publisher/pkg/engine/publisher.go`, new `publisher_test.go` (`76a8803`)
+- `source/unified_dashboard/aggregator.go`, `main_test.go`: VP fallback status, rate and shift row (`f3b0ea6`)
 - Local Docker only, not in git: 5 seed rows deleted from `production_metrics` (filler820 3, filler_rebuilt 1, hmps 1) and 2 from `pch01_production.shift_summaries` (ids 1 and 2, lowercase `vp1`/`vp2`, 2026-09-30). Each delete was guarded by a row count.
 
 ## Tests and verification
 
-- `go vet` and `go test` pass for `unified_dashboard` and `gologix_publisher/pkg/engine`. New tests: `TestCurrentPlantShift`, `TestPeriodTotals`, `TestMTBFTrend`, `TestPollSurvivesFailedReconnect`. `node --check` passes for the three page scripts.
+- `go vet` and `go test` pass for `unified_dashboard` and `gologix_publisher/pkg/engine`. New tests: `TestCurrentPlantShift`, `TestPeriodTotals`, `TestMTBFTrend`, `TestPollSurvivesFailedReconnect`, `TestPerHour`. `node --check` passes for the three page scripts.
 - Analytics was checked against SQL over 30 days. Filler 820: availability 20.5%, MTBF 2.0 h. Filler Rebuilt: 7.1%. VP1: 41.1%, 72 stops. VP2: 23.9%, 137 stops. HMPS: null, because local `hmps_daily_reports` is empty.
 - A copy of the dashboard with no NATS on :9099 showed fillers and HMPS OFFLINE with no counter. VP fell back to shift rows and listed 32 and 35 stops.
 - 2026-12-17 12:58 SAST: live dashboard on :9000 showed HMPS IDLE, 1,638 cases in the shift, total counter 1,393,163.
 - 2026-12-17 15:06 SAST: VP1 publisher panicked (nil pointer in `BuildNATSMessage`) after a 10 s reconnect timeout to 10.109.99.120. VP2 reconnected in 2 s.
 - 2026-12-17 15:12 SAST: both VP publishers run the fixed build. The dashboard shows VP1 and VP2 RUNNING with fresh data.
+- 2026-12-17 15:16 SAST: a dashboard copy with no NATS (:9099) showed VP1 OFFLINE, 18,367 pouches, 267 min running, 119 min stopped, 69.2%, 4,124.3 pouches/hr (matches SQL; the old fallback gave about 68.5). VP2: 4,338.6 pouches/hr.
+- 2026-12-17 15:18 SAST: live dashboard on :9000 runs `f3b0ea6`. All five machines live; VP1 4,103 and VP2 4,270 pouches/hr.
 
 ## Open issues and blockers
 
-- The VP database fallback guesses status (STOPPED whenever the shift has stopped time). Its rate is pouches per minute but labelled pouches per hour.
+- The page hides the rate of OFFLINE machines, so the VP fallback's shift-average rate is visible only in the API.
 - The fixed gologix_publisher is not deployed. Check which version runs in production before relying on it there.
 - gologix_publisher still exits if the controller is unreachable at startup.
 - Local `hmps_daily_reports` is empty, so HMPS Analytics is null locally.
@@ -53,4 +57,4 @@ The unified dashboard now shows only real data. The mock-data fallback is gone. 
 
 ## Exact next action
 
-Check read-only on .8 whether the HMPS publisher service runs and can reach 192.168.1.113, and which gologix_publisher version runs for VP1/VP2. Then fix the VP fallback status and rate unit.
+Check read-only on .8 whether the HMPS publisher service runs and can reach 192.168.1.113, and which gologix_publisher version runs for VP1/VP2 (read-only).
