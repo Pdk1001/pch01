@@ -419,19 +419,25 @@ func (a *Aggregator) getRecentHMPSStoppages(machine *Machine, conn *sql.DB) []St
 	return a.hmpsStoppages(machine, conn, now.Add(-24*time.Hour), now, dashboardStoppageLimit)
 }
 
-// hmpsStoppages lists the HMPS stops that started in [from, to), newest first.
+// hmpsStoppages lists the HMPS stops that overlap [from, to), newest first.
+// See openStopLookback for stops with no end.
 func (a *Aggregator) hmpsStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
 	loc := plantLocation()
 	rows, err := conn.Query(`
-		SELECT stoppage_start_time, stoppage_end_time, duration_seconds,
-		       reason_category, reason_detail
-		FROM downtime_events
-		WHERE equipment_name = 'HMPS'
-		  AND stoppage_start_time >= $1
-		  AND stoppage_start_time < $2
-		ORDER BY stoppage_start_time DESC
+		SELECT d.stoppage_start_time, d.stoppage_end_time, d.duration_seconds,
+		       d.reason_category, d.reason_detail
+		FROM downtime_events d
+		WHERE d.equipment_name = 'HMPS'
+		  AND d.stoppage_start_time < $2
+		  AND (d.stoppage_start_time >= $1
+		       OR d.stoppage_end_time > $1
+		       OR (d.stoppage_end_time IS NULL AND d.stoppage_start_time >= $4
+		           AND NOT EXISTS (SELECT 1 FROM downtime_events later
+		                           WHERE later.equipment_name = 'HMPS'
+		                             AND later.stoppage_start_time > d.stoppage_start_time)))
+		ORDER BY d.stoppage_start_time DESC
 		LIMIT $3
-	`, wallClock(from.In(loc)), wallClock(to.In(loc)), limit)
+	`, wallClock(from.In(loc)), wallClock(to.In(loc)), limit, wallClock(from.Add(-openStopLookback).In(loc)))
 	if err != nil {
 		log.Printf("Error querying %s stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}
@@ -511,14 +517,21 @@ func (a *Aggregator) getRecentFillerStoppages(machine *Machine, conn *sql.DB) []
 }
 
 // fillerStoppages lists the filler stops that started in [from, to), newest first.
+// fillerStoppages lists the filler stops that overlap [from, to), newest
+// first. See openStopLookback for stops with no end.
 func (a *Aggregator) fillerStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
 	rows, err := conn.Query(`
-		SELECT started_at, ended_at, duration_seconds, stop_reason, seq_fault_code, fault_description
-		FROM downtime_events
-		WHERE started_at >= $1 AND started_at < $2
-		ORDER BY started_at DESC
+		SELECT d.started_at, d.ended_at, d.duration_seconds, d.stop_reason, d.seq_fault_code, d.fault_description
+		FROM downtime_events d
+		WHERE d.started_at < $2
+		  AND (d.started_at >= $1
+		       OR d.ended_at > $1
+		       OR (d.ended_at IS NULL AND d.started_at >= $4
+		           AND NOT EXISTS (SELECT 1 FROM downtime_events later
+		                           WHERE later.started_at > d.started_at)))
+		ORDER BY d.started_at DESC
 		LIMIT $3
-	`, from, to, limit)
+	`, from, to, limit, from.Add(-openStopLookback))
 	if err != nil {
 		log.Printf("Error querying %s filler stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}
@@ -690,23 +703,30 @@ func (a *Aggregator) getRecentVPStoppages(machine *Machine, conn *sql.DB) []Stop
 	return a.vpStoppages(machine, conn, now.Add(-24*time.Hour), now, dashboardStoppageLimit)
 }
 
-// vpStoppages lists the VP1/VP2 stops that started in [from, to), newest first.
+// vpStoppages lists the VP1/VP2 stops that overlap [from, to), newest first.
 func (a *Aggregator) vpStoppages(machine *Machine, conn *sql.DB, from, to time.Time, limit int) []StoppageInfo {
 	downtimeTable := machine.Database.Tables["downtime"]
 	if downtimeTable == "" {
 		downtimeTable = "downtime_events"
 	}
 
+	// Stops that overlap [from, to); see openStopLookback for stops with no end.
 	query := fmt.Sprintf(`
-		SELECT started_at, COALESCE(ended_at, resolved_at), duration_seconds, reason
-		FROM %s
-		WHERE LOWER(machine) = LOWER($1)
-		  AND started_at >= $2 AND started_at < $3
-		ORDER BY started_at DESC
+		SELECT d.started_at, COALESCE(d.ended_at, d.resolved_at), d.duration_seconds, d.reason
+		FROM %[1]s d
+		WHERE LOWER(d.machine) = LOWER($1)
+		  AND d.started_at < $3
+		  AND (d.started_at >= $2
+		       OR COALESCE(d.ended_at, d.resolved_at) > $2
+		       OR (COALESCE(d.ended_at, d.resolved_at) IS NULL AND d.started_at >= $5
+		           AND NOT EXISTS (SELECT 1 FROM %[1]s later
+		                           WHERE LOWER(later.machine) = LOWER(d.machine)
+		                             AND later.started_at > d.started_at)))
+		ORDER BY d.started_at DESC
 		LIMIT $4
 	`, downtimeTable)
 
-	rows, err := conn.Query(query, machine.ID, from, to, limit)
+	rows, err := conn.Query(query, machine.ID, from, to, limit, from.Add(-openStopLookback))
 	if err != nil {
 		log.Printf("Error querying %s dashboard stoppages: %v", machine.ID, err)
 		return []StoppageInfo{}

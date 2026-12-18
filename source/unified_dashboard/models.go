@@ -113,11 +113,17 @@ type ReportingResponse struct {
 	MachineID   string    `json:"machine_id"`
 	MachineName string    `json:"machine_name"`
 	ShiftType   string    `json:"shift_type"` // DAY, NIGHT
+	ShiftDate   string    `json:"shift_date"` // YYYY-MM-DD the shift starts on
 	ShiftStart  time.Time `json:"shift_start"`
-	// ShiftDataAvailable is false when the current shift has no real source
-	// (no shift row, no live controller figures). ProducedCount, Uptime and
+	ShiftEnd    time.Time `json:"shift_end"`
+	// CurrentShift is true while the shift is running: its figures are so far.
+	CurrentShift bool `json:"current_shift"`
+	// ShiftDataAvailable is false when the shift has no real source (no shift
+	// row, daily report or live controller figures). ProducedCount, Uptime and
 	// DowntimeMinutes are then zero and the page shows "—".
-	ShiftDataAvailable bool    `json:"shift_data_available"`
+	ShiftDataAvailable bool `json:"shift_data_available"`
+	// DataSource names where the shift figures come from, when there are any.
+	DataSource         string  `json:"data_source,omitempty"`
 	ProducedCount      int64   `json:"produced_count"`
 	CountUnit          string  `json:"count_unit"`
 	TargetCount        *int64  `json:"target_count"` // null: no machine records a shift target yet

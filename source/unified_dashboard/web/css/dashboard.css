@@ -653,3 +653,151 @@ tr:hover {
         gap: var(--spacing-sm);
     }
 }
+
+/* ============================================================
+   Reporting: shift picker, report heading, print layout
+   ============================================================ */
+
+.report-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+}
+
+.report-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-secondary);
+}
+
+.report-field input,
+.report-field select {
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-light);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--border-radius);
+    color-scheme: dark;
+}
+
+.report-controls-gap {
+    flex: 1;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.report-message {
+    min-height: 18px;
+    margin-bottom: var(--spacing-sm);
+    font-size: 13px;
+    color: var(--color-warning);
+}
+
+.report-headline h3 {
+    font-size: 20px;
+}
+
+.report-subline {
+    margin-top: var(--spacing-xs);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    :root {
+        --color-bg-dark: #fff;
+        --color-bg-darker: #fff;
+        --color-bg-light: #fff;
+        --color-text-primary: #000;
+        --color-text-secondary: #444;
+    }
+
+    /* Let the page flow onto paper. Views keep their own display, so only
+       the open one prints. */
+    html, body, .app-shell, .app-layout, .app-main {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .view-content {
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .app-header, .app-sidebar, .breadcrumb, .report-controls, .report-message,
+    .loading-spinner, .error-message, #loadingSpinner, #errorMessage {
+        display: none !important;
+    }
+
+    .view-content {
+        padding: 0 !important;
+    }
+
+    .print-only {
+        display: block;
+    }
+
+    .report-sheet {
+        padding: 0 !important;
+    }
+
+    .metric-card, table {
+        border: 1px solid #bbb !important;
+        box-shadow: none !important;
+    }
+
+    .metric-card {
+        break-inside: avoid;
+    }
+
+    /* A long stop list runs onto the next page; keep each heading with what follows. */
+    h2, h3 {
+        break-after: avoid;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    th, td {
+        color: #000 !important;
+        background: #fff !important;
+        border-bottom: 1px solid #ccc !important;
+        padding: 6px 8px !important;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+
+    .status-badge {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #666 !important;
+        padding: 2px 8px !important;
+    }
+}

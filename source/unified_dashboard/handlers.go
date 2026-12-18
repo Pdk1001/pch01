@@ -85,13 +85,10 @@ func (h *Handlers) getMachineDashboard(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(dashboard)
 }
 
-// getMachineReporting returns shift summary and downtime reports
+// getMachineReporting returns one shift's summary and stops: the shift given
+// by ?date=YYYY-MM-DD&shift=DAY|NIGHT, or the current shift without them.
 func (h *Handlers) getMachineReporting(w http.ResponseWriter, r *http.Request) {
 	machineID := r.PathValue("id")
-	dateRange := r.URL.Query().Get("range")
-	if dateRange == "" {
-		dateRange = "day"
-	}
 
 	machine := GetMachine(machineID)
 	if machine == nil {
@@ -101,7 +98,16 @@ func (h *Handlers) getMachineReporting(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reporting, err := h.agg.GetMachineReporting(machine, dateRange)
+	query := r.URL.Query()
+	shift, err := parseShift(query.Get("date"), query.Get("shift"), time.Now(), plantLocation())
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+		return
+	}
+
+	reporting, err := h.agg.GetMachineReporting(machine, shift)
 	if err != nil {
 		log.Printf("Error getting reporting for %s: %v", machineID, err)
 		w.Header().Set("Content-Type", "application/json")

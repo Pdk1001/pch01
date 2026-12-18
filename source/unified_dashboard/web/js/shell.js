@@ -192,7 +192,7 @@ class Shell {
                     contentLoader = Dashboard.render.bind(Dashboard);
                     break;
                 case 'reporting':
-                    endpoint = `/api/machines/${machineId}/reporting`;
+                    endpoint = Reporting.endpoint(machineId);
                     contentLoader = Reporting.render.bind(Reporting);
                     break;
                 case 'analytics':
@@ -214,7 +214,11 @@ class Shell {
             }
 
             const response = await fetch(endpoint);
-            if (!response.ok) throw new Error(`Failed to load ${subItemId} data`);
+            if (!response.ok) {
+                // The server explains refused requests, such as a shift that has not started.
+                const body = await response.json().catch(() => ({}));
+                throw new Error(body.error || `Failed to load ${subItemId} data`);
+            }
 
             const data = await response.json();
             
@@ -227,7 +231,11 @@ class Shell {
             }
         } catch (error) {
             console.error(`Error loading ${subItemId}:`, error);
-            this.showError(`Failed to load ${subItemId}`);
+            this.showLoading(false);
+            this.showError(`Failed to load ${subItemId}: ${error.message}`);
+            if (subItemId === 'reporting') {
+                Reporting.syncControls();
+            }
         }
     }
 
@@ -255,13 +263,11 @@ class Shell {
             });
         });
 
-        // Export buttons
-        document.getElementById('exportPDF')?.addEventListener('click', () => {
-            alert('PDF export coming soon');
-        });
-
-        document.getElementById('exportCSV')?.addEventListener('click', () => {
-            alert('CSV export coming soon');
+        // Report shift picker and exports
+        Reporting.setupControls(() => {
+            if (this.currentMachine && this.currentSubItem === 'reporting') {
+                this.loadSubItemContent(this.currentMachine, 'reporting');
+            }
         });
 
     }

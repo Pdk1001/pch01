@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PCH01 Production Monitoring Hub</title>
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/dashboard.css?v=3">
 </head>
 <body>
     <div class="app-shell">
@@ -78,9 +78,21 @@
                     <div class="reporting-container">
                         <h2>Shift Summary Report</h2>
                         <div class="report-controls">
-                            <button class="btn btn-primary" id="exportPDF">📄 Export PDF</button>
-                            <button class="btn btn-secondary" id="exportCSV">📊 Export CSV</button>
+                            <label class="report-field">Date
+                                <input type="date" id="reportDate">
+                            </label>
+                            <label class="report-field">Shift
+                                <select id="reportShift">
+                                    <option value="DAY">Day (07:00–19:00)</option>
+                                    <option value="NIGHT">Night (19:00–07:00)</option>
+                                </select>
+                            </label>
+                            <button class="btn btn-secondary" id="reportCurrent" type="button">Current shift</button>
+                            <span class="report-controls-gap"></span>
+                            <button class="btn btn-primary" id="exportPDF" type="button">📄 Export PDF</button>
+                            <button class="btn btn-secondary" id="exportCSV" type="button">📊 Export CSV</button>
                         </div>
+                        <div class="report-message" id="reportMessage" role="status"></div>
                         <div class="report-content" id="reportContent">
                             <!-- Populated by reporting.js -->
                         </div>
@@ -167,9 +179,9 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/shell.js?v=2"></script>
+    <script src="js/shell.js?v=3"></script>
     <script src="js/dashboard.js"></script>
-    <script src="js/reporting.js"></script>
+    <script src="js/reporting.js?v=2"></script>
     <script src="js/analytics.js"></script>
     <script src="js/maintenance.js"></script>
     <script src="js/utilities.js?v=6"></script>

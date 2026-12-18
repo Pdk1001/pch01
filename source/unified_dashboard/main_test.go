@@ -460,6 +460,46 @@ func TestProductionDayStart(t *testing.T) {
 	}
 }
 
+func TestParseShift(t *testing.T) {
+	loc := time.FixedZone("SAST", 2*60*60)
+	now := time.Date(2026, 12, 18, 7, 30, 0, 0, loc)
+	at := func(d, h int) time.Time { return time.Date(2026, 12, d, h, 0, 0, 0, loc) }
+	cases := []struct {
+		date, shift string
+		wantType    string
+		wantStart   time.Time
+	}{
+		{"", "", "DAY", at(18, 7)},
+		{"2026-12-17", "night", "NIGHT", at(17, 19)},
+		{"2026-12-17", "DAY", "DAY", at(17, 7)},
+		{"2026-12-18", "DAY", "DAY", at(18, 7)},
+	}
+	for _, c := range cases {
+		got, err := parseShift(c.date, c.shift, now, loc)
+		if err != nil {
+			t.Fatalf("parseShift(%q, %q): %v", c.date, c.shift, err)
+		}
+		if got.Type != c.wantType || !got.Start.Equal(c.wantStart) || !got.End.Equal(c.wantStart.Add(12*time.Hour)) {
+			t.Errorf("parseShift(%q, %q) = %+v, want %s from %s", c.date, c.shift, got, c.wantType, c.wantStart)
+		}
+	}
+	if got, _ := parseShift("2026-12-17", "NIGHT", now, loc); got.Date(loc) != "2026-12-17" {
+		t.Errorf("night shift date = %s, want the date it starts on", got.Date(loc))
+	}
+	for _, bad := range [][2]string{
+		{"2026-12-18", "NIGHT"}, // not started yet
+		{"2026-12-19", "DAY"},
+		{"18/12/2026", "DAY"},
+		{"2026-12-17", ""},
+		{"", "DAY"},
+		{"2026-12-17", "EVENING"},
+	} {
+		if _, err := parseShift(bad[0], bad[1], now, loc); err == nil {
+			t.Errorf("parseShift(%q, %q) succeeded, want an error", bad[0], bad[1])
+		}
+	}
+}
+
 func TestPeriodTotalsPlus(t *testing.T) {
 	none := periodTotals{}
 	live := periodTotals{runningSeconds: 7200, downSeconds: 1800, stops: 4, ok: true}

@@ -31,6 +31,20 @@ const (
 	// shift row older than this is not the current shift.
 	openShiftWindow = 13 * time.Hour
 
+	shiftLength = 12 * time.Hour
+
+	// shiftMatchTolerance: the monitors start a shift row at the shift's
+	// start time; a past shift's row is found within this of it.
+	shiftMatchTolerance = time.Minute
+
+	// A stop is listed for a period if it overlaps it: it started in the
+	// period, or started before and ended in or after it. A stop with no end
+	// that started before the period is listed only if it started within
+	// openStopLookback of the period's start and is the newest stop logged:
+	// older open stops were left open when a tracker or monitor stopped, and
+	// would otherwise show in every period since.
+	openStopLookback = 24 * time.Hour
+
 	dashboardStoppageLimit = 50
 	reportStoppageLimit    = 500
 
@@ -81,6 +95,52 @@ func currentPlantShift(now time.Time, loc *time.Location) (string, time.Time) {
 	}
 }
 
+// shiftSpan is one plant shift. A shift is named by the date it starts on:
+// the NIGHT shift of 2026-12-17 runs from 19:00 that day to 07:00 on the 18th,
+// and belongs to the 2026-12-17 production day.
+type shiftSpan struct {
+	Type  string // DAY or NIGHT
+	Start time.Time
+	End   time.Time
+}
+
+func newShiftSpan(shiftType string, start time.Time) shiftSpan {
+	return shiftSpan{Type: shiftType, Start: start, End: start.Add(shiftLength)}
+}
+
+// Date is the date the shift starts on, as YYYY-MM-DD in loc.
+func (s shiftSpan) Date(loc *time.Location) string {
+	return s.Start.In(loc).Format("2006-01-02")
+}
+
+// parseShift resolves a report request's date and shift. With neither, it
+// is the shift running at now. Shifts that have not started are refused.
+func parseShift(date, shiftType string, now time.Time, loc *time.Location) (shiftSpan, error) {
+	if date == "" && shiftType == "" {
+		t, start := currentPlantShift(now, loc)
+		return newShiftSpan(t, start), nil
+	}
+	day, err := time.ParseInLocation("2006-01-02", date, loc)
+	if err != nil {
+		return shiftSpan{}, fmt.Errorf("date must be YYYY-MM-DD")
+	}
+	shiftType = strings.ToUpper(shiftType)
+	var hour int
+	switch shiftType {
+	case "DAY":
+		hour = dayShiftHour
+	case "NIGHT":
+		hour = nightShiftHour
+	default:
+		return shiftSpan{}, fmt.Errorf("shift must be DAY or NIGHT")
+	}
+	start := time.Date(day.Year(), day.Month(), day.Day(), hour, 0, 0, 0, loc)
+	if start.After(now) {
+		return shiftSpan{}, fmt.Errorf("the %s shift of %s has not started yet", shiftType, date)
+	}
+	return newShiftSpan(shiftType, start), nil
+}
+
 func uptimePercent(runningSeconds, downSeconds float64) float64 {
 	if total := runningSeconds + downSeconds; total > 0 {
 		return runningSeconds / total * 100
@@ -88,127 +148,172 @@ func uptimePercent(runningSeconds, downSeconds float64) float64 {
 	return 0
 }
 
-// GetMachineReporting returns the current shift's figures and stops.
-func (a *Aggregator) GetMachineReporting(machine *Machine, dateRange string) (*ReportingResponse, error) {
+// GetMachineReporting returns one shift's figures and stops. For the shift
+// still running, the figures are so far and the stops run up to now.
+func (a *Aggregator) GetMachineReporting(machine *Machine, shift shiftSpan) (*ReportingResponse, error) {
 	conn, err := a.dbPool.GetConnection(machine.Database.Name, a.pgDSN)
 	if err != nil {
 		return nil, fmt.Errorf("database %s unavailable for %s: %w", machine.Database.Name, machine.ID, err)
 	}
 
 	now := time.Now()
-	shiftType, shiftStart := currentPlantShift(now, plantLocation())
+	loc := plantLocation()
 	resp := &ReportingResponse{
-		MachineID:   machine.ID,
-		MachineName: machine.Name,
-		ShiftType:   shiftType,
-		ShiftStart:  shiftStart,
-		Stoppages:   []StoppageInfo{},
+		MachineID:    machine.ID,
+		MachineName:  machine.Name,
+		ShiftType:    shift.Type,
+		ShiftDate:    shift.Date(loc),
+		ShiftStart:   shift.Start,
+		ShiftEnd:     shift.End,
+		CurrentShift: !now.Before(shift.Start) && now.Before(shift.End),
+		Stoppages:    []StoppageInfo{},
 	}
 	presentation := &DashboardResponse{}
 	applyDashboardPresentation(presentation, machine)
 	resp.CountUnit = presentation.CountUnit
 
+	// Stops are listed up to the shift's end, or up to now while it runs.
+	until := shift.End
+	if now.Before(until) {
+		until = now
+	}
+
 	switch kindOf(machine) {
 	case kindFiller:
-		a.fillerShiftReport(machine, conn, resp, now)
+		a.fillerShiftReport(machine, conn, resp, shift, until)
 	case kindVP:
-		a.vpShiftReport(machine, conn, resp, now)
+		a.vpShiftReport(machine, conn, resp, shift, until)
 	case kindHMPS:
-		a.hmpsShiftReport(machine, conn, resp, now)
+		a.hmpsShiftReport(machine, conn, resp, shift, until, now)
 	}
 	return resp, nil
 }
 
-func (a *Aggregator) fillerShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, now time.Time) {
-	var shiftType string
-	var startedAt time.Time
-	var endedAt sql.NullTime
+// fillerShiftReport reads the shift's row from filler820_monitor or
+// filler_rebuilt_monitor, which start it at the shift's start time.
+func (a *Aggregator) fillerShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, shift shiftSpan, until time.Time) {
+	resp.Stoppages = a.fillerStoppages(machine, conn, shift.Start, until, reportStoppageLimit)
+	resp.StoppageCount = len(resp.Stoppages)
+
 	var produced sql.NullInt64
 	var running, down int64
 	var stoppageCount int
 	err := conn.QueryRow(`
-		SELECT shift_type, started_at, ended_at, cans_produced, running_seconds,
+		SELECT cans_produced, running_seconds,
 		       stopped_seconds + held_seconds + fault_seconds + build_back_seconds,
 		       stoppage_count
 		FROM shift_summaries
-		WHERE started_at > $1
-		ORDER BY started_at DESC
+		WHERE started_at >= $1 AND started_at <= $2
+		ORDER BY started_at
 		LIMIT 1
-	`, now.Add(-openShiftWindow)).Scan(&shiftType, &startedAt, &endedAt, &produced, &running, &down, &stoppageCount)
+	`, shift.Start.Add(-shiftMatchTolerance), shift.Start.Add(shiftMatchTolerance)).Scan(&produced, &running, &down, &stoppageCount)
 	if err != nil {
 		if err != sql.ErrNoRows {
 			log.Printf("Error querying %s shift report: %v", machine.ID, err)
 		}
-		resp.Stoppages = a.fillerStoppages(machine, conn, resp.ShiftStart, now, reportStoppageLimit)
-		resp.StoppageCount = len(resp.Stoppages)
 		return
 	}
-
-	end := now
-	if endedAt.Valid {
-		end = endedAt.Time
-	}
 	resp.ShiftDataAvailable = true
-	resp.ShiftType = shiftType
-	resp.ShiftStart = startedAt
+	resp.DataSource = "Shift summary from the filler monitor"
 	resp.ProducedCount = produced.Int64
 	resp.Uptime = uptimePercent(float64(running), float64(down))
 	resp.DowntimeMinutes = int(down / 60)
 	resp.StoppageCount = stoppageCount
-	resp.Stoppages = a.fillerStoppages(machine, conn, startedAt, end, reportStoppageLimit)
 }
 
-func (a *Aggregator) vpShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, now time.Time) {
-	var shiftType string
-	var startedAt time.Time
-	var endedAt sql.NullTime
+// vpShiftReport reads the shift's row from pch01_monitor, which starts it at
+// the shift's start time.
+func (a *Aggregator) vpShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, shift shiftSpan, until time.Time) {
+	resp.Stoppages = a.vpStoppages(machine, conn, shift.Start, until, reportStoppageLimit)
+	resp.StoppageCount = len(resp.Stoppages)
+
 	var produced sql.NullInt64
 	var running, stopped int64
 	var stoppageCount int
 	// pch01_monitor writes pouches_produced; produced_count is an older
 	// column that stays 0.
 	err := conn.QueryRow(`
-		SELECT shift_type, started_at, ended_at, COALESCE(pouches_produced, produced_count),
+		SELECT COALESCE(pouches_produced, produced_count),
 		       running_seconds, stopped_seconds, stoppage_count
 		FROM shift_summaries
-		WHERE LOWER(machine) = LOWER($1) AND started_at > $2
-		ORDER BY started_at DESC
+		WHERE LOWER(machine) = LOWER($1) AND started_at >= $2 AND started_at <= $3
+		ORDER BY started_at
 		LIMIT 1
-	`, machine.ID, now.Add(-openShiftWindow)).Scan(&shiftType, &startedAt, &endedAt, &produced, &running, &stopped, &stoppageCount)
+	`, machine.ID, shift.Start.Add(-shiftMatchTolerance), shift.Start.Add(shiftMatchTolerance)).Scan(&produced, &running, &stopped, &stoppageCount)
 	if err != nil {
 		if err != sql.ErrNoRows {
 			log.Printf("Error querying %s shift report: %v", machine.ID, err)
 		}
-		resp.Stoppages = a.vpStoppages(machine, conn, resp.ShiftStart, now, reportStoppageLimit)
-		resp.StoppageCount = len(resp.Stoppages)
 		return
 	}
-
-	end := now
-	if endedAt.Valid {
-		end = endedAt.Time
-	}
 	resp.ShiftDataAvailable = true
-	resp.ShiftType = shiftType
-	resp.ShiftStart = startedAt
+	resp.DataSource = "Shift summary from the VP monitor"
 	resp.ProducedCount = produced.Int64
 	resp.Uptime = uptimePercent(float64(running), float64(stopped))
 	resp.DowntimeMinutes = int(stopped / 60)
 	// The monitor's count includes stops too short to be logged as events.
 	resp.StoppageCount = stoppageCount
-	resp.Stoppages = a.vpStoppages(machine, conn, startedAt, end, reportStoppageLimit)
 }
 
-func (a *Aggregator) hmpsShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, now time.Time) {
-	// The controller keeps HMPS shift figures; they reach us only over NATS.
-	if live := a.extractMetricsFromNATS(machine.ID, machine); live != nil && live.ShiftDataAvailable {
-		resp.ShiftDataAvailable = true
-		resp.ProducedCount = live.ProducedShift
-		resp.Uptime = live.Efficiency
-		resp.DowntimeMinutes = live.Downtime
-	}
-	resp.Stoppages = a.hmpsStoppages(machine, conn, resp.ShiftStart, now, reportStoppageLimit)
+// hmpsShiftReport takes the shift's figures from its production day's daily
+// report, written at 07:00 the next morning. Until then, the controller's live
+// timers for that shift hold them: it clears both shifts' timers only when
+// the next production day starts.
+func (a *Aggregator) hmpsShiftReport(machine *Machine, conn *sql.DB, resp *ReportingResponse, shift shiftSpan, until, now time.Time) {
+	resp.Stoppages = a.hmpsStoppages(machine, conn, shift.Start, until, reportStoppageLimit)
 	resp.StoppageCount = len(resp.Stoppages)
+
+	loc := plantLocation()
+	// Both shifts carry the date of the production day they belong to.
+	productionDate := shift.Date(loc)
+	slot := "ds_"
+	if shift.Type == "NIGHT" {
+		slot = "ns_"
+	}
+
+	var cases, running, idle, down int64
+	err := conn.QueryRow(fmt.Sprintf(`
+		SELECT %[1]scases, %[1]srunning_seconds, %[1]sidle_seconds, %[1]sdown_seconds
+		FROM hmps_daily_reports
+		WHERE production_date = $1
+	`, slot), productionDate).Scan(&cases, &running, &idle, &down)
+	switch {
+	case err == nil:
+		resp.DataSource = "HMPS daily report"
+		setHMPSShiftFigures(resp, float64(cases), float64(running), float64(idle), float64(down))
+		return
+	case err != sql.ErrNoRows:
+		log.Printf("Error querying %s daily report: %v", machine.ID, err)
+		return
+	}
+
+	if productionDayStart(now, loc).Format("2006-01-02") != productionDate {
+		return
+	}
+	natsData := a.getNATSMetrics(machine.ID)
+	if natsData == nil {
+		return
+	}
+	tags, _ := natsData["tags"].(map[string]interface{})
+	prefix := "HMPS_" + strings.ToUpper(slot)
+	if _, ok := tags[prefix+"RUNNING_TIME"]; !ok {
+		return
+	}
+	resp.DataSource = "Live controller timers"
+	setHMPSShiftFigures(resp,
+		getTagValue(tags, prefix+"CASES_PACKED", 0),
+		getTagValue(tags, prefix+"RUNNING_TIME", 0),
+		getTagValue(tags, prefix+"IDLE_TIME", 0),
+		getTagValue(tags, prefix+"DOWN_TIME", 0))
+}
+
+// setHMPSShiftFigures applies an HMPS shift's figures as the dashboard shows
+// them: uptime counts idle time as not running, downtime is down time only.
+func setHMPSShiftFigures(resp *ReportingResponse, cases, running, idle, down float64) {
+	resp.ShiftDataAvailable = true
+	resp.ProducedCount = int64(cases)
+	resp.Uptime = uptimePercent(running, idle+down)
+	resp.DowntimeMinutes = int(down / 60)
 }
 
 // periodTotals is recorded running and non-running time and the number of
