@@ -5,9 +5,9 @@
 ---
 
 ## ⚡ Current Status
-- **Latest verification:** Real-data dashboard and publisher fix (2026-12-17 15:18 SAST)
-- **Local changes:** Committed and pushed (`27caa8b`, `76a8803`, `f3b0ea6`, `35eeddf`, `809c396`, `9652d07`). Not merged to `master`. Not deployed.
-- **Dashboard:** Real data only. No mock fallback, no `production_metrics`; OFFLINE without live NATS. Analytics: availability and MTBF; OEE, performance, quality and targets null.
+- **Latest verification:** Report shift picker and exports (2026-12-18 07:38 SAST)
+- **Local changes:** Committed and pushed (`27caa8b`, `76a8803`, `f3b0ea6`, `35eeddf`, `809c396`, `9652d07`, `e74f3eb`). Not merged to `master`. Not deployed.
+- **Dashboard:** Real data only. No mock fallback, no `production_metrics`; OFFLINE without live NATS. Analytics: availability and MTBF; OEE, performance, quality and targets null. Reporting: any past shift, CSV and PDF export.
 - **Fillers:** Live over NATS; shift figures from the monitors. Filler 820 PLC accumulators still 0 (`LastACC` bug).
 - **HMPS:** Live over NATS. Stoppages with fault reasons from a local HMPS DowntimeTracker (:8085). Production tracker on .8 has recorded nothing since 2026-09-04.
 - **VP1/VP2:** Live over NATS. gologix_publisher reconnect crash fixed locally.
@@ -34,6 +34,7 @@ The dashboard fell back to mock data when a database was unreachable, Analytics 
 - HMPS page shows product type (`Recipe_Indicator`) and carton format (`Current_Product`, newly published); names in `machines.json` (`35eeddf`).
 - HMPS publisher sends `HMPS_CURRENT_RECIPE` as an Integer, so tracker daily reports get the recipe name (`809c396`).
 - HMPS Analytics includes the current production day from live timers; targets shown only with figures; header year 4 digits (`9652d07`).
+- Reporting: date and Day/Night picker for any past shift, CSV export, print-to-PDF layout; stop lists include stops overlapping the shift, with stale open stops left out (`e74f3eb`).
 
 ### ⚠️ Remaining
 
@@ -41,6 +42,7 @@ The dashboard fell back to mock data when a database was unreachable, Analytics 
 - Publisher fix not deployed; startup still exits if the PLC is unreachable.
 - .8 HMPS publisher runs but publishes empty messages (read-only check 15:21); likely no route to 192.168.1.113. .8 tracker has no events since 2026-09-04.
 - .8 VP feed is not the repo's gologix_publisher; .8 clock about 4 min fast.
+- From 07:00 until the HMPS controller resets (about 07:08), its live timers still hold the previous day; Analytics and the new day shift's report use them as the new day.
 
 ### 📁 Session Record
 
